@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/units"
+	"lux.network/units"
 )
 
 func BenchmarkEncodings(b *testing.B) {

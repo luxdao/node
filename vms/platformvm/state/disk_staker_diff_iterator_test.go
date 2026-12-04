@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/thepudds/fzgen/fuzzer"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
+	"lux.network/database/memdb"
+	"lux.network/ids"
 )
 
 func FuzzMarshalDiffKey(f *testing.F) {

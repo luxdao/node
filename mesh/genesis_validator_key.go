@@ -6,14 +6,14 @@ package mesh
 import (
 	"fmt"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
+	"lux.network/crypto/bls"
+	"lux.network/formatting"
+	"lux.network/ids"
 
-	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
+	genesiscfg "lux.network/genesis/pkg/genesis"
 
-	"github.com/luxfi/node/vms/platformvm/signer"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/signer"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 // A genesis validator is seeded with the key every reader parses — the

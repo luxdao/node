@@ -9,9 +9,9 @@ import (
 	"math"
 	"time"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/utils/storage"
+	"lux.network/log"
+	"lux.network/metric"
+	"lux.network/node/utils/storage"
 )
 
 type CPUUser interface {

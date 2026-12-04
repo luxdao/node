@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/luxfi/constants"
+	"lux.network/constants"
 )
 
 var staleSocketTimeout = 100 * time.Millisecond

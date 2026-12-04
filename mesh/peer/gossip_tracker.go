@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 // GossipTracker tracks the validators that we're currently aware of, as well as

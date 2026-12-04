@@ -3,7 +3,7 @@
 
 package message
 
-import "github.com/luxfi/node/proto/p2p"
+import "lux.network/node/proto/p2p"
 
 // newMessageBFT creates a BFT message wrapper.
 func newMessageBFT(msg *p2p.BFT) *p2p.Message_BFT {

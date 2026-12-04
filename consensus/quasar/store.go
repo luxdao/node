@@ -6,7 +6,7 @@ package quasar
 import (
 	"sync"
 
-	qcert "github.com/luxfi/consensus/protocol/quasar"
+	qcert "lux.network/consensus/protocol/quasar"
 )
 
 // CertStore resolves the QuasarCert that certifies a finalized block. In

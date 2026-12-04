@@ -6,10 +6,10 @@ package x
 import (
 	"context"
 
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/node/wallet/chain/x/builder"
-	"github.com/luxfi/node/wallet/chain/x/signer"
-	"github.com/luxfi/node/wallet/network/primary/common"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/node/wallet/chain/x/builder"
+	"lux.network/node/wallet/chain/x/signer"
+	"lux.network/node/wallet/network/primary/common"
 )
 
 var _ Backend = (*backend)(nil)

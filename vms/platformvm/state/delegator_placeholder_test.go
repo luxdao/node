@@ -9,17 +9,17 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	validators "github.com/luxfi/validators"
+	"lux.network/constants"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/metric"
+	validators "lux.network/validators"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
+	consensustest "lux.network/consensus/test/helpers"
 
-	"github.com/luxfi/node/vms/platformvm/metrics"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/metrics"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 // bootableState builds the minimum state initValidatorSets reads: a real

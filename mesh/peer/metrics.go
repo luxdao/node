@@ -7,9 +7,9 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/node/message"
+	"lux.network/node/message"
 )
 
 const (

@@ -4,9 +4,9 @@
 package txs
 
 import (
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/zap"
+	"lux.network/runtime"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/zap"
 )
 
 var (

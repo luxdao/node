@@ -9,9 +9,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/node/config"
-	"github.com/luxfi/node/network"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/node/config"
+	"lux.network/node/network"
 )
 
 func TestPOAConsensusParameters(t *testing.T) {

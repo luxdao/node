@@ -4,7 +4,7 @@
 // signer.hpp — the ML-DSA (FIPS 204) signature a Q-chain transaction carries.
 //
 // Rendered from Go chains/quantumvm/quantum/signer.go over
-// github.com/luxfi/crypto/mldsa. The body underneath is PQClean's reference
+// lux.network/crypto/mldsa. The body underneath is PQClean's reference
 // ML-DSA, the same specification circl implements for the Go side, so a
 // signature made here verifies there and the reverse.
 //

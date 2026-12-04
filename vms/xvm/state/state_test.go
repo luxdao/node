@@ -9,18 +9,18 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/metric"
+	"lux.network/node/upgrade"
+	"lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/fxs"
+	"lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
 
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/utxo/secp256k1fx"
 )
 
 const trackChecksums = false

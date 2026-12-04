@@ -15,10 +15,10 @@
 // flat packed layout; the accelerator hashes a state-snapshot layout. So this
 // package consumes that snapshot layout directly — UTXOLeaf, AssetLeaf, TxLeaf
 // mirror the GPU structs' hashed fields exactly, in the exact preimage order.
-// The leaf/node/empty Merkle combiner lives in github.com/luxfi/crypto/merkle;
+// The leaf/node/empty Merkle combiner lives in lux.network/crypto/merkle;
 // the un-tagged keccak256 (Ethereum Keccak-256, 0x01 pad — NOT FIPS-202 SHA3)
 // used for both the leaf-digest preimage and the execution_root compose lives
-// in github.com/luxfi/crypto/hash. Integers are little-endian, matching the
+// in lux.network/crypto/hash. Integers are little-endian, matching the
 // kernel's absorb_u32 / absorb_u64.
 //
 // Normative spec: lux-private/gpu-kernels/backends/common/lux_merkle_fold.hpp
@@ -29,8 +29,8 @@ package xvmroot
 import (
 	"encoding/binary"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/merkle"
+	"lux.network/crypto/hash"
+	"lux.network/crypto/merkle"
 )
 
 // Size is the byte length of every root and element digest (a keccak256 output).

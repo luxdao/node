@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 )
 
 var errReregisterGatherer = errors.New("attempted to register a gatherer when one is already registered")

@@ -7,7 +7,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 )
 
 // A chain that stops moving must be visible without reading a log.

@@ -6,8 +6,8 @@ package peer
 import (
 	"testing"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/ids"
 	"github.com/stretchr/testify/require"
 )
 

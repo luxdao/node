@@ -10,10 +10,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/version"
-	"github.com/luxfi/node/vms/example/xsvm"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/version"
+	"lux.network/node/vms/example/xsvm"
 )
 
 type vmVersions struct {

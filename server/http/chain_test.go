@@ -22,10 +22,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/zap-proto/zip"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/metric"
 )
 
 // gone is the segment chains used to answer on, written once so this file never

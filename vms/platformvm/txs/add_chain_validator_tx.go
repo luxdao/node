@@ -18,13 +18,13 @@ import (
 	"errors"
 	"time"
 
-	"github.com/luxfi/constants"
-	bls "github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/runtime"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/zap"
+	"lux.network/constants"
+	bls "lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/runtime"
+	lux "lux.network/utxo"
+	"lux.network/zap"
 )
 
 var (

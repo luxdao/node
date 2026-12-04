@@ -12,7 +12,7 @@
 // would be a fourth implementation, and the day it was wrong it would hide the
 // disagreement instead of reporting it.
 //
-// Nothing here reaches luxfi/node: the reference lives behind the Go evaluator,
+// Nothing here reaches lux.network/node: the reference lives behind the Go evaluator,
 // in its own module.
 package main
 

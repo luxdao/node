@@ -20,8 +20,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/luxfi/crypto"
-	"github.com/luxfi/geth/common"
+	"lux.network/crypto"
+	"lux.network/geth/common"
 )
 
 //go:embed Dex.bin

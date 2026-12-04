@@ -16,7 +16,7 @@ package lux
 // stores the fx child as an opaque bytes field. This is the same
 // (TypeKind, ShapeKind, ZAP-message) envelope the fx packages hit on the
 // P/X data path, so components/lux wire bytes stay consistent with the
-// canonical luxfi/utxo tree without collapsing the two type trees (#58).
+// canonical lux.network/utxo tree without collapsing the two type trees (#58).
 //
 // Object fixed sections (all offsets object-relative, little-endian):
 //
@@ -33,8 +33,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/zap"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/zap"
 )
 
 // ErrOutNotWireSerializable is returned when an in-memory Out/In is not a

@@ -3,7 +3,7 @@
 
 package cache
 
-import "github.com/luxfi/util"
+import "lux.network/util"
 
 var _ Cacher[struct{}, struct{}] = (*Empty[struct{}, struct{}])(nil)
 

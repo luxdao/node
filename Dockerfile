@@ -1,6 +1,6 @@
 # The version is supplied as a build argument rather than hard-coded
 # to minimize the cost of version changes. Must be >= the `go` directive
-# in go.mod (1.26.8); the EVM plugin pulls luxfi/upgrade@v1.0.1 which
+# in go.mod (1.26.8); the EVM plugin pulls lux.network/upgrade@v1.0.1 which
 # floors the toolchain at 1.26.8. Pinned to the latest stable patch so the
 # image ships current compiler/stdlib security fixes; the builder stage also
 # sets GOTOOLCHAIN=auto so a future floor bump downloads rather than fails.
@@ -55,7 +55,7 @@ WORKDIR /build
 #   verifying go.mod: checksum mismatch / SECURITY ERROR
 # even though nothing in the build is wrong. The plugin stages resolve transitive
 # luxfi versions we do not choose, so the exclusion has to cover the whole org.
-ENV GOPRIVATE=github.com/luxfi/*,github.com/lux-private/*,github.com/hanzoai/*
+ENV GOPRIVATE=lux.network/*,github.com/lux-private/*,github.com/hanzoai/*
 # GONOPROXY is narrower than GOPRIVATE on purpose: keep fetching through the proxy
 # (gonum.org is flaky direct), and go direct only for the modules the proxy cannot
 # see. Setting GOPRIVATE alone would silently take everything off the proxy.
@@ -64,7 +64,7 @@ ENV GONOPROXY=github.com/lux-private/*,github.com/hanzoai/*
 ENV GOFLAGS="-mod=mod"
 
 # Copy and download lux dependencies using go mod.
-# Some luxfi/* modules (e.g. corona) are private and require a token to
+# Some lux.network/* modules (e.g. corona) are private and require a token to
 # resolve via go mod. The token is injected as a BuildKit secret from the
 # CI workflow; locally, set DOCKER_BUILDKIT=1 and pass
 # `--secret id=ghtok,src=$HOME/.gh-token`. If the secret is absent the
@@ -161,7 +161,7 @@ RUN --mount=type=secret,id=ghtok,required=false \
 
 # Fetch pre-built luxcpp/cevm libs (libevm, libevm-gpu, libluxgpu,
 # libcevm_precompiles + go_bridge.h). When CGO_ENABLED=1 these libraries are
-# linked into the C-Chain plugin via github.com/luxfi/chains/evm/cevm
+# linked into the C-Chain plugin via lux.network/chains/evm/cevm
 # and become the default execution backend (parallel + GPU EVM).
 #
 # The release assets live in the PRIVATE lux-private/cevm repo, so the fetch is
@@ -194,7 +194,7 @@ ARG LUXD_COMMIT=""
 ENV CGO_ENABLED=${CGO_ENABLED}
 RUN . ./build_env.sh && \
     # `COPY . .` above restored the committed go.sum (stale first-party hashes when
-    # a luxfi/hanzoai module was re-tagged). Re-strip first-party lines so -mod=mod
+    # a lux.network/hanzoai module was re-tagged). Re-strip first-party lines so -mod=mod
     # re-records the CURRENT content hashes already in the module cache (from the
     # `go mod download` step). Without this, a re-tag => go.sum SECURITY ERROR.
     sed -i -E '/^github.com\/(luxfi|hanzoai)\//d' go.sum && \
@@ -209,14 +209,14 @@ RUN . ./build_env.sh && \
     # something that will not start is a build that failed later.
     mkdir -p /build/build && \
     GOFLAGS="-mod=mod" GOWORK=off go build ${RACE_FLAG} -trimpath \
-        -ldflags "-X github.com/luxfi/node/version.GitCommit=${LUXD_COMMIT}" \
+        -ldflags "-X lux.network/node/version.GitCommit=${LUXD_COMMIT}" \
         -o /build/build/luxd ./cmd/luxd && \
     /build/build/luxd --version
 
 # ============= EVM Plugin Stage ================
 # Build EVM plugin from source (includes custom precompile registry).
-# EVM_VERSION must pin a luxfi/evm release whose go.mod points at a
-# luxfi/node version that has the runtime.EngineAddressKey rename
+# EVM_VERSION must pin a lux.network/evm release whose go.mod points at a
+# lux.network/node version that has the runtime.EngineAddressKey rename
 # (LUX_VM_RUNTIME_ENGINE_ADDR → VM_RUNTIME_ENGINE_ADDR landed in
 # 4ae211d46d on 2026-05-15). v0.18.14 pins node v1.27.6 which is
 # post-rename. Older evm tags (e.g. v0.8.40 → node v1.23.4) ship a
@@ -229,13 +229,13 @@ RUN . ./build_env.sh && \
 # in any deployed upgrade.json now fails parse loudly at boot rather
 # than silently disabling the fork.
 #
-# v0.19.1 bumps luxfi/precompile v0.5.27 → v0.5.35 (commit 794912f):
+# v0.19.1 bumps lux.network/precompile v0.5.27 → v0.5.35 (commit 794912f):
 # each of the 7 EIP-2537 bls12381 sub-configs (G1/G2 × {Add,Mul,MSM} +
 # Pairing) now returns its own ConfigKey, fixing a Key() collision
 # that forced #114 to drop bls12381 entries from mainnet upgrade.json.
 # Re-adding them is gated on this plugin version.
 #
-# v0.19.2 bumps luxfi/vm v1.1.5 → v1.1.6, which drops the obsolete
+# v0.19.2 bumps lux.network/vm v1.1.5 → v1.1.6, which drops the obsolete
 # GetNetworkUpgrades() method on the VMContext interface. Required by
 # the Etna→Quasar rename in v0.19.0: vm v1.1.5 still expected
 # upgrade.Config to implement the old IsEtnaActivated() runtime
@@ -247,7 +247,7 @@ RUN . ./build_env.sh && \
 # XAssetID → UTXOAssetID (refactor 034ec47). v1.1.6 anticipated the
 # rip in rpc/context.go but still pinned the old runtime, leaving
 # itself internally inconsistent. v1.1.7 pins the post-rip runtime.
-# MUST track node's go.mod luxfi/evm (the C-Chain EVM plugin = the native 0x9999
+# MUST track node's go.mod lux.network/evm (the C-Chain EVM plugin = the native 0x9999
 # receipt/atomic surface). v1.99.31 = the native-atomic seam (precompile v0.5.51,
 # geth v1.17.12 CallIndex). Bump this with every evm release or the bundled
 # C-Chain plugin silently goes stale vs node's deps.
@@ -311,7 +311,7 @@ RUN . ./build_env.sh && \
 # failed ValidateState, and BRICKED the node. Proven on-node: real swap → kill -9 →
 # clean reboot, state intact. v1.99.40 = v1.99.39 + deps to latest. consensus v1.25.21 =
 # stake-weighted alpha-of-K quorum finality + per-height single-finalize + epoch-bound certs.
-# v1.104.9 bumps luxfi/api v1.0.15 -> v1.0.16 (indirect via luxfi/vm). v1.0.16
+# v1.104.9 bumps lux.network/api v1.0.15 -> v1.0.16 (indirect via lux.network/vm). v1.0.16
 # APPENDED InitializeResponse.Capabilities (uint64) for the Quasar-export
 # handshake (api commit 1f2dc5a). The node pins api v1.0.16 and DECODES that
 # field; an EVM plugin built at v1.104.8 (api v1.0.15) omits it, so the node's
@@ -341,17 +341,17 @@ ARG EVM_TAGS=""
 # (mainnet), so this bump is behaviour-preserving there.
 ARG EVM_VERSION=v1.104.49
 ARG EVM_VM_ID=mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6
-# the pinned evm go.mod may pin a dead luxfi/upgrade pseudo-version
+# the pinned evm go.mod may pin a dead lux.network/upgrade pseudo-version
 # (v1.0.1-0.20260603055252-f51810805436 — commit pruned from origin). Heal it to
 # the released upgrade v1.0.1 tag (semver-forward, not a downgrade). Then strip
 # first-party go.sum lines so -mod=mod re-records current content hashes for the
 # re-published luxfi modules at their pinned versions (integrity repair, no version drift).
 RUN --mount=type=cache,target=/root/.cache/go-build \
     mkdir -p /luxd/build/plugins && \
-    git clone --depth 1 --branch ${EVM_VERSION} https://github.com/luxfi/evm.git /tmp/evm && \
+    git clone --depth 1 --branch ${EVM_VERSION} https://github.com/luxdao/evm.git /tmp/evm && \
     cd /tmp/evm && \
     . /build/build_env.sh && \
-    go mod edit -require=github.com/luxfi/upgrade@v1.0.1 && \
+    go mod edit -require=lux.network/upgrade@v1.0.1 && \
     # evm v1.99.52 = v1.99.51 + the idle-builder bounded-wake backstop
     # (startPendingTxPoll: a 500ms mempool re-poll so a tx after idle wakes the
     # builder within a bounded window — closes the lost-wakeup/subscribe-gap;
@@ -361,9 +361,9 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     # enable-everything
     # (wallet curves + standard precompiles enabled; fflonk fail-closed; accel
     # byte-identity; DEX big.Rat + determinism). Pin chains v1.4.8 (warp
-    # consolidated to one luxfi/warp helper; graphvm genesis-last-accepted fix)
+    # consolidated to one lux.network/warp helper; graphvm genesis-last-accepted fix)
     # to match the chain-VM plugin stage (CHAINS_REF) below.
-    go mod edit -require=github.com/luxfi/chains@v1.7.0 && \
+    go mod edit -require=lux.network/chains@v1.7.0 && \
     find /tmp/evm -name go.sum -exec sed -i -E '/^github.com\/(luxfi|hanzoai)\//d' {} + && \
     GOARCH=$(echo ${TARGETPLATFORM} | cut -d / -f2) \
     CGO_ENABLED=${EVM_CGO} GOFLAGS=-mod=mod \
@@ -399,9 +399,9 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     rm -rf /tmp/evm
 
 # ============= Chain VM Plugin Stage ================
-# Build the 10 chain VM plugins that github.com/luxfi/chains implements.
+# Build the 10 chain VM plugins that lux.network/chains implements.
 #
-# The D-Chain is NOT among them. Its slot is filled by luxfi/dex cmd/dexd in the
+# The D-Chain is NOT among them. Its slot is filled by lux.network/dex cmd/dexd in the
 # next stage, so dexvm is absent from both the table and the build list below. A
 # slot holds one binary: adding a D build here would not add a fallback, it would
 # race the matcher and win or lose by ordering.
@@ -418,7 +418,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 #   mpcvm        -> qCURact1n41FcoNBch8iMVBwc9AWie48D118ZNJ5tBdWrvryS
 #   zkvm         -> vv3qPfyTVXZ5ArRZA9Jh4hbYDTBe43f7sgQg4CHfNg1rnnvX9
 
-# This ref MUST equal node's go.mod luxfi/chains pin. go.mod is the authority;
+# This ref MUST equal node's go.mod lux.network/chains pin. go.mod is the authority;
 # naming the release's contents here is what let the two drift apart unnoticed.
 #
 # The plugins are baked into the image and nothing else delivers them, so a ref
@@ -434,10 +434,10 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # time this was replaced. A rule written in a comment beside the value it governs
 # is not a rule; deriving the value is.
 RUN --mount=type=cache,target=/root/.cache/go-build \
-    CHAINS_REF="$(awk '$1=="github.com/luxfi/chains"{print $2; exit}' /build/go.mod)" && \
-    if [ -z "${CHAINS_REF}" ]; then echo "go.mod names no luxfi/chains version" >&2; exit 1; fi && \
+    CHAINS_REF="$(awk '$1=="lux.network/chains"{print $2; exit}' /build/go.mod)" && \
+    if [ -z "${CHAINS_REF}" ]; then echo "go.mod names no lux.network/chains version" >&2; exit 1; fi && \
     echo "building chain VM plugins from go.mod pin ${CHAINS_REF}" && \
-    git clone --depth 1 --branch ${CHAINS_REF} https://github.com/luxfi/chains.git /tmp/chains && \
+    git clone --depth 1 --branch ${CHAINS_REF} https://github.com/luxdao/chains.git /tmp/chains && \
     find /tmp/chains -name go.sum -exec sed -i -E '/^github.com\/(luxfi|hanzoai)\//d' {} +
 
 # F-Chain ships as the SAME mpcvm binary under a second filename. mpcvm backs
@@ -504,7 +504,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 
 # ============= Native D-Chain DEX VM Plugin Stage ================
 # The D-Chain (dexvm slot, vmID mDVT5EWMumBp3LCqvKwuyZQeY1VXr1jvjGNAt8nL4UFiXvqXr)
-# is the NATIVE consensus matcher VM: github.com/luxfi/dex/pkg/dchain implements
+# is the NATIVE consensus matcher VM: lux.network/dex/pkg/dchain implements
 # block.ChainVM and runs the lx.OrderBook matcher INSIDE luxd consensus
 # (Block.Verify against a versiondb overlay; Block.Accept commits) — the trade IS
 # the D-Chain state transition, sequenced by luxd's multi-validator engine. This
@@ -516,7 +516,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 #
 # cmd/dexd (renamed from cmd/dchain in the v1.14 line — it is the ONE D-Chain
 # binary, plugin mode by default) wraps the VM in the SAME rpc.Serve plugin
-# harness luxfi/evm boots through, and is pure-Go (CGO=0) — the optional GPU AMM
+# harness lux.network/evm boots through, and is pure-Go (CGO=0) — the optional GPU AMM
 # accelerator in pkg/lx is a separate concern gated by its own cuda/metal tags and
 # is NOT linked here. v1.5.10 is the first tag whose cmd/dchain builds CGO=0
 # (drops the phantom dchain+cgo gate); v1.5.11 wires CLOB order ingestion over the
@@ -527,7 +527,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # v1.5.13 indexes processing blocks so the plugin transport's ID-only Accept
 # (GetBlock(builtID)) resolves the just-built block — without it the engine's
 # self-finalize Accept is a silent no-op and the clob submitTx waiter hangs (no
-# D-Chain blocks). v1.5.14 consumes luxfi/database v1.20.4, which fixes prefixdb
+# D-Chain blocks). v1.5.14 consumes lux.network/database v1.20.4, which fixes prefixdb
 # returning ZERO rows for a nil-start prefix scan over a prefixdb-wrapped chain
 # DB (every plugin VM via vm/rpc) — that stranded the native D-Chain order book
 # (rebuildBookFromDB folded empty -> 0 fills despite committed asks). v1.5.15 adds
@@ -545,7 +545,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # all. Every fleet running it has a structurally absent settlement seam, so
 # fixing the ZAP atomic transport and the intent discovery trait changes nothing
 # while this pin stands. The v1.14 line is where the seam lives, and v1.14.4
-# pins luxfi/vm v1.3.6 so the plugin actually receives shared memory.
+# pins lux.network/vm v1.3.6 so the plugin actually receives shared memory.
 #
 # Treat this as a D-Chain VM upgrade and roll it like one: it changes block
 # production (the autonomous seam drive emits import/export txs inside
@@ -584,7 +584,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # any swap, for free. Do not pin a DEX_REF below v1.14.10 with the seam enabled.
 #
 # THE DEPLOYED FLEET IS NOT ON THE PIN ABOVE IT. Probing devnet's running plugin
-# (grep the vendored module strings out of /data/plugins/mDVT5...) shows luxfi/dex
+# (grep the vendored module strings out of /data/plugins/mDVT5...) shows lux.network/dex
 # v1.5.15, not v1.14.x — the image predates this ARG. That matters twice:
 #
 #   - v1.5.15 HAS the HTTP surface, under the OLD method names: /v1/chain/D/dex/clob_*
@@ -621,12 +621,12 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # founding values published for the re-foundation are unchanged by this bump.
 ARG DEX_REF=v1.14.31
 RUN --mount=type=cache,target=/root/.cache/go-build \
-    git clone --depth 1 --branch ${DEX_REF} https://github.com/luxfi/dex.git /tmp/dex && \
+    git clone --depth 1 --branch ${DEX_REF} https://github.com/luxdao/dex.git /tmp/dex && \
     find /tmp/dex -name go.sum -exec sed -i -E '/^github.com\/(luxfi|hanzoai)\//d' {} + && \
     cd /tmp/dex && \
-    # dex v1.14.4 pins luxfi/api v1.1.3 and luxfi/vm v1.3.6 itself, so the ZAP
+    # dex v1.14.4 pins lux.network/api v1.1.3 and lux.network/vm v1.3.6 itself, so the ZAP
     # wire aligns with the node without an override here. The former forced
-    # api@v1.0.16 is GONE: forcing an api version below what luxfi/vm requires
+    # api@v1.0.16 is GONE: forcing an api version below what lux.network/vm requires
     # would strip the cross-chain atomic messages back out of the dexvm plugin
     # and re-dark the seam this bump exists to open.
     . /build/build_env.sh && \
@@ -677,7 +677,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/go/pkg/mod \
     GOARCH=$(echo ${TARGETPLATFORM} | cut -d / -f2) && \
-    git clone --depth 1 https://github.com/luxfi/lpm.git /tmp/lpm && \
+    git clone --depth 1 https://github.com/luxdao/lpm.git /tmp/lpm && \
     cd /tmp/lpm && \
     CGO_ENABLED=0 go build -ldflags="-s -w" -o /luxd/build/lpm ./main && \
     rm -rf /tmp/lpm || echo "WARN: lpm build skipped (non-critical)"

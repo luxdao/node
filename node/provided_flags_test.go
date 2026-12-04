@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/luxfi/node/config"
+	"lux.network/node/config"
 )
 
 // The boot line answers how a node was configured. Several flags carry key

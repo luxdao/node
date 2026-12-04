@@ -10,10 +10,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/proto/node/zap/schema"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/proto/node/zap/schema"
+	"lux.network/zap"
 )
 
 //go:embed block.zap

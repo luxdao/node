@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/crypto/cryptobyte"
 
-	"github.com/luxfi/constants"
+	"lux.network/constants"
 
 	cryptobyte_asn1 "golang.org/x/crypto/cryptobyte/asn1"
 )

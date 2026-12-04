@@ -16,17 +16,17 @@ import (
 	"sync/atomic"
 	"time"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/validators"
-	"github.com/luxfi/version"
-	"github.com/luxfi/vm/chain"
-	atomicmem "github.com/luxfi/vm/chains/atomic"
-	"github.com/luxfi/vm/chains/atomic/atomiczap"
-	"github.com/luxfi/vm/validatorzap"
+	zapwire "lux.network/api/zap"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/validators"
+	"lux.network/version"
+	"lux.network/vm/chain"
+	atomicmem "lux.network/vm/chains/atomic"
+	"lux.network/vm/chains/atomic/atomiczap"
+	"lux.network/vm/validatorzap"
 )
 
 var (

@@ -1,10 +1,10 @@
-module github.com/luxfi/node/conformance/precompile
+module lux.network/node/conformance/precompile
 
 go 1.27.1
 
 require (
-	github.com/luxfi/geth v1.20.3
-	github.com/luxfi/precompile v0.19.21
+	lux.network/geth v1.20.4
+	lux.network/precompile v0.19.23
 )
 
 require (
@@ -40,40 +40,40 @@ require (
 	github.com/holiman/uint256 v1.3.2 // indirect
 	github.com/klauspost/compress v1.18.6 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
-	github.com/luxfi/accel v1.3.2 // indirect
-	github.com/luxfi/atomic v1.0.0 // indirect
-	github.com/luxfi/cache v1.3.1 // indirect
-	github.com/luxfi/compress v0.1.1 // indirect
-	github.com/luxfi/concurrent v0.1.1 // indirect
-	github.com/luxfi/consensus v1.36.81 // indirect
-	github.com/luxfi/constants v1.6.2 // indirect
-	github.com/luxfi/container v0.2.2 // indirect
-	github.com/luxfi/corona v0.10.4 // indirect
-	github.com/luxfi/crypto v1.20.5 // indirect
-	github.com/luxfi/crypto/ipa v1.2.4 // indirect
-	github.com/luxfi/database v1.21.5 // indirect
-	github.com/luxfi/dex v1.14.2 // indirect
-	github.com/luxfi/fhe v1.11.1 // indirect
-	github.com/luxfi/ids v1.3.2 // indirect
-	github.com/luxfi/lattice/v7 v7.1.4 // indirect
-	github.com/luxfi/log v1.4.3 // indirect
-	github.com/luxfi/math v1.5.1 // indirect
-	github.com/luxfi/math/big v0.1.0 // indirect
-	github.com/luxfi/mdns v0.1.1 // indirect
-	github.com/luxfi/metric v1.8.1 // indirect
-	github.com/luxfi/mlwe v0.3.0 // indirect
-	github.com/luxfi/mock v0.1.1 // indirect
-	github.com/luxfi/p2p v1.22.1 // indirect
-	github.com/luxfi/pq v1.1.2 // indirect
-	github.com/luxfi/runtime v1.3.1 // indirect
-	github.com/luxfi/sampler v1.1.0 // indirect
-	github.com/luxfi/threshold v1.12.6 // indirect
-	github.com/luxfi/utils v1.3.1 // indirect
-	github.com/luxfi/validators v1.3.1 // indirect
-	github.com/luxfi/version v1.0.1 // indirect
-	github.com/luxfi/vm v1.3.16 // indirect
-	github.com/luxfi/warp v1.24.1 // indirect
-	github.com/luxfi/zap v1.2.6 // indirect
+	lux.network/accel v1.3.4 // indirect
+	lux.network/atomic v1.1.1 // indirect
+	lux.network/cache v1.3.6 // indirect
+	lux.network/compress v0.1.4 // indirect
+	lux.network/concurrent v0.1.3 // indirect
+	lux.network/consensus v1.36.96 // indirect
+	lux.network/constants v1.6.6 // indirect
+	lux.network/container v0.2.6 // indirect
+	lux.network/corona v0.10.7 // indirect
+	lux.network/crypto v1.20.14 // indirect
+	lux.network/crypto/ipa v1.2.5 // indirect
+	lux.network/database v1.21.6 // indirect
+	lux.network/dex v1.14.57 // indirect
+	lux.network/fhe v1.11.5 // indirect
+	lux.network/ids v1.3.5 // indirect
+	lux.network/lattice/v7 v7.1.8 // indirect
+	lux.network/log v1.6.4 // indirect
+	lux.network/math v1.5.4 // indirect
+	lux.network/math/big v0.1.1 // indirect
+	lux.network/mdns v0.2.2 // indirect
+	lux.network/metric v1.11.4 // indirect
+	lux.network/mlwe v0.3.1 // indirect
+	lux.network/mock v0.2.1 // indirect
+	lux.network/p2p v1.22.4 // indirect
+	lux.network/pq v1.1.3 // indirect
+	lux.network/runtime v1.3.3 // indirect
+	lux.network/sampler v1.2.1 // indirect
+	lux.network/threshold v1.12.17 // indirect
+	lux.network/utils v1.3.4 // indirect
+	lux.network/validators v1.3.6 // indirect
+	lux.network/version v1.1.3 // indirect
+	lux.network/vm v1.3.22 // indirect
+	lux.network/warp v1.24.3 // indirect
+	lux.network/zap v1.2.12 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
 	github.com/mattn/go-isatty v0.0.22 // indirect
 	github.com/miekg/dns v1.1.72 // indirect

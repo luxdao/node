@@ -6,7 +6,7 @@
 //
 // The fx wire envelope is (TypeKind, ShapeKind, ZAP message): one byte naming
 // the feature-extension family that owns the primitive, one byte naming the
-// shape within it, then the fields. Rendered from github.com/luxfi/utxo/wire
+// shape within it, then the fields. Rendered from lux.network/utxo/wire
 // (discriminator.go, transfer_output.go, locked_output.go) and
 // utxo/secp256k1fx/wire.go.
 //

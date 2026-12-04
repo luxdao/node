@@ -13,8 +13,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/ids"
+	"lux.network/container/maybe"
+	"lux.network/ids"
 )
 
 var (

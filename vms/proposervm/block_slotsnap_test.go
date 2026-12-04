@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/node/vms/proposervm/proposer"
+	"lux.network/node/vms/proposervm/proposer"
 )
 
 // TestSlotSnappedChildTimestamp proves the view-change liveness fix's properties on the

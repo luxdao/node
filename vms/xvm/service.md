@@ -189,7 +189,7 @@ curl -X POST --data '{
 
 :::caution
 
-Deprecated as of [**v1.9.12**](https://github.com/luxfi/node/releases/tag/v1.9.12).
+Deprecated as of [**v1.9.12**](https://github.com/luxdao/node/releases/tag/v1.9.12).
 
 :::
 
@@ -261,7 +261,7 @@ curl -X POST --data '{
 
 
 <Callout type="warn">
-Deprecated as of [**v1.9.12**](https://github.com/luxfi/node/releases/tag/v1.9.12).
+Deprecated as of [**v1.9.12**](https://github.com/luxdao/node/releases/tag/v1.9.12).
 </Callout>
 
 Get the balances of all assets controlled by a given address.
@@ -378,7 +378,7 @@ curl -X POST --data '{
 ### `xvm.getBalance`
 
 <Callout type="warn">
-Deprecated as of [**v1.9.12**](https://github.com/luxfi/node/releases/tag/v1.9.12).
+Deprecated as of [**v1.9.12**](https://github.com/luxdao/node/releases/tag/v1.9.12).
 </Callout>
 
 Get the balance of an asset controlled by a given address.
@@ -972,7 +972,7 @@ This call is made to the wallet API endpoint:
 
 :::caution
 
-Endpoint deprecated as of [**v1.9.12**](https://github.com/luxfi/node/releases/tag/v1.9.12).
+Endpoint deprecated as of [**v1.9.12**](https://github.com/luxdao/node/releases/tag/v1.9.12).
 
 :::
 
@@ -1023,7 +1023,7 @@ This call is made to the events API endpoint:
 
 :::caution
 
-Endpoint deprecated as of [**v1.9.12**](https://github.com/luxfi/node/releases/tag/v1.9.12).
+Endpoint deprecated as of [**v1.9.12**](https://github.com/luxdao/node/releases/tag/v1.9.12).
 
 :::
 
@@ -1039,8 +1039,8 @@ import (
     "net/http"
     "sync"
 
-    "github.com/luxfi/node/api"
-    "github.com/luxfi/node/pubsub"
+    "lux.network/node/api"
+    "lux.network/node/pubsub"
     "github.com/gorilla/websocket"
 )
 

@@ -3,7 +3,7 @@
 #
 # oraclevm — the Lux O-Chain (the oracle plane) in C++.
 #
-# The canonical implementation is github.com/luxfi/oracle/vm, 1628 lines of Go;
+# The canonical implementation is lux.network/oracle/vm, 1628 lines of Go;
 # chains/oraclevm is a 213-line re-export of it and is not the chain.
 #
 # WHAT IS COMPILED HERE, and what is REACHED rather than copied:

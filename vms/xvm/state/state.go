@@ -8,23 +8,23 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/cache/lru"
-	"github.com/luxfi/node/cache/metercacher"
-	"github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
+	"lux.network/database"
+	"lux.network/database/prefixdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/node/cache"
+	"lux.network/node/cache/lru"
+	"lux.network/node/cache/metercacher"
+	"lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
 
 	// utxo.ParseUTXO factory registration — see
 	// vms/components/lux/utxo_parser.go init(). Required for
 	// utxoState.GetUTXO to decode wire bytes off disk.
-	_ "github.com/luxfi/node/vms/components/lux"
+	_ "lux.network/node/vms/components/lux"
 )
 
 const (
@@ -40,7 +40,7 @@ var (
 	blockPrefix     = []byte("block")
 	singletonPrefix = []byte("singleton")
 
-	// utxoRecordPrefix mirrors the record sub-prefix the luxfi/utxo UTXOState
+	// utxoRecordPrefix mirrors the record sub-prefix the lux.network/utxo UTXOState
 	// nests inside our utxoDB (utxo_state.go: prefixdb.New([]byte("utxo"), db)).
 	// We reconstruct that exact sub-view to enumerate committed UTXO records in
 	// ascending-UTXOID order for the execution_root projection. It MUST stay
@@ -144,7 +144,7 @@ type state struct {
 	utxoState     lux.UTXOState
 
 	// utxoRecordDB is a read-only view of just the committed UTXO records,
-	// keyed by raw 32-byte UTXOID. The luxfi/utxo UTXOState (utxoState above)
+	// keyed by raw 32-byte UTXOID. The lux.network/utxo UTXOState (utxoState above)
 	// nests its records one prefix deeper inside utxoDB — under utxoPrefix —
 	// alongside an address index under indexPrefix. UTXOState exposes
 	// point lookups (GetUTXO) and per-address listing (UTXOIDs) but no

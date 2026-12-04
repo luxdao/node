@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/zap-proto/zip"
 
-	server "github.com/luxfi/node/server/http"
+	server "lux.network/node/server/http"
 )
 
 // surface is the P-Chain's registry, built without a VM. Every projection below

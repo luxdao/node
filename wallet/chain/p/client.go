@@ -6,11 +6,11 @@ package p
 import (
 	"time"
 
-	"github.com/luxfi/node/vms/platformvm"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/wallet/chain/p/builder"
-	"github.com/luxfi/node/wallet/chain/p/wallet"
-	"github.com/luxfi/node/wallet/network/primary/common"
+	"lux.network/node/vms/platformvm"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/wallet/chain/p/builder"
+	"lux.network/node/wallet/chain/p/wallet"
+	"lux.network/node/wallet/network/primary/common"
 )
 
 var _ wallet.Client = (*Client)(nil)

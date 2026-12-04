@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/network"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/network"
 )
 
 func TestNewNets(t *testing.T) {

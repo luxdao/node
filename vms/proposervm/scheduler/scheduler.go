@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/log"
-	vmcore "github.com/luxfi/vm"
+	"lux.network/log"
+	vmcore "lux.network/vm"
 )
 
 type Scheduler interface {

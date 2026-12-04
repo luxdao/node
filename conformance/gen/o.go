@@ -3,7 +3,7 @@
 // The O-chain half of the corpus, and the Go reference's answers for it.
 //
 // WHERE THE CHAIN IS. `chains/oraclevm` is 213 lines and none of them are the
-// chain: it is a re-export, and the O-Chain is `github.com/luxfi/oracle/vm` —
+// chain: it is a re-export, and the O-Chain is `lux.network/oracle/vm` —
 // 1628 lines. Reading the shim's size as the chain's size understates it by an
 // order of magnitude, so this file imports the shim (which is what luxd loads,
 // through type aliases) and reaches the one exported function the shim does
@@ -60,13 +60,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/chains/oraclevm"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	oracle "github.com/luxfi/oracle/vm"
-	"github.com/luxfi/runtime"
-	luxvm "github.com/luxfi/vm"
+	"lux.network/chains/oraclevm"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/log"
+	oracle "lux.network/oracle/vm"
+	"lux.network/runtime"
+	luxvm "lux.network/vm"
 )
 
 // The chain every O vector belongs to. Unlike Q, Z and F the O-chain hashes

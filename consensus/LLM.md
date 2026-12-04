@@ -18,19 +18,19 @@ Node-side `Acceptor` interface for block acceptance callbacks:
 - `AcceptorGroup` manages chain-ID-keyed acceptors (used by indexer + warp)
 - Thread-safe with RWMutex
 
-The canonical consensus `Acceptor` lives in `luxfi/consensus/core`. This
+The canonical consensus `Acceptor` lives in `lux.network/consensus/core`. This
 package's variant differs in that it takes a `*runtime.Runtime` (node-side
 runtime context) rather than a `context.Context`, and supports multi-chain
 registration via `AcceptorGroup`.
 
 ### quasar/
 
-Node-side wiring around `github.com/luxfi/consensus/protocol/quasar`:
+Node-side wiring around `lux.network/consensus/protocol/quasar`:
 - `Quasar` - Wraps the canonical engine with P-Chain provider + finality channel
 - `CoronaCoordinator` - Stub for threshold signing (real keys loaded later)
 - `CoronaSignature`, `BLSSignature`, `QuasarSignature` - Node-side signature wrappers
 
-Imports `github.com/luxfi/consensus/protocol/quasar` for the actual protocol.
+Imports `lux.network/consensus/protocol/quasar` for the actual protocol.
 
 ## Architecture Notes
 
@@ -73,7 +73,7 @@ Block arrives
 
 Supersedes the stale "Quasar wrapper / CoronaCoordinator" notes above (that
 subpackage did not exist in-tree). The current `consensus/quasar` package is the
-node-side integration of `luxfi/consensus@v1.29.0`'s typed compact-cert finality
+node-side integration of `lux.network/consensus@v1.29.0`'s typed compact-cert finality
 layer (`protocol/quasar.VerifyConsensusCert`). It wires the VERIFY half only.
 
 Model: luxd finalizes on classical Snow every block; at CHECKPOINTS (height %

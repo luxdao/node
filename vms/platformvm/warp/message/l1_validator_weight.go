@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 var ErrNonceReservedForRemoval = errors.New("maxUint64 nonce is reserved for removal")

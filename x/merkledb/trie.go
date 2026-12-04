@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
+	"lux.network/container/maybe"
+	"lux.network/database"
+	"lux.network/ids"
 )
 
 type ViewChanges struct {

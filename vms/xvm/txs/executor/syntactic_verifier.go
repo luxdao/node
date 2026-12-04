@@ -9,11 +9,11 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/util"
-	lux "github.com/luxfi/utxo"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/util"
+	lux "lux.network/utxo"
 )
 
 const (

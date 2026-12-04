@@ -8,10 +8,10 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/luxfi/geth/common"
+	"lux.network/geth/common"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/vms/components/gas"
+	"lux.network/node/vms/components/gas"
 )
 
 const nLUX = 1_000_000_000

@@ -3,7 +3,7 @@
 
 package xvm
 
-import "github.com/luxfi/node/utils/json"
+import "lux.network/node/utils/json"
 
 // GetTxFeeReply is the response from a GetTxFee call
 type GetTxFeeReply struct {

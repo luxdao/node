@@ -6,7 +6,7 @@ package network
 import (
 	"sync"
 
-	"github.com/luxfi/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/txs"
 )
 
 var _ TxVerifier = (*LockedTxVerifier)(nil)

@@ -4,17 +4,17 @@
 package xvm
 
 import (
-	"github.com/luxfi/node/upgrade"
+	"lux.network/node/upgrade"
 	"math/rand"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/ids"
+	"lux.network/math/set"
 
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // getAllUTXOsBenchmark is a helper func to benchmark the GetAllUTXOs depending on the size

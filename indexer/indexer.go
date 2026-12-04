@@ -10,17 +10,17 @@ import (
 
 	"github.com/zap-proto/zip"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/chains"
-	nodeconsensus "github.com/luxfi/node/consensus"
-	"github.com/luxfi/node/server/http"
-	"github.com/luxfi/node/utils/wrappers"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/timer/mockable"
-	"github.com/luxfi/vm"
+	"lux.network/database"
+	"lux.network/database/prefixdb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/chains"
+	nodeconsensus "lux.network/node/consensus"
+	"lux.network/node/server/http"
+	"lux.network/node/utils/wrappers"
+	"lux.network/runtime"
+	"lux.network/timer/mockable"
+	"lux.network/vm"
 )
 
 const (

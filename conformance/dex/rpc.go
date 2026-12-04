@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/luxfi/geth/common"
+	"lux.network/geth/common"
 )
 
 // Node is one running implementation, named by the language that wrote it.

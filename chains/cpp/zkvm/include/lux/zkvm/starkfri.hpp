@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause-Eco
 //
 // starkfri.hpp — the strict-PQ STARK/FRI verification seam (Go:
-// luxfi/precompile/starkfri).
+// lux.network/precompile/starkfri).
 //
 // The Z-Chain's shielded proofs are STARK/FRI: cSHAKE256 Merkle over Goldilocks
 // and a FRI low-degree test — no pairings, no bn254, no trusted setup. The

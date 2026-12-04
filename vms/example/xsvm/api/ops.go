@@ -4,10 +4,10 @@
 package api
 
 import (
-	"github.com/luxfi/log"
+	"lux.network/log"
 	"github.com/zap-proto/zip"
 
-	server "github.com/luxfi/node/server/http"
+	server "lux.network/node/server/http"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc

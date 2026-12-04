@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/state"
+	"lux.network/ids"
+	"lux.network/node/vms/components/state"
 )
 
 var (

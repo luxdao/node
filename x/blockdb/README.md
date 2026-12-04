@@ -128,7 +128,7 @@ On startup, BlockDB checks for signs of an unclean shutdown by comparing the dat
 ```go
 import (
     "errors"
-    "github.com/luxfi/node/x/blockdb"
+    "lux.network/node/x/blockdb"
 )
 
 config := blockdb.DefaultConfig().

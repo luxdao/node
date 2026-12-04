@@ -7,10 +7,10 @@ import (
 	"net/netip"
 	"time"
 
-	compression "github.com/luxfi/compress"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/proto/p2p"
+	compression "lux.network/compress"
+	"lux.network/ids"
+	"lux.network/net/endpoints"
+	"lux.network/node/proto/p2p"
 )
 
 var _ OutboundMsgBuilder = (*outMsgBuilder)(nil)

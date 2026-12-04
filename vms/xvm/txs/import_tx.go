@@ -4,13 +4,13 @@
 package txs
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/runtime"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/utxo/wire"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/runtime"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/utxo/wire"
+	"lux.network/zap"
 )
 
 var (

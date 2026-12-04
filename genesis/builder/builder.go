@@ -12,36 +12,36 @@ import (
 	"errors"
 	"fmt"
 	"github.com/go-json-experiment/json"
-	"github.com/luxfi/node/utils/units"
+	"lux.network/node/utils/units"
 	"path"
 	"time"
 
-	"github.com/luxfi/address"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/container/sampler"
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/genesis"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	pchaintxs "github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/platformvm/validators/fee"
-	xvmgenesis "github.com/luxfi/node/vms/xvm/genesis"
-	"github.com/luxfi/utxo/bls12381fx"
-	"github.com/luxfi/utxo/ed25519fx"
-	"github.com/luxfi/utxo/mldsafx"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/schnorrfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/utxo/secp256r1fx"
-	"github.com/luxfi/utxo/slhdsafx"
+	"lux.network/address"
+	"lux.network/constants"
+	"lux.network/container/sampler"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/net/endpoints"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/genesis"
+	"lux.network/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/signer"
+	pchaintxs "lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/validators/fee"
+	xvmgenesis "lux.network/node/vms/xvm/genesis"
+	"lux.network/utxo/bls12381fx"
+	"lux.network/utxo/ed25519fx"
+	"lux.network/utxo/mldsafx"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/schnorrfx"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/utxo/secp256r1fx"
+	"lux.network/utxo/slhdsafx"
 
-	genesisconfigs "github.com/luxfi/genesis/configs"
-	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
+	genesisconfigs "lux.network/genesis/configs"
+	genesiscfg "lux.network/genesis/pkg/genesis"
 )
 
 // Chain alias vars are derived from the single source of truth (Registry
@@ -346,7 +346,7 @@ func GetTxFeeConfig(networkID uint32) TxFeeConfig {
 
 // GetConfig returns the canonical genesis config for a network ID.
 //
-// The canonical configs are compiled into the binary by luxfi/genesis, and
+// The canonical configs are compiled into the binary by lux.network/genesis, and
 // they are the only thing this reads. What a network allocates, who its
 // initial stakers are and which security profile it pins are properties of
 // the NETWORK, not of the box a node happens to run on — two nodes on one

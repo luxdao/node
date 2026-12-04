@@ -6,8 +6,8 @@ package stakingparams
 import (
 	"testing"
 
-	"github.com/luxfi/genesis/pkg/genesis"
-	"github.com/luxfi/node/utils/units"
+	"lux.network/genesis/pkg/genesis"
+	"lux.network/node/utils/units"
 )
 
 // The genesis entry is what the chain was born with, and the current entry is

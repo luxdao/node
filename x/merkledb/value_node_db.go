@@ -6,10 +6,10 @@ package merkledb
 import (
 	"errors"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/cache/lru"
-	"github.com/luxfi/util"
+	"lux.network/database"
+	"lux.network/node/cache"
+	"lux.network/node/cache/lru"
+	"lux.network/util"
 )
 
 var (

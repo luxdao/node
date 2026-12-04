@@ -9,11 +9,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/node/vms/example/xsvm/genesis"
-	"github.com/luxfi/node/wallet/network/primary"
-	"github.com/luxfi/node/wallet/network/primary/common"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/node/vms/example/xsvm/genesis"
+	"lux.network/node/wallet/network/primary"
+	"lux.network/node/wallet/network/primary/common"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func Command() *cobra.Command {

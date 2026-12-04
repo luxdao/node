@@ -8,15 +8,15 @@ import (
 	"log"
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/wallet/network/primary/examples/keyutil"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/signer"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/wallet/network/primary/examples/keyutil"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func ExampleWallet() {

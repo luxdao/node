@@ -10,8 +10,8 @@ package upgrade
 import (
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
+	"lux.network/constants"
+	"lux.network/ids"
 )
 
 // InitiallyActiveTime is the canonical Lux genesis-activation timestamp. It is

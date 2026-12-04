@@ -17,7 +17,7 @@ using namespace lux::platformvm::reward;
 
 namespace {
 
-// github.com/luxfi/constants units: 1 LUX = 10^6 microLUX.
+// lux.network/constants units: 1 LUX = 10^6 microLUX.
 constexpr std::uint64_t kMicroLux = 1;
 constexpr std::uint64_t kMilliLux = 1000 * kMicroLux;
 constexpr std::uint64_t kLux = 1000 * kMilliLux;

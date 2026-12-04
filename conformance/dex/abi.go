@@ -10,8 +10,8 @@ package main
 import (
 	"math/big"
 
-	"github.com/luxfi/crypto"
-	"github.com/luxfi/geth/common"
+	"lux.network/crypto"
+	"lux.network/geth/common"
 )
 
 // selector is the first four bytes of the keccak of the canonical signature.

@@ -9,10 +9,10 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	nodeconsensus "github.com/luxfi/node/consensus"
-	"github.com/luxfi/node/utils/wrappers"
+	"lux.network/ids"
+	"lux.network/log"
+	nodeconsensus "lux.network/node/consensus"
+	"lux.network/node/utils/wrappers"
 )
 
 const (

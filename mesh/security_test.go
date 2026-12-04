@@ -9,11 +9,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/net/endpoints"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/metric"
+	"lux.network/net/endpoints"
 )
 
 // TestIPTracker_MaxTrackedIPsLimit verifies that the IP tracker enforces

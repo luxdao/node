@@ -7,7 +7,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 )
 
 const (

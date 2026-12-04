@@ -6,9 +6,9 @@ package utilmetric
 import (
 	"errors"
 
-	metric "github.com/luxfi/metric"
+	metric "lux.network/metric"
 
-	"github.com/luxfi/node/utils/wrappers"
+	"lux.network/node/utils/wrappers"
 )
 
 var ErrFailedRegistering = errors.New("failed registering metric")

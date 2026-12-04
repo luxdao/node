@@ -39,8 +39,8 @@ import (
 	"encoding/binary"
 	"errors"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 // blockKind is the 1-byte discriminator at object offset 0 of every parseable

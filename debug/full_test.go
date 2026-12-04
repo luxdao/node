@@ -6,10 +6,10 @@ package debug
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/utils/set"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	validators "github.com/luxfi/validators"
+	"lux.network/consensus/utils/set"
+	"lux.network/constants"
+	"lux.network/ids"
+	validators "lux.network/validators"
 )
 
 func TestFullValidatorFunctionality(t *testing.T) {

@@ -6,7 +6,7 @@ package fee
 import (
 	"errors"
 
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 var ErrUnsupportedTx = errors.New("unsupported transaction type")

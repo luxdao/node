@@ -6,8 +6,8 @@ package xvm
 import (
 	"context"
 
-	"github.com/luxfi/node/version"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/node/version"
+	chain "lux.network/vm/chain"
 )
 
 // HealthCheck reports the VM's health to the consensus engine. It returns a

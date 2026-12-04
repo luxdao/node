@@ -1,7 +1,7 @@
 // Copyright (C) 2026, Lux Industries, Inc. All rights reserved.
 // SPDX-License-Identifier: BSD-3-Clause-Eco
 //
-// store_test.cpp — the durability the Go reference gets from luxfi/database and
+// store_test.cpp — the durability the Go reference gets from lux.network/database and
 // versiondb, asserted here because this port carries its own.
 //
 // Go's suite tests the CHAIN's use of that store (block_test.go, edges_test.go);

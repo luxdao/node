@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // dSlot is the canonical D-Chain VM id, derived rather than pasted: a chain's
@@ -71,7 +71,7 @@ func slotBuilds(t *testing.T) (targets []string, blocks []string) {
 // TestCanonicalDSlotHasOneArtifact asserts exactly one build writes the D-Chain
 // slot, and that it builds the venue's own command.
 //
-// The D VM is luxfi/dex cmd/dexd: the matcher that runs the order book inside
+// The D VM is lux.network/dex cmd/dexd: the matcher that runs the order book inside
 // consensus. A second build writing the same path does not fail the image — it
 // wins or loses by ordering, and the losing outcome is a node that loads a VM,
 // reports healthy, and serves a chain nobody can reach.

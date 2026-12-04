@@ -16,8 +16,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/zap-proto/zip"
 
-	"github.com/luxfi/ids"
-	server "github.com/luxfi/node/server/http"
+	"lux.network/ids"
+	server "lux.network/node/server/http"
 )
 
 // The projections are only worth what a real request gets back, so this serves

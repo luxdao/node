@@ -23,10 +23,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/platformvm/txs/bench"
-	"github.com/luxfi/node/vms/platformvm/txs/fee"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/txs/bench"
+	"lux.network/node/vms/platformvm/txs/fee"
 )
 
 // rewardBlock builds the block a chain produces when a staker's period has

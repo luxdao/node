@@ -4,17 +4,17 @@
 package xvm
 
 import (
-	"github.com/luxfi/node/upgrade"
+	"lux.network/node/upgrade"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 
-	"github.com/luxfi/node/vms/components/verify"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/node/vms/components/verify"
+	lux "lux.network/utxo"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func TestVerifyFxUsage(t *testing.T) {

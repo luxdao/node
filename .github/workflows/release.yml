@@ -1,6 +1,6 @@
 name: Release
 
-# Builds ghcr.io/luxfi/node on the native runners (git.hanzo.ai → git-runner).
+# Builds oci.hanzo.ai/luxdao/node on the native runners (git.hanzo.ai → git-runner).
 #
 # This replaces .github/workflows/release.yml, which was the only thing pushing
 # this image and which ran on `runs-on: lux-build` — an ARC autoscaling runner
@@ -92,7 +92,7 @@ jobs:
         # pulls successfully on that arch and fails everywhere else.
         run: |
           set -euo pipefail
-          echo "image=ghcr.io/luxfi/node:sha-${GITHUB_SHA:0:7}-${{ matrix.arch }}" >> "$GITHUB_OUTPUT"
+          echo "image=oci.hanzo.ai/luxdao/node:sha-${GITHUB_SHA:0:7}-${{ matrix.arch }}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
         # The daemon's built-in BuildKit, not a side container. The
@@ -155,19 +155,19 @@ jobs:
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.ref.name=${{ github.ref_name }}
-            org.opencontainers.image.source=https://github.com/luxfi/node
+            org.opencontainers.image.source=https://github.com/luxdao/node
 
-      - name: Smoke — luxd runs, and its plugins agree with it on luxfi/vm
+      - name: Smoke — luxd runs, and its plugins agree with it on lux.network/vm
         # Two things this image has actually shipped broken, both invisible to a
         # successful build:
         #
-        # 1. v1.36.11 baked VM plugins compiled against a stale luxfi/api. The
+        # 1. v1.36.11 baked VM plugins compiled against a stale lux.network/api. The
         #    node decoded a field the plugins never encoded, so EVERY EVM
         #    Initialize failed and the image could not run any EVM chain. It was
         #    published, rolled, and found in the field.
         #
-        # 2. v1.36.35 shipped luxd on luxfi/vm v1.3.3 — the map-race fix — while
-        #    the C-Chain plugin, built from luxfi/evm, still carried v1.3.1. The
+        # 2. v1.36.35 shipped luxd on lux.network/vm v1.3.3 — the map-race fix — while
+        #    the C-Chain plugin, built from lux.network/evm, still carried v1.3.1. The
         #    fixed binary was not the one verifying blocks, and testnet took the
         #    `concurrent map writes` fatal five minutes after the roll.
         #
@@ -219,28 +219,28 @@ jobs:
           # go version -m reads the module table stamped into each binary.
           vm_of() {
             docker run --rm --entrypoint sh "$img" -c \
-              "go version -m '$1' 2>/dev/null | awk '\$2==\"github.com/luxfi/vm\"{print \$3; exit}'" ||
+              "go version -m '$1' 2>/dev/null | awk '\$2==\"lux.network/vm\"{print \$3; exit}'" ||
             docker run --rm --entrypoint sh "$img" -c \
-              "grep -ao 'github.com/luxfi/vm@v[0-9][0-9.]*' '$1' | head -1 | cut -d@ -f2"
+              "grep -ao 'lux.network/vm@v[0-9][0-9.]*' '$1' | head -1 | cut -d@ -f2"
           }
 
           node_vm=$(vm_of ./luxd | tr -d '[:space:]')
-          echo "luxd  luxfi/vm = ${node_vm:-<unstamped>}"
+          echo "luxd  lux.network/vm = ${node_vm:-<unstamped>}"
 
           skew=0
           for p in $(docker run --rm --entrypoint sh "$img" -c 'ls -1 plugins'); do
             pv=$(vm_of "plugins/$p" | tr -d '[:space:]')
             [ -z "$pv" ] && continue
             if [ -n "${node_vm}" ] && [ "$pv" != "${node_vm}" ]; then
-              echo "::error::plugin ${p} has luxfi/vm ${pv}, luxd has ${node_vm}"
+              echo "::error::plugin ${p} has lux.network/vm ${pv}, luxd has ${node_vm}"
               skew=1
             fi
           done
           if [ "$skew" -ne 0 ]; then
-            echo "::error::luxd and its baked plugins disagree on luxfi/vm — the fixed binary would not be the one verifying blocks"
+            echo "::error::luxd and its baked plugins disagree on lux.network/vm — the fixed binary would not be the one verifying blocks"
             exit 1
           fi
-          echo "luxd and all plugins agree on luxfi/vm"
+          echo "luxd and all plugins agree on lux.network/vm"
 
       - name: Push this arch
         run: docker push '${{ steps.meta.outputs.image }}'
@@ -272,17 +272,17 @@ jobs:
         id: meta
         run: |
           set -euo pipefail
-          SHA_TAG="ghcr.io/luxfi/node:sha-${GITHUB_SHA:0:7}"
+          SHA_TAG="oci.hanzo.ai/luxdao/node:sha-${GITHUB_SHA:0:7}"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF#refs/tags/v}"
             {
               echo "tags<<EOF"
-              echo "ghcr.io/luxfi/node:v${VERSION}"
-              echo "ghcr.io/luxfi/node:${VERSION}"
+              echo "oci.hanzo.ai/luxdao/node:v${VERSION}"
+              echo "oci.hanzo.ai/luxdao/node:${VERSION}"
               echo "$SHA_TAG"
               echo "EOF"
             } >> "$GITHUB_OUTPUT"
-            echo "probe=ghcr.io/luxfi/node:v${VERSION}" >> "$GITHUB_OUTPUT"
+            echo "probe=oci.hanzo.ai/luxdao/node:v${VERSION}" >> "$GITHUB_OUTPUT"
           else
             {
               echo "tags<<EOF"
@@ -301,7 +301,7 @@ jobs:
       - name: Join both architectures under every release name
         run: |
           set -euo pipefail
-          base="ghcr.io/luxfi/node:sha-${GITHUB_SHA:0:7}"
+          base="oci.hanzo.ai/luxdao/node:sha-${GITHUB_SHA:0:7}"
           args=''
           while IFS= read -r t; do
             [ -n "$t" ] && args="$args -t $t"

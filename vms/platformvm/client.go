@@ -17,24 +17,24 @@ import (
 
 	"github.com/zap-proto/zip"
 
-	server "github.com/luxfi/node/server/http"
+	server "lux.network/node/server/http"
 
-	"github.com/luxfi/address"
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/utils/json"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/status"
-	"github.com/luxfi/node/vms/platformvm/validators/fee"
-	"github.com/luxfi/rpc"
-	"github.com/luxfi/utxo/secp256k1fx"
-	validators "github.com/luxfi/validators"
+	"lux.network/address"
+	apitypes "lux.network/api/types"
+	"lux.network/constants"
+	"lux.network/crypto/bls"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/node/utils/json"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/status"
+	"lux.network/node/vms/platformvm/validators/fee"
+	"lux.network/rpc"
+	"lux.network/utxo/secp256k1fx"
+	validators "lux.network/validators"
 
-	platformapi "github.com/luxfi/node/vms/platformvm/api"
+	platformapi "lux.network/node/vms/platformvm/api"
 )
 
 type Client struct {

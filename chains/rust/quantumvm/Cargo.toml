@@ -6,7 +6,7 @@ version = "0.1.0"
 edition = "2021"
 description = "The Lux Q-Chain in Rust: ML-DSA transaction stamps, the Quasar finality bridge, ZAP on the wire"
 license = "BSD-3-Clause-Eco"
-repository = "https://github.com/luxfi/node2"
+repository = "https://github.com/luxdao/node2"
 publish = false
 
 [dependencies]

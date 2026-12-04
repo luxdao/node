@@ -39,13 +39,13 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/luxfi/chains/fhevm"
-	"github.com/luxfi/chains/mpcvm/fhe"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/log"
-	"github.com/luxfi/runtime"
-	luxvm "github.com/luxfi/vm"
+	"lux.network/chains/fhevm"
+	"lux.network/chains/mpcvm/fhe"
+	"lux.network/crypto/mldsa"
+	"lux.network/database/memdb"
+	"lux.network/log"
+	"lux.network/runtime"
+	luxvm "lux.network/vm"
 )
 
 // The chain every F vector is signed for. A signature is bound to it, so a

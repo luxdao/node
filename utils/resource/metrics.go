@@ -8,7 +8,7 @@ package resource
 import (
 	"errors"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 )
 
 type metricsImpl struct {

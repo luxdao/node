@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2021"
 description = "The one place a Lux chain asks for a primitive: a complete CPU backend, and an optional plugin that answers the same question faster."
 license = "BSD-3-Clause-Eco"
-repository = "https://github.com/luxfi/node"
+repository = "https://github.com/luxdao/node"
 publish = false
 
 [lib]

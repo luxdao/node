@@ -10,19 +10,19 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/runtime"
-	validators "github.com/luxfi/validators"
+	"lux.network/constants"
+	"lux.network/database/memdb"
+	"lux.network/log"
+	"lux.network/metric"
+	"lux.network/runtime"
+	validators "lux.network/validators"
 
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/node/vms/platformvm/config"
-	"github.com/luxfi/node/vms/platformvm/genesis/genesistest"
-	platformvmmetrics "github.com/luxfi/node/vms/platformvm/metrics"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	"github.com/luxfi/node/vms/platformvm/state"
+	"lux.network/node/upgrade"
+	"lux.network/node/vms/platformvm/config"
+	"lux.network/node/vms/platformvm/genesis/genesistest"
+	platformvmmetrics "lux.network/node/vms/platformvm/metrics"
+	"lux.network/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/state"
 )
 
 // newRaceTestState builds a REAL platform state (state.New, memdb + genesis) —

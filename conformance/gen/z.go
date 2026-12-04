@@ -31,13 +31,13 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/luxfi/chains/zkvm"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/runtime"
-	luxvm "github.com/luxfi/vm"
-	vmchain "github.com/luxfi/vm/chain"
+	"lux.network/chains/zkvm"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/runtime"
+	luxvm "lux.network/vm"
+	vmchain "lux.network/vm/chain"
 )
 
 // The chain every Z vector belongs to, and the genesis it is born with. Both
@@ -407,7 +407,7 @@ func zGenesisID() (ids.ID, error) {
 // it is named below; the spent set, the proofs, the parent, the tip and the
 // state root are all past it, and none of them is here.
 //
-// Named by the reference's own sentinels, quoted because `luxfi/chains/zkvm`
+// Named by the reference's own sentinels, quoted because `lux.network/chains/zkvm`
 // keeps every one of them unexported and there is no symbol to name instead.
 // Matched WHOLE, so a longer message that merely contains one of these — the
 // proof verifier raises "transaction missing proof" too, from the far side of

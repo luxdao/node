@@ -8,7 +8,7 @@ import (
 	"context"
 	"flag"
 
-	"github.com/luxfi/node/tests/fixture/tmpnet"
+	"lux.network/node/tests/fixture/tmpnet"
 )
 
 // FlagVars holds test configuration flags

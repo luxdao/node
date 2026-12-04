@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 )
 
 // Message represents a notification message type

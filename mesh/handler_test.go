@@ -6,9 +6,9 @@ package mesh
 import (
 	"context"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/message"
-	"github.com/luxfi/node/version"
+	"lux.network/ids"
+	"lux.network/node/message"
+	"lux.network/node/version"
 )
 
 var _ ExternalHandler = (*testHandler)(nil)

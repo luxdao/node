@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/luxfi/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/reward"
 	"github.com/stretchr/testify/require"
 )
 

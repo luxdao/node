@@ -4,11 +4,11 @@
 package platformvm
 
 import (
-	"github.com/luxfi/log"
+	"lux.network/log"
 	"github.com/zap-proto/zip"
 
-	server "github.com/luxfi/node/server/http"
-	"github.com/luxfi/node/version"
+	server "lux.network/node/server/http"
+	"lux.network/node/version"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc

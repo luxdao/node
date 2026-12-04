@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/luxfi/crypto"
-	"github.com/luxfi/geth/common"
+	"lux.network/crypto"
+	"lux.network/geth/common"
 )
 
 // The published Anvil account. If this address ever moved, the C++ chain's

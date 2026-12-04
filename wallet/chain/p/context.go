@@ -7,12 +7,12 @@ import (
 	"context"
 	"os"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm"
-	"github.com/luxfi/node/vms/platformvm/txs/fee"
-	"github.com/luxfi/node/wallet/chain/p/builder"
-	"github.com/luxfi/sdk/info"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm"
+	"lux.network/node/vms/platformvm/txs/fee"
+	"lux.network/node/wallet/chain/p/builder"
+	"lux.network/sdk/info"
 )
 
 // gasPriceMultiplier increases the gas price to support multiple transactions

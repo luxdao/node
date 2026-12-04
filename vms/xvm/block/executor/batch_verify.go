@@ -4,12 +4,12 @@
 package executor
 
 import (
-	"github.com/luxfi/accel"
-	accelcrypto "github.com/luxfi/accel/ops/crypto"
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/accel"
+	accelcrypto "lux.network/accel/ops/crypto"
+	"lux.network/crypto/hash"
+	"lux.network/crypto/secp256k1"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // batchVerifyBlockSignatures performs GPU-accelerated batch verification of all

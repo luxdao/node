@@ -9,11 +9,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/util"
+	"lux.network/constants"
+	"lux.network/container/maybe"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/util"
 )
 
 // Tests:

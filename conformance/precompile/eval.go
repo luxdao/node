@@ -10,12 +10,12 @@ import (
 	"os"
 	"strings"
 
-	"github.com/luxfi/geth/common"
-	"github.com/luxfi/geth/core/vm"
-	luxcontract "github.com/luxfi/precompile/contract"
-	"github.com/luxfi/precompile/modules"
+	"lux.network/geth/common"
+	"lux.network/geth/core/vm"
+	luxcontract "lux.network/precompile/contract"
+	"lux.network/precompile/modules"
 
-	_ "github.com/luxfi/precompile/registry" // the Lux modules register themselves
+	_ "lux.network/precompile/registry" // the Lux modules register themselves
 )
 
 // eval reads a corpus and prints what this implementation says about it.
@@ -120,7 +120,7 @@ func run(v Vector) Result {
 		return runModule(v, address, m.ConfigKey)
 	}
 
-	// The stock set at the revision the C-chain runs. luxfi/evm maps its
+	// The stock set at the revision the C-chain runs. lux.network/evm maps its
 	// Quasar fork to CancunTime and knows no fork after it — its config carries
 	// no OsakaTime for a network to set, and none does — so Cancun is where
 	// every Lux chain ends. A later table would serve addresses no validator

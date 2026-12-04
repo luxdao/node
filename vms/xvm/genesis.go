@@ -7,12 +7,12 @@ import (
 	"cmp"
 	"fmt"
 
-	"github.com/luxfi/address"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/util"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/address"
+	"lux.network/ids"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/util"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // Genesis represents the genesis state of the XVM

@@ -12,7 +12,7 @@ import (
 	"github.com/valyala/fasthttp"
 	zaphttp "github.com/zap-proto/http"
 
-	log "github.com/luxfi/log"
+	log "lux.network/log"
 )
 
 // TestZapRPCListenAddr verifies the opt-in env parsing: the listener stays

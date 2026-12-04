@@ -63,10 +63,10 @@ import (
 	"sync"
 	"time"
 
-	consensuschain "github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
-	validators "github.com/luxfi/validators"
+	consensuschain "lux.network/consensus/engine/chain"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
+	validators "lux.network/validators"
 )
 
 // pChainHeightMagic tags a transport-wrapped block so ParseBlock can tell a

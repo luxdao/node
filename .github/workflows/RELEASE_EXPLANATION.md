@@ -73,10 +73,10 @@ Go modules semantics require v2+ to use versioned import paths:
 
 ```go
 // v1.x.x (current)
-import "github.com/luxfi/node/vms"
+import "lux.network/node/vms"
 
 // v2.x.x would require:
-import "github.com/luxfi/node/v2/vms"
+import "lux.network/node/v2/vms"
 ```
 
 Enforcing v1.x.x prevents accidental breaking changes to import paths.
@@ -181,7 +181,7 @@ git log --pretty=format:"- %s (%h)" ${PREV_TAG}..HEAD
 - Fix bug in Y component (def456)
 - Update dependencies (ghi789)
 
-**Full Changelog**: https://github.com/luxfi/node/compare/v1.20.0...v1.20.1
+**Full Changelog**: https://github.com/luxdao/node/compare/v1.20.0...v1.20.1
 ```
 
 #### e. Create Release
@@ -387,7 +387,7 @@ Create test release without polluting real releases:
 git tag -a v1.99.99-test -m "Test release workflow"
 git push origin v1.99.99-test
 
-# Monitor: https://github.com/luxfi/node/actions
+# Monitor: https://github.com/luxdao/node/actions
 
 # Cleanup after testing
 git push --delete origin v1.99.99-test
@@ -424,7 +424,7 @@ env:
 
 ### Check Job Logs
 
-1. Visit workflow run: https://github.com/luxfi/node/actions/workflows/release.yml
+1. Visit workflow run: https://github.com/luxdao/node/actions/workflows/release.yml
 2. Click specific run
 3. Expand failed job
 4. Read error messages

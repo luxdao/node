@@ -7,7 +7,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/luxfi/timer/mockable"
+	"lux.network/timer/mockable"
 )
 
 var _ Uniform = (*uniformBest)(nil)

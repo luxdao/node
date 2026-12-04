@@ -6,9 +6,9 @@ package proposervm
 import (
 	"context"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/proposervm/indexer"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/ids"
+	"lux.network/node/vms/proposervm/indexer"
+	chain "lux.network/vm/chain"
 )
 
 var _ indexer.BlockServer = (*VM)(nil)

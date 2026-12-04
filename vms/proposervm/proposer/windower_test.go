@@ -12,11 +12,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	validators "github.com/luxfi/validators"
-	validatorstest "github.com/luxfi/validators/validatorstest"
+	"lux.network/ids"
+	validators "lux.network/validators"
+	validatorstest "lux.network/validators/validatorstest"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 var (

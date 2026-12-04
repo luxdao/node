@@ -23,7 +23,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // --- RECENCY: reject absurd-future epoch -------------------------------------

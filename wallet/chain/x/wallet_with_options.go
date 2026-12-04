@@ -4,14 +4,14 @@
 package x
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/node/wallet/chain/x/builder"
-	"github.com/luxfi/node/wallet/chain/x/signer"
-	"github.com/luxfi/node/wallet/network/primary/common"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/node/wallet/chain/x/builder"
+	"lux.network/node/wallet/chain/x/signer"
+	"lux.network/node/wallet/network/primary/common"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var _ Wallet = (*walletWithOptions)(nil)

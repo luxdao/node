@@ -8,14 +8,14 @@ import (
 	"log"
 	"time"
 
-	"github.com/luxfi/address"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/stakeable"
-	"github.com/luxfi/node/wallet/network/primary"
-	"github.com/luxfi/node/wallet/network/primary/examples/keyutil"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/address"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/stakeable"
+	"lux.network/node/wallet/network/primary"
+	"lux.network/node/wallet/network/primary/examples/keyutil"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func main() {

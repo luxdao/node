@@ -23,19 +23,19 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/runtime"
-	validatorstest "github.com/luxfi/validators/validatorstest"
-	vmcore "github.com/luxfi/vm"
-	vmchain "github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/metric"
+	"lux.network/runtime"
+	validatorstest "lux.network/validators/validatorstest"
+	vmcore "lux.network/vm"
+	vmchain "lux.network/vm/chain"
+	"lux.network/vm/chain/blocktest"
 
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/proposer"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/proposer"
 )
 
 // envAccept drives one inner block through the real post-fork accept path and

@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 func Test_Dimensions_Add(t *testing.T) {

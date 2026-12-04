@@ -15,10 +15,10 @@
 //! unshield and mint shielded value. There is one enforcement point,
 //! [`verifier::Verifier`], and no path around it.
 //!
-//! The reference is `github.com/luxfi/chains/zkvm`. Most modules below are the
+//! The reference is `lux.network/chains/zkvm`. Most modules below are the
 //! Go file of the same name; the rest are what Go takes from other packages —
-//! [`zap`] is `luxfi/zap`'s arena format, [`ids`] is `luxfi/ids`, [`db`] and
-//! [`store`] are the `luxfi/vm/chain` staging and tip that Go's `chain.New`
+//! [`zap`] is `lux.network/zap`'s arena format, [`ids`] is `lux.network/ids`, [`db`] and
+//! [`store`] are the `lux.network/vm/chain` staging and tip that Go's `chain.New`
 //! supplies, and [`host`] is the seam the node offers a chain.
 
 pub mod block;

@@ -60,7 +60,7 @@ Result<std::vector<std::uint8_t>> uncompress_public_key(const signer::PublicKeyB
 // key. An empty set commits to the all-zero id, which is the explicit "unbound"
 // answer rather than an error.
 //
-// Rendered from Go's hashValidatorSet (luxfi/node chains/quorum.go). It is
+// Rendered from Go's hashValidatorSet (lux.network/node chains/quorum.go). It is
 // copied field for field because "compatible" is not a property one can
 // approximate.
 Id set_root(const std::map<NodeId, Validator>& set);

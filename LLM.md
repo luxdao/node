@@ -1,6 +1,6 @@
 # node
 
-`github.com/luxfi/node` — the Lux node. The Go implementation IS this module:
+`lux.network/node` — the Lux node. The Go implementation IS this module:
 `cmd/luxd` and everything under it are these sources, so the repository is the
 thing its import path names. The Rust and C++ implementations sit beside it,
 and the differentials here hold all three to the same answers.
@@ -58,7 +58,7 @@ permissionless by dropping `Consent` from its row; nothing else changes.
 
 The D-Chain and F-Chain ports are in `lux-cpp/chains` and `lux-rs/chains`,
 public, beside this repository; the differentials build them from those
-checkouts, so those rows are still measured. The pure-Go DEX in `luxfi/dex` is
+checkouts, so those rows are still measured. The pure-Go DEX in `lux.network/dex` is
 the protocol they are ports of. The GPU kernels are in `lux-gpu/gpu`, which is
 private; `gpu/` here is the seam they plug into, and its CPU backend is
 complete, so a node that never finds a kernel library is a whole node.
@@ -101,7 +101,7 @@ the primitives turned up.
 
 ## The consensus engine
 
-luxd runs `luxfi/consensus` engine/chain at the version go.mod pins (v1.36.95).
+luxd runs `lux.network/consensus` engine/chain at the version go.mod pins (v1.36.95).
 A block is accepted — VM.Accept, the ledger's decided height — only on the ⅔
 certificate: signers holding more than two thirds of the signing stake and at
 least ⌊2n/3⌋+1 of the n signers, over a set of at least four. A bare majority
@@ -150,16 +150,16 @@ as well — and it fails a run in which any implementation printed no row at
 all, since with four voices three answering is still a comparison, it agrees,
 and the fourth's silence would read as a pass.
 
-**`make chains` passes.** It covers seven chains — P and X from `luxfi/node`,
-Q, Z, D and F from `luxfi/chains`, and O from `luxfi/oracle`, which had no
+**`make chains` passes.** It covers seven chains — P and X from `lux.network/node`,
+Q, Z, D and F from `lux.network/chains`, and O from `lux.network/oracle`, which had no
 vector at all until they were added, which is the same shape the P-chain fork
 hid in. All three columns now answer all seven, and every compared field of all
 942 vectors agrees.
 
 O was added last and taught three things before a line of either port was
 written. `chains/oraclevm` is 213 lines and is NOT the chain: it re-exports
-`luxfi/oracle/vm`, which is 1628 — and `chains/relayvm` is 161 lines over
-`luxfi/relay/vm`'s 2077, so the two chains that looked smallest by an order of
+`lux.network/oracle/vm`, which is 1628 — and `chains/relayvm` is 161 lines over
+`lux.network/relay/vm`'s 2077, so the two chains that looked smallest by an order of
 magnitude were the two that were not there. The O-chain's wire is not a codec
 frame but `encoding/json`, and its block id is the SHA-256 of the block
 marshalled AGAIN, so a block does not round-trip its own id. And its genesis
@@ -200,14 +200,14 @@ of it came back to one question the Go reference was not
 asking — what does the C-Chain actually serve? — and the answer has two halves
 the reference had both of wrong.
 
-**Registration is not activation.** Importing `luxfi/precompile/registry` links
+**Registration is not activation.** Importing `lux.network/precompile/registry` links
 fifty-six modules into a binary. `LuxPrecompileOverrider` answers from
 `GetExtrasRules(...).Precompiles`, which holds only the keys a chain's
 `precompileUpgrades` name, and it never asks the registry whether the code is
 linked. The reference asked the registry, so it answered for nineteen modules
 no network has turned on. It now asks mainnet's enabled set.
 
-**The stock table is the chain's, and the chain is at Cancun.** `luxfi/evm` maps
+**The stock table is the chain's, and the chain is at Cancun.** `lux.network/evm` maps
 its Quasar fork to `CancunTime` and defines nothing after it — its config
 carries no `OsakaTime` for a network to set, so no network sets one.
 
@@ -330,7 +330,7 @@ quantumvm's, zkvm's and dexvm's. 2,198 lines. Every C++ chain now links
 ### A nuance about `set_bytes`, since the paragraph above is half the story
 
 There are two Go runtimes, and they differ here. `zap-proto/go` holds a byte
-tail until `Finish()`; `github.com/luxfi/zap`, the hardened runtime the chain
+tail until `Finish()`; `lux.network/zap`, the hardened runtime the chain
 corpus was generated through, appends it on the spot. They produce the same
 bytes for exactly one write order — every payload first, then the object, then
 nothing but field setters — and every builder in this tree happens to write
@@ -487,13 +487,13 @@ compared field of all 208 vectors, and no field goes uncompared. `make chains`
 exits zero, and it is the only thing that says so — the ports' own suites pass
 either way, which is how a fork lived here for as long as it did.
 
-`conformance/gen` is the one place in this repo that depends on `luxfi/node`.
+`conformance/gen` is the one place in this repo that depends on `lux.network/node`.
 That is what a reference is. It is a separate Go module so it cannot reach
 this module's own dependency graph, which `make luxd` greps and fails on.
 
 Two golden-generator packages, `chains/rust/platformvm/tests/vectors` and
 `chains/cpp/xvm/test/golden`, are references of the same kind but live in the
-ROOT module, so `go list -deps ./...` does reach `luxfi/node` through them.
+ROOT module, so `go list -deps ./...` does reach `lux.network/node` through them.
 Nothing that ships imports either one and `make luxd`'s grep is scoped to the
 runtime it builds, so no artifact carries the dependency — but the module is
 not clean by inspection, and the honest fix is to give them their own module
@@ -502,7 +502,7 @@ the way `conformance/gen` has one.
 ## The chain benchmark (`make bench`)
 
 Three implementations of the same node and nothing comparing their speed: Go
-carries 48 benchmark functions in `luxfi/node`, the Rust chains have no
+carries 48 benchmark functions in `lux.network/node`, the Rust chains have no
 `benches/` at all, and the C++ chains have none of their own. Any claim that one
 is faster than another was unsupported.
 

@@ -9,16 +9,16 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/ids"
-	safemath "github.com/luxfi/math"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/ids"
+	safemath "lux.network/math"
+	"lux.network/utxo/secp256k1fx"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	lux "github.com/luxfi/utxo"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/signer"
+	lux "lux.network/utxo"
 )
 
 // TestAddPermissionlessValidatorTx_RoundTrip exercises the struct-is-wire path

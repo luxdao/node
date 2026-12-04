@@ -27,11 +27,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/ids"
+	"lux.network/vm/chain/blocktest"
 
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/tree"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/tree"
 )
 
 func testGenesis(height uint64) *blocktest.Block {

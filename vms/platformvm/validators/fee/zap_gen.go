@@ -5,7 +5,7 @@ package fee
 import (
 	"fmt"
 
-	gas "github.com/luxfi/node/vms/components/gas"
+	gas "lux.network/node/vms/components/gas"
 	zap "github.com/zap-proto/go"
 )
 

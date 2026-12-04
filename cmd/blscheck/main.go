@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/luxfi/crypto/bls"
+	"lux.network/crypto/bls"
 )
 
 func main() {

@@ -15,8 +15,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/ed25519"
 
-	"github.com/luxfi/node/mesh/peer"
-	"github.com/luxfi/node/staking"
+	"lux.network/node/mesh/peer"
+	"lux.network/node/staking"
 )
 
 func TestValidateCertificate(t *testing.T) {

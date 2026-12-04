@@ -10,11 +10,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/platformvm/block"
-	"github.com/luxfi/timer"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/vms/platformvm/block"
+	"lux.network/timer"
 )
 
 func (s *state) AddStatelessBlock(block block.Block) {

@@ -4,10 +4,10 @@
 package merkledb
 
 import (
-	"github.com/luxfi/database"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/cache/lru"
-	"github.com/luxfi/util"
+	"lux.network/database"
+	"lux.network/node/cache"
+	"lux.network/node/cache/lru"
+	"lux.network/util"
 )
 
 // Holds intermediate nodes. That is, those without values.

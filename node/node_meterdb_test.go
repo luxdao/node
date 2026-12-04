@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/luxfi/database/zapdb"
-	"github.com/luxfi/log"
-	databasefactory "github.com/luxfi/node/internal/database/factory"
-	"github.com/luxfi/node/service/metrics"
+	"lux.network/database/zapdb"
+	"lux.network/log"
+	databasefactory "lux.network/node/internal/database/factory"
+	"lux.network/node/service/metrics"
 	"github.com/stretchr/testify/require"
 )
 

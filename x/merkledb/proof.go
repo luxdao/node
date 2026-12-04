@@ -10,12 +10,12 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	syncpb "github.com/luxfi/node/proto/sync"
-	"github.com/luxfi/node/trace"
+	"lux.network/container/maybe"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	syncpb "lux.network/node/proto/sync"
+	"lux.network/node/trace"
 )
 
 const verificationCacheSize = math.MaxUint16

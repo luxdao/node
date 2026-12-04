@@ -3,7 +3,7 @@
 
 package gas
 
-import "github.com/luxfi/math"
+import "lux.network/math"
 
 const (
 	Bandwidth Dimension = iota

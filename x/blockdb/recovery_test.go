@@ -12,7 +12,7 @@ import (
 	"github.com/klauspost/compress/zstd"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/compress"
+	"lux.network/compress"
 )
 
 func getCompressedBlockSize(block []byte) (uint32, error) {

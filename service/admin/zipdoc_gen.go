@@ -9,16 +9,16 @@ import (
 )
 
 func init() {
-	zip.Describe("github.com/luxfi/node/service/admin GET /chain/aliases", zip.Doc{
+	zip.Describe("lux.network/node/service/admin GET /chain/aliases", zip.Doc{
 		Description: "ChainAliases are the names a chain answers to.",
 		Example:     json.RawMessage(`{"chain":"2oYMBNV4eNHyqk2fjjV5nVQLDbtmNJzq5s3qs3Lo6ftnC6FByM"}`),
 		Response:    json.RawMessage(`{"aliases":["X","2oYMBNV4eNHyqk2fjjV5nVQLDbtmNJzq5s3qs3Lo6ftnC6FByM"]}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin GET /chains/tracked", zip.Doc{
+	zip.Describe("lux.network/node/service/admin GET /chains/tracked", zip.Doc{
 		Description: "TrackedChains are the chains this node follows.",
 		Response:    json.RawMessage(`{"trackedChains":["2oYMBNV4eNHyqk2fjjV5nVQLDbtmNJzq5s3qs3Lo6ftnC6FByM"]}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin GET /config", zip.Doc{
+	zip.Describe("lux.network/node/service/admin GET /config", zip.Doc{
 		Description: "Config is the configuration this node booted with. The fields that hold key\nmaterial are marked `json:\"-\"` on the type and are not in the answer.",
 		Fields: map[string]string{
 			"APIConfig.adminAPIEnabled":                                "Enable/Disable APIs",
@@ -143,7 +143,7 @@ func init() {
 			"TimeoutConfig.readHandshakeTimeout":                       "ReadHandshakeTimeout is the maximum amount of time to wait for the peer's\nconnection upgrade to finish before starting the p2p handshake.",
 		},
 	})
-	zip.Describe("github.com/luxfi/node/service/admin GET /log/level", zip.Doc{
+	zip.Describe("lux.network/node/service/admin GET /log/level", zip.Doc{
 		Description: "LogLevel is what a named logger writes to its file and to the display.\nLoggers are addressed by name and cannot be enumerated, so a name is required.",
 		Fields: map[string]string{
 			"LoggerLevel.levels": "Levels are what it writes to its file and to the display.",
@@ -152,31 +152,31 @@ func init() {
 		Example:  json.RawMessage(`{"loggerName":"C"}`),
 		Response: json.RawMessage(`{"loggerLevels":{"C":{"logLevel":"DEBUG","displayLevel":"INFO"}}}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin GET /plugins", zip.Doc{
+	zip.Describe("lux.network/node/service/admin GET /plugins", zip.Doc{
 		Description: "ListVMs are the VMs installed on this node, the names each answers to, and\nwhere each one's plugin was found. It is addressed as the plugins because\nthat is what it adds over info's own list of VMs — an operator asking this\nwants to know which file on this disk a chain is running.",
 		Response:    json.RawMessage(`{"vms":{"mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6":{"id":"mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6","aliases":["platformvm"]}}}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /chain/alias", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /chain/alias", zip.Doc{
 		Description: "Gives a running chain another name, and mounts that name on this\nnode's router while it serves.",
 		Example:     json.RawMessage(`{"chain":"2oYMBNV4eNHyqk2fjjV5nVQLDbtmNJzq5s3qs3Lo6ftnC6FByM","alias":"myChain"}`),
 		Response:    json.RawMessage(`{}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /chains/tracked", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /chains/tracked", zip.Doc{
 		Description: "Adds chains to the set this node follows.",
 		Example:     json.RawMessage(`{"chains":["2oYMBNV4eNHyqk2fjjV5nVQLDbtmNJzq5s3qs3Lo6ftnC6FByM"]}`),
 		Response:    json.RawMessage(`{"trackedChains":["2oYMBNV4eNHyqk2fjjV5nVQLDbtmNJzq5s3qs3Lo6ftnC6FByM"]}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /db/value", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /db/value", zip.Doc{
 		Description: "DBValue is what the node's database holds at a key, hex for hex. It is a POST\nbecause the key names anything: what it discloses is chosen by the caller, so\nthe operator answers for it.",
 		Example:     json.RawMessage(`{"key":"0x68656c6c6f"}`),
 		Response:    json.RawMessage(`{"value":"0x776f726c64"}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /log/level", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /log/level", zip.Doc{
 		Description: "Moves what a named logger writes to its file, to the display, or\nto both. A level that does not parse leaves every logger untouched.",
 		Example:     json.RawMessage(`{"loggerName":"C","logLevel":"debug","displayLevel":"info"}`),
 		Response:    json.RawMessage(`{}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /plugins/load", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /plugins/load", zip.Doc{
 		Description: "LoadVMs rescans the plugin directory and brings in any VM that was not there\nat boot, then retries the chains that were waiting for one.",
 		Fields: map[string]string{
 			"FailedVM.error":   "Error is what stopped it loading.",
@@ -186,38 +186,38 @@ func init() {
 		},
 		Response: json.RawMessage(`{"newVMs":{},"failedVMs":{},"chainsRetried":0}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /profile/cpu/start", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /profile/cpu/start", zip.Doc{
 		Description: "StartCPU begins writing a CPU profile into the node's profile directory.",
 		Response:    json.RawMessage(`{}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /profile/cpu/stop", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /profile/cpu/stop", zip.Doc{
 		Description: "StopCPU ends the CPU profile and closes the file it was written to.",
 		Response:    json.RawMessage(`{}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /profile/lock", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /profile/lock", zip.Doc{
 		Description: "Writes a mutex-contention profile into the node's profile\ndirectory.",
 		Response:    json.RawMessage(`{}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /profile/memory", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /profile/memory", zip.Doc{
 		Description: "Writes a heap profile into the node's profile directory.",
 		Response:    json.RawMessage(`{}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /route/alias", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /route/alias", zip.Doc{
 		Description: "Gives one of this node's API endpoints a second address to answer\non.",
 		Example:     json.RawMessage(`{"endpoint":"chain/X","alias":"myChain"}`),
 		Response:    json.RawMessage(`{}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /snapshot", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /snapshot", zip.Doc{
 		Description: "Snapshot writes the node's database to a file, whole or since a version a\nprevious snapshot returned. A path ending .zst or .zstd is compressed.",
 		Example:     json.RawMessage(`{"path":"/var/backups/node.zst","since":0}`),
 		Response:    json.RawMessage(`{"version":42}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /snapshot/restore", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /snapshot/restore", zip.Doc{
 		Description: "Restore reads a snapshot back into the node's database, overwriting what is\nthere. A path ending .zst or .zstd is decompressed.",
 		Example:     json.RawMessage(`{"path":"/var/backups/node.zst"}`),
 		Response:    json.RawMessage(`{}`),
 	})
-	zip.Describe("github.com/luxfi/node/service/admin POST /stacktrace", zip.Doc{
+	zip.Describe("lux.network/node/service/admin POST /stacktrace", zip.Doc{
 		Description: "Stacktrace writes every goroutine's stack to stacktrace.txt beside the node.",
 		Response:    json.RawMessage(`{}`),
 	})

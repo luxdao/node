@@ -41,8 +41,8 @@ mkdir -p /tmp/pvmvec && cp tests/vectors/gen.go /tmp/pvmvec/main.go
 cd /tmp/pvmvec && cat > go.mod <<'EOF'
 module pvmvec
 go 1.26.5
-require github.com/luxfi/node v0.0.0
-replace github.com/luxfi/node => /home/z/work/lux/node
+require lux.network/node v0.0.0
+replace lux.network/node => /home/z/work/lux/node
 EOF
 go mod tidy && go run .
 ```
@@ -79,7 +79,7 @@ refused at the header.
 
 | module | what it is |
 | --- | --- |
-| `zap` | the arena wire — a fixed payload plus relative pointers, read by indexing. Port of `luxfi/zap` v1.2.7. |
+| `zap` | the arena wire — a fixed payload plus relative pointers, read by indexing. Port of `lux.network/zap` v1.2.7. |
 | `ids`, `components` | names, and the values an unspent output holds, plus the envelope one travels in. |
 | `txs` | all twenty transaction kinds: their bytes, and the checks that need no state. |
 | `sign` | who authorised a spend — secp256k1 recovery and the P-Chain address. |

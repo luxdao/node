@@ -10,14 +10,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/node/vms/xvm/block"
-	blkexecutor "github.com/luxfi/node/vms/xvm/block/executor"
-	"github.com/luxfi/node/vms/xvm/state"
-	"github.com/luxfi/node/vms/xvm/txs"
-	txexecutor "github.com/luxfi/node/vms/xvm/txs/executor"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/upgrade"
+	"lux.network/node/vms/xvm/block"
+	blkexecutor "lux.network/node/vms/xvm/block/executor"
+	"lux.network/node/vms/xvm/state"
+	"lux.network/node/vms/xvm/txs"
+	txexecutor "lux.network/node/vms/xvm/txs/executor"
 )
 
 // TestMerkleRootStampedAndVerified is the always-active end-to-end proof: a VM

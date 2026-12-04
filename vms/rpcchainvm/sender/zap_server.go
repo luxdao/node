@@ -6,10 +6,10 @@ package sender
 import (
 	"context"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/warp"
+	zapwire "lux.network/api/zap"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/warp"
 )
 
 // ZAPServer handles incoming ZAP sender messages and forwards them to warp.Sender

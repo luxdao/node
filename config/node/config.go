@@ -9,24 +9,24 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/benchlist"
-	"github.com/luxfi/node/chains"
-	"github.com/luxfi/node/genesis/builder"
-	"github.com/luxfi/node/server/http"
-	// "github.com/luxfi/consensus/core/router" // Unused
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	mlkemcrypto "github.com/luxfi/crypto/mlkem"
-	"github.com/luxfi/node/mesh"
-	"github.com/luxfi/node/mesh/tracker"
-	"github.com/luxfi/node/network"
-	"github.com/luxfi/node/trace"
-	"github.com/luxfi/node/upgrade"
-	// "github.com/luxfi/log" // Unused
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/utils/profiler"
-	"github.com/luxfi/timer"
+	"lux.network/ids"
+	"lux.network/node/benchlist"
+	"lux.network/node/chains"
+	"lux.network/node/genesis/builder"
+	"lux.network/node/server/http"
+	// "lux.network/consensus/core/router" // Unused
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	mlkemcrypto "lux.network/crypto/mlkem"
+	"lux.network/node/mesh"
+	"lux.network/node/mesh/tracker"
+	"lux.network/node/network"
+	"lux.network/node/trace"
+	"lux.network/node/upgrade"
+	// "lux.network/log" // Unused
+	"lux.network/math/set"
+	"lux.network/node/utils/profiler"
+	"lux.network/timer"
 )
 
 type APIIndexerConfig struct {

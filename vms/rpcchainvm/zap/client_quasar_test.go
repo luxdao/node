@@ -10,17 +10,17 @@ import (
 	"testing"
 	"time"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	luxruntime "github.com/luxfi/runtime"
-	"github.com/luxfi/version"
-	rpc "github.com/luxfi/vm/rpc"
+	zapwire "lux.network/api/zap"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
+	"lux.network/log"
+	luxruntime "lux.network/runtime"
+	"lux.network/version"
+	rpc "lux.network/vm/rpc"
 )
 
 // These tests exercise the REAL cross-process export path that the live deploy
-// uses — node rpcchainvm *Client  →  ZAP wire  →  luxfi/vm/rpc server  →  the
+// uses — node rpcchainvm *Client  →  ZAP wire  →  lux.network/vm/rpc server  →  the
 // wrapped VM — which is where the export tier had been silently dormant (the
 // node held the *Client, whose method set did not carry the Quasar calls, so the
 // chain manager's capability probe failed and the observer never fired). The
@@ -94,7 +94,7 @@ func (*fakeBlock) Reject(context.Context) error { return nil }
 
 var _ block.Block = (*fakeBlock)(nil)
 
-// newQuasarClient stands up the REAL luxfi/vm/rpc server (via NewZAPHandler)
+// newQuasarClient stands up the REAL lux.network/vm/rpc server (via NewZAPHandler)
 // wrapping vm, connects a REAL node *Client over an in-process ZAP link, and runs
 // the real Initialize handshake (which is where the capability is advertised).
 func newQuasarClient(t *testing.T, vm block.ChainVM) *Client {

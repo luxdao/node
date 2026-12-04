@@ -3,7 +3,7 @@
 
 // accept_cascade_test.go — RED item #1 (choke #4): the NODE-LAYER proof that a
 // proposervm-finalize propagates Accept to the inner execution VM, so the inner
-// (luxfi/evm) lastAccepted ADVANCES.
+// (lux.network/evm) lastAccepted ADVANCES.
 //
 // THE LIVE SYMPTOM this guards: consensus finalized an outer proposervm block but the
 // inner EVM lastAccepted stayed frozen at the parent height (mainnet 1085755: block
@@ -14,7 +14,7 @@
 //	postForkBlock.Accept → acceptOuterBlk (proposervm lastAccepted) → acceptInnerBlk →
 //	Tree.Accept(innerBlk) → innerBlk.Accept  ⇒ inner VM lastAccepted advances
 //
-// The inner block here is a recording stand-in for the luxfi/evm block (the real EVM
+// The inner block here is a recording stand-in for the lux.network/evm block (the real EVM
 // RLP-import→produce→tip byte-exactness is proven separately in evm/core
 // rlp_seam_red_test.go); composed, the two cover the full engine→proposervm→EVM path.
 package proposervm
@@ -25,19 +25,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/metric"
+	"lux.network/vm/chain/blocktest"
 
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/state"
-	"github.com/luxfi/node/vms/proposervm/tree"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/state"
+	"lux.network/node/vms/proposervm/tree"
 )
 
-// innerVMHead models the inner execution VM's accepted head (the luxfi/evm lastAccepted).
+// innerVMHead models the inner execution VM's accepted head (the lux.network/evm lastAccepted).
 // It advances ONLY when an inner block's Accept runs — exactly the propagation under test.
 type innerVMHead struct {
 	lastAcceptedID     ids.ID

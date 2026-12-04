@@ -9,9 +9,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/formatting"
+	"lux.network/formatting"
 
-	"github.com/luxfi/node/utils/json"
+	"lux.network/node/utils/json"
 )
 
 // buildGenesis's argument used to be a map of maps, so it had no layout and no

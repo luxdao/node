@@ -11,11 +11,11 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/zap-proto/zip"
 
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/utils/json"
-	"github.com/luxfi/node/vms/components/gas"
-	platformapi "github.com/luxfi/node/vms/platformvm/api"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/node/utils/json"
+	"lux.network/node/vms/components/gas"
+	platformapi "lux.network/node/vms/platformvm/api"
 )
 
 // A message crosses the plane, or it does not — and the dangerous case is

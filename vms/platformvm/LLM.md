@@ -1,7 +1,7 @@
 # platformvm
 
-**Org:** luxfi  ·  **Ecosystem:** lux  ·  **Path:** `/Users/a/work/lux/luxfi/platformvm`
-**Origin:** https://github.com/luxfi/platformvm.git
+**Org:** luxfi  ·  **Ecosystem:** lux  ·  **Path:** `/work/lux/platformvm`
+**Origin:** https://github.com/luxdao/platformvm.git
 
 ## Discovery
 
@@ -16,4 +16,4 @@ This file (`CLAUDE.md`) is the canonical agent-facing readme; `LLM.md` is a syml
 
 ## Sibling repos
 
-See the org-level `LLM.md` at `/Users/a/work/lux/luxfi/LLM.md` for the full inventory of sibling repos and inter-repo dependencies.
+See the org-level `LLM.md` at `/work/lux/LLM.md` for the full inventory of sibling repos and inter-repo dependencies.

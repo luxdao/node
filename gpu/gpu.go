@@ -52,10 +52,10 @@ import (
 	"os"
 	"sync"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/keccak256"
-	"github.com/luxfi/crypto/ripemd160"
-	"github.com/luxfi/crypto/secp256k1"
+	"lux.network/crypto/hash"
+	"lux.network/crypto/keccak256"
+	"lux.network/crypto/ripemd160"
+	"lux.network/crypto/secp256k1"
 )
 
 // Hash256 is a 256-bit digest.

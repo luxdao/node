@@ -214,7 +214,7 @@ void vm_boots_from_genesis() {
 // its own symbol, through NewGenesis and then Bytes. AssetIDFromBytes is this
 // port's genesis::fee_asset_id.
 //
-// The bech32 strings are GO's, printed by luxfi/address.FormatBech32 for the same
+// The bech32 strings are GO's, printed by lux.network/address.FormatBech32 for the same
 // twenty-byte payloads Go's `addr(t, [20]byte{…})` helper uses. Hard-coding what
 // Go printed rather than re-deriving it is the point: a bech32 bug on this side
 // would otherwise agree with itself.
@@ -351,7 +351,7 @@ void the_asset_id_follows_the_bytes() {
 void the_three_asset_genesis() {
     std::printf("\n  -- the three-asset genesis --\n");
 
-    // constants.UnitTestHRP is "testing"; these are luxfi/address.FormatBech32's
+    // constants.UnitTestHRP is "testing"; these are lux.network/address.FormatBech32's
     // output for Go's four addrStrArray short ids.
     const std::string a1 = "testing1v3vn3wm6ugvnyu8xllhsp83kvng3up7pl88ry3";
     const std::string a2 = "testing18av0mghfa2xeujccrqe2q7exmt3gdukt0m8g74";

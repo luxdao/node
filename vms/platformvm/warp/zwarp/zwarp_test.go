@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/warp"
+	zapwire "lux.network/api/zap"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/warp"
 )
 
 // mockSigner implements warp.Signer for testing

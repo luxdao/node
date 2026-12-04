@@ -58,7 +58,7 @@ pub fn recover(hash: &Hash256, sig: &[u8; SIGNATURE_LEN]) -> Option<Vec<u8>> {
     // A signature whose `s` was negated and whose recovery parity was flipped
     // names the SAME key — negating `s` and negating the point `R` cancel, which
     // is ECDSA — and the reference recovers under it: Go's
-    // `luxfi/crypto/secp256k1.RecoverPubkey` checks the length and `v < 4` and
+    // `lux.network/crypto/secp256k1.RecoverPubkey` checks the length and `v < 4` and
     // recovers, and its low-`s` refusal lives in `VerifySignature`, which the
     // spend path never calls. The first-party C++ curve recovers under it too.
     // `k256` alone refuses a high `s` in recovery, so the pair is put back in

@@ -31,7 +31,7 @@ $ go test ./vms/cchainvm -v -run TestSetPreference
 === RUN   TestSetPreferenceValidContext
 --- PASS: TestSetPreferenceValidContext (0.00s)
 PASS
-ok  	github.com/luxfi/node/vms/cchainvm	0.530s
+ok  	lux.network/node/vms/cchainvm	0.530s
 ```
 
 **Test Coverage:**

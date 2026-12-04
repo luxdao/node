@@ -24,7 +24,7 @@ node — can load.
 ## What proves it is the same chain
 
 `tests/golden.rs`. Twelve vectors printed by the Go X-chain
-(`luxfi/node/vms/xvm` on `luxfi/zap v1.2.7`, `luxfi/utxo v0.5.10`) and pasted in
+(`lux.network/node/vms/xvm` on `lux.network/zap v1.2.7`, `lux.network/utxo v0.5.10`) and pasted in
 unchanged, covering all five transaction types, a block, and every fx primitive
 envelope. Each asserts three things: the unsigned bytes a signature is computed
 over, the signed bytes that go on the wire, and the id — which is the SHA-256 of

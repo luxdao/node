@@ -6,8 +6,8 @@ package network
 import (
 	"sync"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 type chain struct {

@@ -7,11 +7,11 @@ import (
 	"context"
 	"sync"
 
-	apiwarp "github.com/luxfi/api/warp"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/chains"
-	"github.com/luxfi/node/warp"
+	apiwarp "lux.network/api/warp"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/chains"
+	"lux.network/node/warp"
 )
 
 // Service implements api/warp.Service.

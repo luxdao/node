@@ -7,14 +7,14 @@ import (
 	"context"
 	"errors"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/platformvm/warp"
-	"github.com/luxfi/node/vms/platformvm/warp/message"
-	"github.com/luxfi/node/vms/platformvm/warp/payload"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/warp"
+	"lux.network/node/vms/platformvm/warp/message"
+	"lux.network/node/vms/platformvm/warp/payload"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var (

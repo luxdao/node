@@ -15,7 +15,7 @@
 // (block.go, errInnerParentMismatch): a child's inner parent MUST be the inner block
 // wrapped by the outer parent it extends. buildChild did not establish it — it asked the
 // inner VM to build, and the inner VM builds on ITS OWN head. These tests model the inner
-// VM with the luxfi/evm head semantics that make the two pointers diverge, and assert the
+// VM with the lux.network/evm head semantics that make the two pointers diverge, and assert the
 // invariant on the block buildChild actually returns.
 package proposervm
 
@@ -28,21 +28,21 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	validatorstest "github.com/luxfi/validators/validatorstest"
-	vmchain "github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	validatorstest "lux.network/validators/validatorstest"
+	vmchain "lux.network/vm/chain"
+	"lux.network/vm/chain/blocktest"
 
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/proposer"
-	"github.com/luxfi/node/vms/proposervm/state"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/proposer"
+	"lux.network/node/vms/proposervm/state"
 )
 
 // evmLikeInner models the inner execution VM's HEAD, which is the only part of the inner
-// VM this defect involves. Three behaviours are copied from luxfi/evm:
+// VM this defect involves. Three behaviours are copied from lux.network/evm:
 //
 //   - BuildBlock builds on the head            (miner/worker.go: parent = chain.CurrentBlock())
 //   - verifyGossiped advances the head          (core/blockchain.go writeBlockAndSetHead →
@@ -54,7 +54,7 @@ import (
 // Nothing else is stubbed: the test drives the REAL postForkBlock.buildChild.
 type evmLikeInner struct {
 	vmchain.ChainVM
-	mu           sync.Mutex                  // the inner VM's own head lock (luxfi/evm bc.chainmu)
+	mu           sync.Mutex                  // the inner VM's own head lock (lux.network/evm bc.chainmu)
 	blocks       map[ids.ID]*blocktest.Block // every block inserted into the inner chain
 	head         ids.ID
 	setPrefCalls int

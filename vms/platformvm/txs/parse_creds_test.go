@@ -9,9 +9,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/zap"
+	"lux.network/node/vms/components/verify"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/zap"
 )
 
 // craftCredsBuf writes a credential buffer whose single entry claims

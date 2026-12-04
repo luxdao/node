@@ -9,7 +9,7 @@
 //! check's business; this answers only "whose".
 //!
 //! A signature is 65 bytes: `r ‖ s ‖ v`, where `v` is the recovery id, zero
-//! based. That is the shape Go writes (`luxfi/crypto/secp256k1`), and it is
+//! based. That is the shape Go writes (`lux.network/crypto/secp256k1`), and it is
 //! what makes a public key recoverable from a signature instead of having to
 //! travel beside it — a transaction carries signatures and no keys.
 //!
@@ -30,7 +30,7 @@ pub fn address(compressed_key: &[u8]) -> ShortId {
 ///
 /// The recovery id must be one of the four the curve defines; anything else is
 /// not a signature at all. Beyond that this asks only what the curve answers,
-/// because that is all Go asks: `luxfi/crypto/secp256k1.RecoverPubkey` checks
+/// because that is all Go asks: `lux.network/crypto/secp256k1.RecoverPubkey` checks
 /// the length and `v < 4` and recovers. Its low-`s` refusal lives in
 /// `VerifySignature`, which the credential path never calls — `secp256k1fx`
 /// recovers an address and compares it to the output's owner, and nothing in
@@ -116,10 +116,10 @@ mod tests {
 
     /// The bytes Go answers with, recorded from Go.
     ///
-    /// Produced by `luxfi/crypto@v1.20.5` — `secp256k1.ToPrivateKey([0x11; 32])`,
+    /// Produced by `lux.network/crypto@v1.20.5` — `secp256k1.ToPrivateKey([0x11; 32])`,
     /// `SignHash([7; 32])`, then `RecoverPublicKeyFromHash` and
     /// `hash.PubkeyBytesToAddress`, which is the credential path
-    /// `luxfi/utxo/secp256k1fx.Fx.VerifyCredentials` walks. The same values come
+    /// `lux.network/utxo/secp256k1fx.Fx.VerifyCredentials` walks. The same values come
     /// out of both Go builds — cgo over `libsecp256k1`, and `CGO_ENABLED=0` over
     /// decred — so they are the network's answer and not one build's.
     const GO_KEY_SEED: u8 = 0x11;

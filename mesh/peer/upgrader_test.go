@@ -14,14 +14,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sync/errgroup"
 
 	_ "embed"
 
-	"github.com/luxfi/node/mesh/peer"
-	"github.com/luxfi/node/staking"
+	"lux.network/node/mesh/peer"
+	"lux.network/node/staking"
 )
 
 // 8192RSA_test.pem is used here because it's too expensive

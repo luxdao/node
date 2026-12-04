@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"time"
 
-	hash "github.com/luxfi/crypto/hash"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/zap"
+	hash "lux.network/crypto/hash"
+	"lux.network/ids"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/zap"
 )
 
 var _ Block = (*StandardBlock)(nil)

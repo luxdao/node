@@ -6,7 +6,7 @@ package beacon
 import (
 	"net/netip"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 var _ Beacon = (*beacon)(nil)

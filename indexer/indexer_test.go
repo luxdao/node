@@ -14,15 +14,15 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	nodeconsensus "github.com/luxfi/node/consensus"
-	"github.com/luxfi/node/server/http"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/util"
-	"github.com/luxfi/vm"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	nodeconsensus "lux.network/node/consensus"
+	"lux.network/node/server/http"
+	"lux.network/runtime"
+	"lux.network/util"
+	"lux.network/vm"
 )
 
 // testRuntime creates a minimal runtime.Runtime for testing

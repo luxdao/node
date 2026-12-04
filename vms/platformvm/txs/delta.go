@@ -7,19 +7,19 @@ package txs
 // spending envelope: owner (fx.Owner), auth (verify.Verifiable == *secp256k1fx.Input),
 // inline Validator (44B) and Signer (145B), id lists, and extra spending lists
 // (StakeOuts / ImportedInputs / ExportedOutputs). All build directly on
-// luxfi/zap. Construction (write*) lives inside New*Tx; accessors (read*) read
+// lux.network/zap. Construction (write*) lives inside New*Tx; accessors (read*) read
 // lazily.
 
 import (
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/signer"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/zap"
 )
 
 const (

@@ -6,7 +6,7 @@ package server
 import (
 	"testing"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"github.com/stretchr/testify/require"
 )
 

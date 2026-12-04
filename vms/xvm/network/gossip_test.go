@@ -6,16 +6,16 @@ package network
 import (
 	"testing"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/node/vms/xvm/txs/mempool"
-	lux "github.com/luxfi/utxo"
+	"lux.network/ids"
+	"lux.network/node/vms/xvm/fxs"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/txs/mempool"
+	lux "lux.network/utxo"
 
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var _ TxVerifier = (*testVerifier)(nil)

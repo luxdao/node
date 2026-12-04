@@ -6,7 +6,7 @@ package throttlingmock
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Targeter is a mock targeter for testing

@@ -73,7 +73,7 @@ and the conversion is where two id types drift apart.
   height the chain moves to. It is arithmetic over the block's own content, so it
   is available before the block is accepted, which is what a validator needs.
 
-- **The accelerator.** Go asks `luxfi/accel` first and falls back to the CPU on
+- **The accelerator.** Go asks `lux.network/accel` first and falls back to the CPU on
   any error. That fallback is only safe because a missing accelerator is an
   ERROR — a GPU path that answered "fine" having verified nothing would report
   every signature in a batch as good. No accelerator is bound to this build, so
@@ -93,7 +93,7 @@ and the conversion is where two id types drift apart.
   and nothing else. Mounting it is a matter of naming those functions in a method
   table.
 
-- **The store.** Go reaches `luxfi/database` + `versiondb`; this carries the two
+- **The store.** Go reaches `lux.network/database` + `versiondb`; this carries the two
   layers itself — a durable byte map whose batches are all-or-nothing, and the
   staging layer over it whose `abort()` is what stops a failed commit from being
   flushed, wholesale, by the next commit that succeeds.

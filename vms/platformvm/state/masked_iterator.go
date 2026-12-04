@@ -3,7 +3,7 @@
 
 package state
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 var _ StakerIterator = (*maskedIterator)(nil)
 

@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/proto/p2p"
+	"lux.network/crypto/hash"
+	"lux.network/ids"
+	"lux.network/node/proto/p2p"
 )
 
 // chain.go answers, at handshake time, a question the handshake never asked:

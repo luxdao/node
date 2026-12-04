@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/linkeddb"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/database"
+	"lux.network/database/linkeddb"
+	"lux.network/database/prefixdb"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 func (s *state) GetChainIDs() ([]ids.ID, error) {

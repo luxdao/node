@@ -6,7 +6,7 @@ package buffer
 import (
 	"sync"
 
-	"github.com/luxfi/node/utils"
+	"lux.network/node/utils"
 )
 
 var _ BlockingDeque[int] = (*unboundedBlockingDeque[int])(nil)

@@ -2,7 +2,7 @@
 // See the file LICENSE for licensing terms.
 
 // Package staking includes a thin HTTP client to the external Lux KMS
-// service (~/work/lux/kms, github.com/luxfi/kms). The KMS service speaks
+// service (~/work/lux/kms, lux.network/kms). The KMS service speaks
 // JSON over HTTP as its public contract — this file therefore stays on
 // json/v2 by design. Do NOT migrate to ZAP: the wire format here is
 // defined by the external service, not by us. Internal Lux paths that

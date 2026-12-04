@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Ancestry is served by a PEER, so an Ancestry response is a trust boundary and is

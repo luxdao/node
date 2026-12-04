@@ -16,13 +16,13 @@ import (
 
 	"github.com/zap-proto/zip"
 
-	"github.com/luxfi/ids"
-	node "github.com/luxfi/node/server/http"
-	"github.com/luxfi/node/vms/example/xsvm/block"
-	"github.com/luxfi/node/vms/example/xsvm/genesis"
-	"github.com/luxfi/node/vms/example/xsvm/tx"
-	"github.com/luxfi/node/vms/platformvm/warp"
-	"github.com/luxfi/rpc"
+	"lux.network/ids"
+	node "lux.network/node/server/http"
+	"lux.network/node/vms/example/xsvm/block"
+	"lux.network/node/vms/example/xsvm/genesis"
+	"lux.network/node/vms/example/xsvm/tx"
+	"lux.network/node/vms/platformvm/warp"
+	"lux.network/rpc"
 )
 
 const DefaultPollingInterval = 50 * time.Millisecond

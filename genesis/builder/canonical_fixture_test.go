@@ -8,12 +8,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
+	"lux.network/constants"
+	"lux.network/ids"
 	"github.com/stretchr/testify/require"
 
-	genesisconfigs "github.com/luxfi/genesis/configs"
-	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
+	genesisconfigs "lux.network/genesis/configs"
+	genesiscfg "lux.network/genesis/pkg/genesis"
 )
 
 // TestCanonicalGenesisFixtureParses confirms the canonical genesis, whose

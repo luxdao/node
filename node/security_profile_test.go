@@ -12,13 +12,13 @@ import (
 	"strings"
 	"testing"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/constants"
-	genesisconfigs "github.com/luxfi/genesis/configs"
-	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
-	genesissecurity "github.com/luxfi/genesis/pkg/genesis/security"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/config/node"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/constants"
+	genesisconfigs "lux.network/genesis/configs"
+	genesiscfg "lux.network/genesis/pkg/genesis"
+	genesissecurity "lux.network/genesis/pkg/genesis/security"
+	"lux.network/log"
+	"lux.network/node/config/node"
 )
 
 // TestApplySecurityProfile_StrictPQ proves the locked-profile pin

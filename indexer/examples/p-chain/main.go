@@ -8,12 +8,12 @@ import (
 	"log"
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/node/indexer"
-	"github.com/luxfi/node/wallet/network/primary"
+	"lux.network/constants"
+	"lux.network/node/indexer"
+	"lux.network/node/wallet/network/primary"
 
-	platformvmblock "github.com/luxfi/node/vms/platformvm/block"
-	proposervmblock "github.com/luxfi/node/vms/proposervm/block"
+	platformvmblock "lux.network/node/vms/platformvm/block"
+	proposervmblock "lux.network/node/vms/proposervm/block"
 )
 
 // This example program continuously polls for the next P-Chain block

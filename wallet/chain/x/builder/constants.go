@@ -4,11 +4,11 @@
 package builder
 
 import (
-	"github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/fxs"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
 )
 
 const (

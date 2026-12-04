@@ -9,8 +9,8 @@ import (
 	"errors"
 	"fmt"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/node/vms/platformvm/warp"
+	zapwire "lux.network/api/zap"
+	"lux.network/node/vms/platformvm/warp"
 )
 
 var (

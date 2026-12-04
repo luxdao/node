@@ -4,8 +4,8 @@
 package lux
 
 import (
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/runtime"
+	"lux.network/node/vms/components/verify"
+	"lux.network/runtime"
 )
 
 var (

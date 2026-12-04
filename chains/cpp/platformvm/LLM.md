@@ -112,7 +112,7 @@ what a fork does. So:
 - `test/golden.hpp` pins bytes and ids printed by the Go package itself: all
   nineteen transaction kinds, the four block kinds, the credential buffer, the
   owner encoding, and a signed transaction with its id. Regenerate them with a
-  Go module that imports `github.com/luxfi/node/vms/platformvm` and prints hex;
+  Go module that imports `lux.network/node/vms/platformvm` and prints hex;
   a diff there is a wire change, and a wire change is a hard fork.
 - `flow_test.cpp` recovers the Go reference's own address from the Go
   reference's own signature over the Go reference's own transaction.

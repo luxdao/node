@@ -15,7 +15,7 @@
 // built, so they are what Go said when it read them back rather than a second
 // opinion typed beside the bytes.
 //
-// This module depends on luxfi/geth and luxfi/precompile, and nothing else in
+// This module depends on lux.network/geth and lux.network/precompile, and nothing else in
 // node2 does. It is a separate Go module for that reason, the same way the
 // chain reference is.
 package main

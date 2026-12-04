@@ -4,7 +4,7 @@ package main
 
 // The key material. A differential that cannot sign is a differential that
 // cannot move a chain, so the seed is derived here rather than read from a
-// file: the light mnemonic is the published dev seed (github.com/luxfi/light),
+// file: the light mnemonic is the published dev seed (lux.network/light),
 // and every address a Lux localnet funds comes off it by BIP44. Deriving it
 // means the harness holds no secret and needs no fixture.
 
@@ -16,8 +16,8 @@ import (
 	"fmt"
 	"math/big"
 
-	"github.com/luxfi/crypto"
-	"github.com/luxfi/geth/common"
+	"lux.network/crypto"
+	"lux.network/geth/common"
 	"golang.org/x/crypto/pbkdf2"
 )
 

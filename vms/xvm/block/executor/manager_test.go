@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/mock/gomock"
+	"lux.network/mock/gomock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/state/statemock"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/node/vms/xvm/txs/txsmock"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/state/statemock"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/txs/txsmock"
 )
 
 var (

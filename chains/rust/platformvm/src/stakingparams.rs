@@ -46,7 +46,7 @@ use crate::reward::PERCENT_DENOMINATOR;
 
 /// One unit, for the whole node. Every threshold below is denominated in it,
 /// so a second definition of the unit would silently rescale all of them. LUX
-/// carries six decimals, as `luxfi/node/utils/units` states it.
+/// carries six decimals, as `lux.network/node/utils/units` states it.
 pub const LUX: u64 = 1_000_000;
 pub const KILO_LUX: u64 = 1_000 * LUX;
 pub const MEGA_LUX: u64 = 1_000 * KILO_LUX;
@@ -520,7 +520,7 @@ pub const MAINNET_RATE: Rate = Rate {
     min_interval: 14 * DAY,
 };
 
-/// The one instant every mainnet rule turns on at, as `luxfi/genesis` states
+/// The one instant every mainnet rule turns on at, as `lux.network/genesis` states
 /// it. Named here so the staking floor cannot activate at a moment the
 /// precompile schedule does not know.
 pub const ACTIVATION: i64 = 1_766_708_400;

@@ -5,8 +5,8 @@ package api
 import (
 	"fmt"
 
-	genesis "github.com/luxfi/node/vms/example/xsvm/genesis"
-	warp "github.com/luxfi/node/vms/platformvm/warp"
+	genesis "lux.network/node/vms/example/xsvm/genesis"
+	warp "lux.network/node/vms/platformvm/warp"
 	zap "github.com/zap-proto/go"
 )
 

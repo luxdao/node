@@ -21,10 +21,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // Every phrasing a VM uses for "I do not have the parent" must be recognised.

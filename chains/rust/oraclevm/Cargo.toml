@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 description = "The Lux O-Chain in Rust: oracle feeds, deterministic requests, and the commitment over what executors reported."
 license = "BSD-3-Clause-Eco"
-repository = "https://github.com/luxfi/node"
+repository = "https://github.com/luxdao/node"
 publish = false
 
 [dependencies]

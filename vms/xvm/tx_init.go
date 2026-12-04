@@ -4,8 +4,8 @@
 package xvm
 
 import (
-	"github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/fxs"
+	"lux.network/node/vms/xvm/txs"
 )
 
 var _ txs.Visitor = (*txInit)(nil)

@@ -9,8 +9,8 @@ import (
 	"encoding/binary"
 	"testing"
 
-	compression "github.com/luxfi/compress"
-	"github.com/luxfi/ids"
+	compression "lux.network/compress"
+	"lux.network/ids"
 )
 
 // BenchmarkMessageCompression benchmarks message compression

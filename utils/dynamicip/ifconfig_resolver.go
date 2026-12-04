@@ -11,7 +11,7 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/luxfi/node/utils/ips"
+	"lux.network/node/utils/ips"
 )
 
 var _ Resolver = (*ifConfigResolver)(nil)

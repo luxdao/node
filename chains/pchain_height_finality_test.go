@@ -38,13 +38,13 @@ import (
 	"testing"
 	"time"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	consensuschain "github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	validators "github.com/luxfi/validators"
-	"github.com/luxfi/validators/validatorstest"
+	consensusconfig "lux.network/consensus/config"
+	consensuschain "lux.network/consensus/engine/chain"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	validators "lux.network/validators"
+	"lux.network/validators/validatorstest"
 )
 
 // --- a bare inner VM whose blocks carry NO P-chain height --------------------

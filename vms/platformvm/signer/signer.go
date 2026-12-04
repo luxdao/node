@@ -4,8 +4,8 @@
 package signer
 
 import (
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/node/vms/components/verify"
+	"lux.network/crypto/bls"
+	"lux.network/node/vms/components/verify"
 )
 
 type Signer interface {

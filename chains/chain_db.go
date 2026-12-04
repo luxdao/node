@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/database"
+	"lux.network/database/prefixdb"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // ChainDBManager manages chain database access using a single global ZapDB.

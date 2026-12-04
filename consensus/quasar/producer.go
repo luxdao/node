@@ -6,7 +6,7 @@ package quasar
 import (
 	"context"
 
-	qcert "github.com/luxfi/consensus/protocol/quasar"
+	qcert "lux.network/consensus/protocol/quasar"
 )
 
 // Subject is the finalized-block position a cert must certify — the producer's
@@ -47,7 +47,7 @@ func (g *Gate) subjectFrom(cp Checkpoint) Subject {
 //
 // Implementation path for the follow-on:
 //
-//   - github.com/luxfi/consensus/protocol/quasar already defines the
+//   - lux.network/consensus/protocol/quasar already defines the
 //     producer-side abstractions: PWitnessProducer / QWitnessProducer /
 //     ZWitnessProducer + NewWitnessSet, and ComposeDualPQEvidence. The concrete
 //     committee signer implements Producer over those.

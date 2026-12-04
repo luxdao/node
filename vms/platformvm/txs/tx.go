@@ -7,15 +7,15 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/p2p/gossip"
-	"github.com/luxfi/runtime"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/crypto/hash"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/components/verify"
+	"lux.network/p2p/gossip"
+	"lux.network/runtime"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var (

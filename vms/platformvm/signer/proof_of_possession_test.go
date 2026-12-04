@@ -8,8 +8,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/bls/signer/localsigner"
 )
 
 func TestProofOfPossession(t *testing.T) {

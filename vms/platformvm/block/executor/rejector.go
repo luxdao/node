@@ -4,9 +4,9 @@
 package executor
 
 import (
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/platformvm/block"
-	vmcore "github.com/luxfi/vm"
+	"lux.network/log"
+	"lux.network/node/vms/platformvm/block"
+	vmcore "lux.network/vm"
 )
 
 var _ block.Visitor = (*rejector)(nil)

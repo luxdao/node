@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/vm/chain/blocktest"
 )
 
 // TestTreeConcurrentAccess hammers the Tree's node map from many goroutines:

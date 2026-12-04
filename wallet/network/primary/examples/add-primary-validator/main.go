@@ -9,17 +9,17 @@ import (
 	"log"
 	"time"
 
-	apiinfo "github.com/luxfi/api/info"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/wallet/network/primary"
-	"github.com/luxfi/node/wallet/network/primary/examples/keyutil"
-	"github.com/luxfi/sdk/info"
-	"github.com/luxfi/utxo/secp256k1fx"
+	apiinfo "lux.network/api/info"
+	"lux.network/constants"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/signer"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/wallet/network/primary"
+	"lux.network/node/wallet/network/primary/examples/keyutil"
+	"lux.network/sdk/info"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func main() {

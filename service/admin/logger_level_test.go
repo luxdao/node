@@ -20,8 +20,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	apiadmin "github.com/luxfi/api/admin"
-	"github.com/luxfi/log"
+	apiadmin "lux.network/api/admin"
+	"lux.network/log"
 )
 
 // newLevelTestService returns an admin service over a real log.Factory that already

@@ -7,10 +7,10 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
+	"lux.network/database"
+	"lux.network/ids"
 )
 
 const pruneCommitPeriod = 1024

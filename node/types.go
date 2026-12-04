@@ -6,7 +6,7 @@ package node
 import (
 	"time"
 
-	"github.com/luxfi/node/mesh/tracker"
+	"lux.network/node/mesh/tracker"
 )
 
 // Type aliases

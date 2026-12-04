@@ -9,13 +9,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	lux "github.com/luxfi/utxo"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/metric"
+	lux "lux.network/utxo"
 
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // utxoWith builds a deterministic secp256k1fx UTXO with the given txID/index and

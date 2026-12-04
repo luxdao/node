@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 )
 
 // TestConstructorsInitializeConnSets pins that both connection sets come back

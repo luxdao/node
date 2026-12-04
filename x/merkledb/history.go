@@ -10,10 +10,10 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/luxfi/container/buffer"
-	"github.com/luxfi/container/heap"
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/ids"
+	"lux.network/container/buffer"
+	"lux.network/container/heap"
+	"lux.network/container/maybe"
+	"lux.network/ids"
 )
 
 var (

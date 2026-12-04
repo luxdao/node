@@ -4,9 +4,9 @@
 package chains
 
 import (
-	"github.com/luxfi/chains/ownership"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/chains/ownership"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // maxRestrictedActivationAttempts bounds how many times a restricted chain may be

@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	lux "github.com/luxfi/utxo"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	lux "lux.network/utxo"
 )
 
 // testOperable is a minimal fxs.FxOperation: it verifies (via the embedded

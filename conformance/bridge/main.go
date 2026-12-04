@@ -14,7 +14,7 @@
 //	proof is REFUSED           re-encoded to look new, releases nothing
 //
 // WHERE EACH IS DECIDED. The first two are ledger questions and live in the
-// B-Chain VM (`luxfi/chains/bridgevm`): `spend.isSettled` keys a settled marker
+// B-Chain VM (`lux.network/chains/bridgevm`): `spend.isSettled` keys a settled marker
 // by transfer id, and a block that would settle a transfer twice does not
 // commit. The third is a CRYPTOGRAPHIC question and bottoms out in the EVM's
 // `ecrecover` precompile at 0x01, because the attestation M threshold-signs
@@ -76,16 +76,16 @@ import (
 	"strings"
 	"time"
 
-	luxcrypto "github.com/luxfi/crypto"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/geth/common"
-	"github.com/luxfi/geth/core/types"
+	luxcrypto "lux.network/crypto"
+	"lux.network/crypto/secp256k1"
+	"lux.network/geth/common"
+	"lux.network/geth/core/types"
 )
 
 // ---------------------------------------------------------------------------
 // The bridge attestation, as the tree freezes it.
 //
-// Transcribed from luxfi/chains/internal/bridgeattest/attest.go, which is an
+// Transcribed from lux.network/chains/internal/bridgeattest/attest.go, which is an
 // internal package and so cannot be imported from here. The layout, the field
 // order and the domain tag are declared FROZEN there; goldenDigest below pins
 // the bytes this file computes, so a drift on either side fails loudly rather
@@ -133,7 +133,7 @@ func (t Transfer) Digest() [32]byte {
 }
 
 // goldenDigest pins the digest of the transfer this harness bridges. It was not
-// transcribed: it was printed by luxfi/chains/internal/bridgeattest itself, from
+// transcribed: it was printed by lux.network/chains/internal/bridgeattest itself, from
 // the same field values buildProbes uses, and this file's own Digest is
 // re-derived on every run and compared to it. If the two ever disagree the
 // harness refuses to run rather than compare runtimes on a message no chain
@@ -145,7 +145,7 @@ const goldenDigest = "e6ad636227308db518f35d691a4d81e73c77d85fb84e12b027ec1499f6
 // signature against. Also printed by bridgeattest, for the same reason.
 const goldenTamperedDigest = "41a06496101441eefba6869bd432fd8a21bb5b6511b03d47ebf2edc6bda18708"
 
-// The bridge registrar and gateway precompiles, from luxfi/precompile/bridge.
+// The bridge registrar and gateway precompiles, from lux.network/precompile/bridge.
 // The registrar keeps the one list of chains this bridge serves; the gateway
 // holds the rows. Neither is a place a transfer passes through unless the chain
 // turned it on, which is exactly what the S-probes measure.

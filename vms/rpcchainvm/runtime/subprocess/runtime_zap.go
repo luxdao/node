@@ -13,8 +13,8 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/luxfi/node/version"
-	"github.com/luxfi/node/vms/rpcchainvm/runtime"
+	"lux.network/node/version"
+	"lux.network/node/vms/rpcchainvm/runtime"
 )
 
 // Bootstrap starts a VM as a subprocess after initialization completes
@@ -50,11 +50,11 @@ func Bootstrap(
 	}
 	cmd.Env = append(cmd.Env, fmt.Sprintf("%s=%s", runtime.EngineAddressKey, serverAddr.String()))
 	// Compat shim: also set the pre-rename env key so plugin binaries built
-	// against luxfi/node <= v1.26.x (which had EngineAddressKey =
+	// against lux.network/node <= v1.26.x (which had EngineAddressKey =
 	// "LUX_VM_RUNTIME_ENGINE_ADDR") can still dial back. Plugins built from
-	// luxfi/node >= the rename pick up the new key; old plugins keep working.
+	// lux.network/node >= the rename pick up the new key; old plugins keep working.
 	// Remove this line once every plugin in /data/plugins is rebuilt against
-	// a luxfi/node version that has the rename.
+	// a lux.network/node version that has the rename.
 	if runtime.EngineAddressKey != runtime.LegacyEngineAddressKey {
 		cmd.Env = append(cmd.Env, fmt.Sprintf("%s=%s", runtime.LegacyEngineAddressKey, serverAddr.String()))
 	}

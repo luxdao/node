@@ -3,8 +3,8 @@
 //
 // fx.cpp — the signature check, done for real.
 //
-// Rendered from github.com/luxfi/utxo/secp256k1fx over
-// github.com/luxfi/crypto/secp256k1 and github.com/luxfi/crypto/hash. The
+// Rendered from lux.network/utxo/secp256k1fx over
+// lux.network/crypto/secp256k1 and lux.network/crypto/hash. The
 // recovery is the first-party secp256k1 in luxcpp/crypto and the address hash
 // is its ripemd160; neither is stubbed, and there is no build in which they are.
 

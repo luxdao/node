@@ -69,7 +69,7 @@ it is the last section.
 ## The three homes
 
 ```
-gpu/gpu.go, plugin_cgo.go, plugin_nocgo.go   Go     package github.com/luxfi/node/gpu
+gpu/gpu.go, plugin_cgo.go, plugin_nocgo.go   Go     package lux.network/node/gpu
 gpu/rust/                                    Rust   crate lux-gpu
 gpu/cpp/                                     C++    CMake target lux_gpu
 ```
@@ -129,7 +129,7 @@ On the machine this was written on:
 
 ## A one-byte fork, closed by consolidating
 
-Recovery ids 2 and 3. Go accepts all four (`luxfi/crypto/secp256k1`
+Recovery ids 2 and 3. Go accepts all four (`lux.network/crypto/secp256k1`
 `checkSignature` refuses only `v >= 4`) and recovers correctly for each; Rust's
 `k256` does the same. Ids 2 and 3 mean `R.x = r + n`, and the first-party C++
 curve refuses `r >= n` at parse time, so it has no path to them.

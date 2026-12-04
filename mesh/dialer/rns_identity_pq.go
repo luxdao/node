@@ -15,9 +15,9 @@ import (
 
 	"golang.org/x/crypto/curve25519"
 
-	"github.com/luxfi/crypto/kem"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/net/endpoints"
+	"lux.network/crypto/kem"
+	"lux.network/crypto/mldsa"
+	"lux.network/net/endpoints"
 )
 
 // Hybrid identity constants

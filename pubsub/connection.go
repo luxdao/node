@@ -11,9 +11,9 @@ import (
 
 	"github.com/go-json-experiment/json"
 	"github.com/gorilla/websocket"
-	"github.com/luxfi/log"
+	"lux.network/log"
 
-	"github.com/luxfi/node/pubsub/bloom"
+	"lux.network/node/pubsub/bloom"
 )
 
 var (

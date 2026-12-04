@@ -12,7 +12,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/luxfi/node/utils"
+	"lux.network/node/utils"
 )
 
 type Entry[K, V any] struct {

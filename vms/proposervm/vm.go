@@ -11,32 +11,32 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	"lux.network/log"
+	"lux.network/metric"
 	"github.com/zap-proto/zip"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/cache/lru"
-	"github.com/luxfi/node/cache/metercacher"
-	pqfinality "github.com/luxfi/node/consensus/quasar"
-	"github.com/luxfi/node/vms"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/timer/mockable"
-	validators "github.com/luxfi/validators"
-	vmcore "github.com/luxfi/vm"
-	vmchain "github.com/luxfi/vm/chain"
+	"lux.network/constants"
+	"lux.network/database"
+	"lux.network/database/prefixdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/math"
+	"lux.network/node/cache"
+	"lux.network/node/cache/lru"
+	"lux.network/node/cache/metercacher"
+	pqfinality "lux.network/node/consensus/quasar"
+	"lux.network/node/vms"
+	"lux.network/runtime"
+	"lux.network/timer/mockable"
+	validators "lux.network/validators"
+	vmcore "lux.network/vm"
+	vmchain "lux.network/vm/chain"
 
-	"github.com/luxfi/node/vms/proposervm/proposer"
-	"github.com/luxfi/node/vms/proposervm/state"
-	"github.com/luxfi/node/vms/proposervm/tree"
+	"lux.network/node/vms/proposervm/proposer"
+	"lux.network/node/vms/proposervm/state"
+	"lux.network/node/vms/proposervm/tree"
 
-	statelessblock "github.com/luxfi/node/vms/proposervm/block"
+	statelessblock "lux.network/node/vms/proposervm/block"
 )
 
 const (
@@ -91,12 +91,12 @@ type VM struct {
 	// WHY IT IS NEEDED. anchorInnerBuildParent (below) points the inner VM at the outer
 	// parent's inner block, and then buildChild asks the inner VM to build — but the
 	// inner VM builds on ITS OWN head, which it reads at BuildBlock time, not at
-	// SetPreference time (luxfi/evm miner/worker.go: parent = chain.CurrentBlock()).
+	// SetPreference time (lux.network/evm miner/worker.go: parent = chain.CurrentBlock()).
 	// The anchor is therefore a PRECONDITION established at T and consumed at T+Δ, where
 	// Δ is a full ZAP round-trip. Nothing kept it true across Δ: the engine drives this
 	// VM from multiple goroutines (see [verifiedBlocksLock]), the ZAP server dispatches
 	// every request on its own goroutine, and a first-time inner Verify of a gossiped
-	// block whose parent is the current head OPTIMISTICALLY takes the head (luxfi/evm
+	// block whose parent is the current head OPTIMISTICALLY takes the head (lux.network/evm
 	// core/blockchain.go writeBlockAndSetHead → newTip). A gossiped block landing inside
 	// the window makes the miner extend the sibling, and the node then REJECTS THE BLOCK
 	// IT JUST BUILT with errInnerParentMismatch. Fresh-genesis chains hit it hardest:
@@ -565,7 +565,7 @@ func (vm *VM) SetPreference(ctx context.Context, preferred ids.ID) error {
 // THE INVARIANT it establishes is the one the verify path enforces:
 // child.innerBlk.Parent() == parent.innerBlk.ID(), else errInnerParentMismatch
 // (block.go, and pre_fork_block.go for the transition block). The inner VM never reads
-// the proposervm's parent — it builds on ITS OWN head (luxfi/evm: the miner reads
+// the proposervm's parent — it builds on ITS OWN head (lux.network/evm: the miner reads
 // bc.CurrentBlock()) — so build and verify read two different pointers, and the builder's
 // is not ours to assume.
 //
@@ -1424,7 +1424,7 @@ func (vm *VM) verifyAndRecordInnerBlk(ctx context.Context, blockRuntime *runtime
 	//            invariant that successful verification will eventually result
 	//            in accepted or rejected being called.
 	//
-	// A first-time inner Verify MOVES THE INNER HEAD when the block extends it (luxfi/evm
+	// A first-time inner Verify MOVES THE INNER HEAD when the block extends it (lux.network/evm
 	// writeBlockAndSetHead → newTip), so it is serialized against the anchor+build pair
 	// that requires the head to hold still — see [innerHead]. Scoped to the verify calls
 	// alone: recordVerifiedBlock below takes [verifiedBlocksLock], and the two are never

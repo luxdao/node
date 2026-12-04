@@ -19,11 +19,11 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	validators "github.com/luxfi/validators"
-	"github.com/luxfi/validators/validatorstest"
+	"lux.network/consensus/engine/chain"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	validators "lux.network/validators"
+	"lux.network/validators/validatorstest"
 )
 
 // blsKey is a test validator's BLS key material.

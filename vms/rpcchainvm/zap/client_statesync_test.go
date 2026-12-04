@@ -11,11 +11,11 @@ import (
 	"sync"
 	"testing"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/vm/chain"
+	zapwire "lux.network/api/zap"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/vm/chain"
 )
 
 // record is what a peer was asked. Read through syncPeer.seen(), which takes the

@@ -7,11 +7,11 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/mock/gomock"
+	"lux.network/mock/gomock"
 	"github.com/stretchr/testify/require"
 
-	lux "github.com/luxfi/utxo"
-	luxmock "github.com/luxfi/utxo/luxmock"
+	lux "lux.network/utxo"
+	luxmock "lux.network/utxo/luxmock"
 )
 
 var errTest = errors.New("hi mom")

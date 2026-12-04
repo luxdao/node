@@ -20,12 +20,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	chainbootstrap "github.com/luxfi/consensus/engine/chain/bootstrap"
-	"github.com/luxfi/consensus/networking/handler"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/mesh"
-	"github.com/luxfi/node/message"
+	chainbootstrap "lux.network/consensus/engine/chain/bootstrap"
+	"lux.network/consensus/networking/handler"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/mesh"
+	"lux.network/node/message"
 )
 
 // ----- policy-level helpers -------------------------------------------------

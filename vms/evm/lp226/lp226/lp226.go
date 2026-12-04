@@ -2,15 +2,15 @@
 // See the file LICENSE for licensing terms.
 
 // LP-226 implements the dynamic minimum block delay mechanism specified here:
-// https://github.com/luxfi/LPs/blob/main/LPs/226-dynamic-minimum-block-times/README.md
+// https://github.com/luxdao/LPs/blob/main/LPs/226-dynamic-minimum-block-times/README.md
 package lp226
 
 import (
 	"sort"
 
-	"github.com/luxfi/node/vms/components/gas"
+	"lux.network/node/vms/components/gas"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 const (

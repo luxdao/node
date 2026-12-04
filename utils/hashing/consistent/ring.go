@@ -9,7 +9,7 @@ import (
 
 	"github.com/google/btree"
 
-	"github.com/luxfi/crypto/hash"
+	"lux.network/crypto/hash"
 )
 
 var (

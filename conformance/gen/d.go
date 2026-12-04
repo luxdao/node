@@ -38,8 +38,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/luxfi/chains/dexvm/registry"
-	"github.com/luxfi/ids"
+	"lux.network/chains/dexvm/registry"
+	"lux.network/ids"
 )
 
 // The chain ids the D vectors derive against: a C-chain for the EVM kinds and

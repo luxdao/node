@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/go-json-experiment/json"
-	"github.com/luxfi/node/vms/components/verify"
+	"lux.network/node/vms/components/verify"
 )
 
 // List of possible blockchain status values:

@@ -3,7 +3,7 @@
 //
 // fx.hpp — who is allowed to spend an output, and the proof of it.
 //
-// Rendered from github.com/luxfi/utxo/secp256k1fx (fx.go VerifySpend /
+// Rendered from lux.network/utxo/secp256k1fx (fx.go VerifySpend /
 // VerifyCredentials, credential.go). This is the authorisation half of a
 // transaction: the flow check in utxo.hpp proves that no value was created, and
 // this proves that whoever moved it was allowed to.

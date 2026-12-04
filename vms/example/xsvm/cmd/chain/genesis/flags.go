@@ -10,9 +10,9 @@ import (
 
 	"github.com/spf13/pflag"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 
-	xsgenesis "github.com/luxfi/node/vms/example/xsvm/genesis"
+	xsgenesis "lux.network/node/vms/example/xsvm/genesis"
 )
 
 const (

@@ -11,7 +11,7 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/luxfi/geth/common"
+	"lux.network/geth/common"
 )
 
 // Probe is one node's answer to "are you there, whose money is here, and do

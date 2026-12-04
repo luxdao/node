@@ -6,9 +6,9 @@ package indexer
 import (
 	"context"
 
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	chain "lux.network/vm/chain"
 )
 
 // BlockServer represents all requests heightIndexer can issue

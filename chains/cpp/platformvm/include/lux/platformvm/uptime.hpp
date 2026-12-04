@@ -4,7 +4,7 @@
 // uptime.hpp — how much of its term a validator was actually there for.
 //
 // Rendered from the uptime.Calculator surface the P-chain reads
-// (github.com/luxfi/validators/uptime, as vms/platformvm/block/executor/options.go
+// (lux.network/validators/uptime, as vms/platformvm/block/executor/options.go
 // uses it). Uptime is MEASURED by the node — it is a fact about connections, not
 // about the chain's state — so it enters the chain through this one question and
 // no other. That is why it is an interface here rather than a table: a VM that

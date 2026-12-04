@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 // LP-023 Red round 7 R7V5 — mempool admission gate for zap_native tx

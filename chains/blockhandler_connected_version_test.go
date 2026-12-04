@@ -10,10 +10,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	version "github.com/luxfi/version"
-	"github.com/luxfi/vm/chain"
+	"lux.network/ids"
+	"lux.network/log"
+	version "lux.network/version"
+	"lux.network/vm/chain"
 )
 
 // recordingConnector is a chain.ChainVM that records the version it is handed on

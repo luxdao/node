@@ -4,7 +4,7 @@
 package health
 
 import (
-	"github.com/luxfi/log"
+	"lux.network/log"
 )
 
 // Service answers whether this node is up, ready and well. Its operations are

@@ -11,18 +11,18 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/xvm/config"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/constants"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/xvm/config"
+	"lux.network/node/vms/xvm/fxs"
+	"lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 var (

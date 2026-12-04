@@ -6,8 +6,8 @@ package pubsub
 import (
 	"sync"
 
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/pubsub/bloom"
+	"lux.network/math/set"
+	"lux.network/node/pubsub/bloom"
 )
 
 type FilterParam struct {

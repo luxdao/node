@@ -4,8 +4,8 @@
 package chains
 
 import (
-	nodeconsensus "github.com/luxfi/node/consensus"
-	// xvm "github.com/luxfi/node/vms/xvm" // Unused
+	nodeconsensus "lux.network/node/consensus"
+	// xvm "lux.network/node/vms/xvm" // Unused
 	"context"
 	"crypto"
 	"encoding/binary"
@@ -20,74 +20,74 @@ import (
 	gatomic "sync/atomic"
 	"time"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/node/server/http"
-	"github.com/luxfi/node/service/health"
-	"github.com/luxfi/node/service/metrics"
-	"github.com/luxfi/vm"
-	"github.com/luxfi/vm/chains/atomic"
+	"lux.network/database"
+	"lux.network/node/server/http"
+	"lux.network/node/service/health"
+	"lux.network/node/service/metrics"
+	"lux.network/vm"
+	"lux.network/vm/chains/atomic"
 
-	// "github.com/luxfi/database/zapdb" // Unused
-	dbmanager "github.com/luxfi/database/manager"
-	"github.com/luxfi/runtime"
+	// "lux.network/database/zapdb" // Unused
+	dbmanager "lux.network/database/manager"
+	"lux.network/runtime"
 
-	// "github.com/luxfi/database/meterdb" // Unused
-	// "github.com/luxfi/database/prefixdb" // Unused
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh"
-	"github.com/luxfi/node/mesh/peer"
-	"github.com/luxfi/node/message"
-	"github.com/luxfi/node/proto/p2p"
-	// vmpb "github.com/luxfi/node/proto/vm" // Removed - using vm.Ready instead
-	"github.com/luxfi/warp"
+	// "lux.network/database/meterdb" // Unused
+	// "lux.network/database/prefixdb" // Unused
+	"lux.network/ids"
+	"lux.network/node/mesh"
+	"lux.network/node/mesh/peer"
+	"lux.network/node/message"
+	"lux.network/node/proto/p2p"
+	// vmpb "lux.network/node/proto/vm" // Removed - using vm.Ready instead
+	"lux.network/warp"
 
-	// "github.com/luxfi/consensus/engine/dag/bootstrap/queue" // Unused
-	// "github.com/luxfi/consensus/engine/dag/state" // Unused
-	// "github.com/luxfi/consensus/engine/vertex" // Unused
+	// "lux.network/consensus/engine/dag/bootstrap/queue" // Unused
+	// "lux.network/consensus/engine/dag/state" // Unused
+	// "lux.network/consensus/engine/vertex" // Unused
 
-	// "github.com/luxfi/consensus/core/tracker"
-	consensusconfig "github.com/luxfi/consensus/config"
-	consensuschain "github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/consensus/engine/chain/statesync"
-	"github.com/luxfi/consensus/engine/chain/summary"
-	consensusdag "github.com/luxfi/consensus/engine/dag"
-	"github.com/luxfi/vm/chain"
+	// "lux.network/consensus/core/tracker"
+	consensusconfig "lux.network/consensus/config"
+	consensuschain "lux.network/consensus/engine/chain"
+	"lux.network/consensus/engine/chain/statesync"
+	"lux.network/consensus/engine/chain/summary"
+	consensusdag "lux.network/consensus/engine/dag"
+	"lux.network/vm/chain"
 
-	// "github.com/luxfi/vm/chain/syncer"
-	"github.com/luxfi/consensus/networking/handler"
-	// "github.com/luxfi/consensus/core/router" // Deprecated - using local ChainRouter interface instead
-	// "github.com/luxfi/consensus/networking/sender" // Unused after dead code cleanup
-	"github.com/luxfi/consensus/networking/timeout"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/container/buffer"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/filesystem/perms"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	utilmetric "github.com/luxfi/metric"
-	"github.com/luxfi/node/network"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/trace"
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/node/vms"
-	validators "github.com/luxfi/validators"
-	version "github.com/luxfi/version"
-	"github.com/luxfi/vm/fx"
+	// "lux.network/vm/chain/syncer"
+	"lux.network/consensus/networking/handler"
+	// "lux.network/consensus/core/router" // Deprecated - using local ChainRouter interface instead
+	// "lux.network/consensus/networking/sender" // Unused after dead code cleanup
+	"lux.network/consensus/networking/timeout"
+	"lux.network/constants"
+	"lux.network/container/buffer"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	"lux.network/filesystem/perms"
+	"lux.network/log"
+	"lux.network/math/set"
+	utilmetric "lux.network/metric"
+	"lux.network/node/network"
+	"lux.network/node/staking"
+	"lux.network/node/trace"
+	"lux.network/node/upgrade"
+	"lux.network/node/vms"
+	validators "lux.network/validators"
+	version "lux.network/version"
+	"lux.network/vm/fx"
 
-	"github.com/luxfi/utxo/bls12381fx"
-	"github.com/luxfi/utxo/ed25519fx"
-	"github.com/luxfi/utxo/mldsafx"
-	"github.com/luxfi/utxo/nftfx"
+	"lux.network/utxo/bls12381fx"
+	"lux.network/utxo/ed25519fx"
+	"lux.network/utxo/mldsafx"
+	"lux.network/utxo/nftfx"
 
-	"github.com/luxfi/node/vms/proposervm"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/schnorrfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/utxo/secp256r1fx"
-	"github.com/luxfi/utxo/slhdsafx"
+	"lux.network/node/vms/proposervm"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/schnorrfx"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/utxo/secp256r1fx"
+	"lux.network/utxo/slhdsafx"
 
-	timetracker "github.com/luxfi/node/mesh/tracker"
+	timetracker "lux.network/node/mesh/tracker"
 )
 
 const (

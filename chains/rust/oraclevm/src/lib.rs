@@ -3,7 +3,7 @@
 
 //! The Lux O-Chain in Rust.
 //!
-//! The canonical implementation is `github.com/luxfi/oracle/vm`, 1628 lines of
+//! The canonical implementation is `lux.network/oracle/vm`, 1628 lines of
 //! Go; `chains/oraclevm` is a 213-line re-export of it and is not the chain.
 //! This crate is the same chain's wire, its identities and its three decision
 //! planes, written from the Go source and answering the same corpus.

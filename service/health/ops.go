@@ -19,8 +19,8 @@ import (
 	"slices"
 	"strings"
 
-	apihealth "github.com/luxfi/api/health"
-	"github.com/luxfi/log"
+	apihealth "lux.network/api/health"
+	"lux.network/log"
 	"github.com/zap-proto/zip"
 )
 

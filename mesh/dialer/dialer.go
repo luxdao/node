@@ -10,8 +10,8 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/mesh/throttling"
+	"lux.network/log"
+	"lux.network/node/mesh/throttling"
 )
 
 var _ Dialer = (*dialer)(nil)

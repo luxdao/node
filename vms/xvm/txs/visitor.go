@@ -3,7 +3,7 @@
 
 package txs
 
-import lux "github.com/luxfi/utxo"
+import lux "lux.network/utxo"
 
 var _ Visitor = (*utxoGetter)(nil)
 

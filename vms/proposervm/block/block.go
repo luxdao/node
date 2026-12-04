@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/zap"
+	"lux.network/crypto/hash"
+	"lux.network/crypto/mldsa"
+	"lux.network/ids"
+	"lux.network/node/staking"
+	"lux.network/zap"
 )
 
 var (

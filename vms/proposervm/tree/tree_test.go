@@ -9,8 +9,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/vm/chain/blocktest"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/vm/chain/blocktest"
 )
 
 func TestAcceptSingleBlock(t *testing.T) {

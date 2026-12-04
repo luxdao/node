@@ -13,9 +13,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/zap"
+	"lux.network/node/vms/components/verify"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/zap"
 )
 
 // errCredSigsOutOfRange is returned when a credential entry names a signature

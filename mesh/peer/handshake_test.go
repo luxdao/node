@@ -9,8 +9,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh/kem"
+	"lux.network/ids"
+	"lux.network/node/mesh/kem"
 )
 
 // newTestIdentities returns two fresh ML-DSA-65 identities and a shared

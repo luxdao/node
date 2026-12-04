@@ -8,11 +8,11 @@ import (
 	"log"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/indexer"
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/wallet/chain/x/builder"
-	"github.com/luxfi/node/wallet/network/primary"
+	"lux.network/ids"
+	"lux.network/node/indexer"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/wallet/chain/x/builder"
+	"lux.network/node/wallet/network/primary"
 )
 
 // This example program continuously polls for the next X-Chain block

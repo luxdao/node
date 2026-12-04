@@ -6,7 +6,7 @@ package state
 // Native-ZAP wire for the P-Chain state DB VALUE types that used to flow
 // through the deleted reflection codec (block.GenesisCodec). Each stored
 // value type gets one struct-is-wire encoder pair (marshalX/parseX) built
-// directly on github.com/luxfi/zap generic object/list primitives — no
+// directly on lux.network/zap generic object/list primitives — no
 // codec, no version prefix, no slot registry. Re-genesis means the on-disk
 // format is free to change, so these layouts are the canonical ones.
 //
@@ -19,12 +19,12 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/status"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/status"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/zap"
 )
 
 const (

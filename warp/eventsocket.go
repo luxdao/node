@@ -9,14 +9,14 @@ import (
 	"os"
 	"syscall"
 
-	consensuscore "github.com/luxfi/consensus/core"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	nodeconsensus "github.com/luxfi/node/consensus"
-	"github.com/luxfi/node/utils/wrappers"
-	"github.com/luxfi/node/warp/socket"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/util"
+	consensuscore "lux.network/consensus/core"
+	"lux.network/ids"
+	"lux.network/log"
+	nodeconsensus "lux.network/node/consensus"
+	"lux.network/node/utils/wrappers"
+	"lux.network/node/warp/socket"
+	"lux.network/runtime"
+	"lux.network/util"
 )
 
 var (

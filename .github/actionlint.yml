@@ -2,7 +2,7 @@
 # and an undeclared label is reported as
 #   label "lux-build-linux-amd64" is unknown. available labels are "windows-latest", …
 #
-# luxfi/* MUST run on the lux pool. The previous contents declared
+# lux.network/* MUST run on the lux pool. The previous contents declared
 # hanzo-build-linux-amd64 — a DIFFERENT org's pool that nothing here uses and
 # that a luxfi workflow must never target, since a cross-org runs-on queues
 # silently until the 24h timeout — plus custom-arm64-focal/jammy, which no

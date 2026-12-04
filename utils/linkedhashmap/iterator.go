@@ -6,7 +6,7 @@ package linkedhashmap
 import (
 	"container/list"
 
-	"github.com/luxfi/node/utils"
+	"lux.network/node/utils"
 )
 
 var _ Iter[int, struct{}] = (*iterator[int, struct{}])(nil)

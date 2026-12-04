@@ -4,10 +4,10 @@
 package platformvm
 
 import (
-	"github.com/luxfi/address"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/api"
-	"github.com/luxfi/node/vms/platformvm/signer"
+	"lux.network/address"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/api"
+	"lux.network/node/vms/platformvm/signer"
 )
 
 // ClientStaker is the representation of a staker sent via client.

@@ -8,11 +8,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/warp"
-	"github.com/luxfi/node/vms/platformvm/warp/signertest"
+	"lux.network/constants"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/warp"
+	"lux.network/node/vms/platformvm/warp/signertest"
 )
 
 func TestSigner(t *testing.T) {

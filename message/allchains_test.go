@@ -10,10 +10,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/compress"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/proto/p2p"
+	"lux.network/compress"
+	"lux.network/ids"
+	"lux.network/metric"
+	"lux.network/node/proto/p2p"
 )
 
 // A node started with --track-all-chains asks its peers for every network's

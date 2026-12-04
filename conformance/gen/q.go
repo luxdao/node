@@ -41,14 +41,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/chains/quantumvm"
-	"github.com/luxfi/chains/quantumvm/config"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/runtime"
-	luxvm "github.com/luxfi/vm"
-	"github.com/luxfi/zap"
+	"lux.network/chains/quantumvm"
+	"lux.network/chains/quantumvm/config"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/runtime"
+	luxvm "lux.network/vm"
+	"lux.network/zap"
 )
 
 // The chain every Q vector belongs to. Its genesis id is a function of exactly
@@ -363,7 +363,7 @@ func startQvm() (*quantumvm.VM, error) {
 // clock is past it, which is the whole reason the boundary is a place in the
 // code rather than a kind of rule.
 //
-// Named by the reference's own sentinels, quoted because `luxfi/chains/quantumvm`
+// Named by the reference's own sentinels, quoted because `lux.network/chains/quantumvm`
 // keeps every one of them unexported. Matched as substrings, not whole, because
 // this reference wraps each one in the detail that made it fire.
 func qBlockAlone(msg string, height uint64) bool {

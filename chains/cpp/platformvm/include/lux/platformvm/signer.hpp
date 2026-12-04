@@ -4,7 +4,7 @@
 // signer.hpp — the BLS key a validator registers, and the proof it owns it.
 //
 // Rendered from Go vms/platformvm/signer (signer.go, empty.go,
-// proof_of_possession.go) over github.com/luxfi/crypto/bls.
+// proof_of_possession.go) over lux.network/crypto/bls.
 //
 // A proof of possession is what stops a rogue-key attack on an aggregate: a
 // validator that could publish a public key it does not hold could choose that

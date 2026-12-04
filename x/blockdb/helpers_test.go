@@ -11,7 +11,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 )
 
 func newTestDatabase(t *testing.T, opts DatabaseConfig) (*Database, func()) {

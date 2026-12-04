@@ -5,7 +5,7 @@
 //
 // Rendered from Go vms/platformvm/validators/manager.go,
 // state/state_validators.go (GetCurrentValidators, getInheritedPublicKey) and
-// luxfi/node chains/quorum.go (hashValidatorSet).
+// lux.network/node chains/quorum.go (hashValidatorSet).
 
 #include "lux/platformvm/validators.hpp"
 

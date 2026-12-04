@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/cloudflare/circl/kem/mlkem/mlkem768"
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 	"github.com/stretchr/testify/require"
 )
 

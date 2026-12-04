@@ -3,7 +3,7 @@
 
 package tx
 
-import "github.com/luxfi/zap"
+import "lux.network/zap"
 
 var _ Unsigned = (*Import)(nil)
 

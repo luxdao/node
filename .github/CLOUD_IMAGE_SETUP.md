@@ -68,7 +68,7 @@ cat > trust-policy.json << 'EOF'
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
         },
         "StringLike": {
-          "token.actions.githubusercontent.com:sub": "repo:luxfi/node:*"
+          "token.actions.githubusercontent.com:sub": "repo:lux.network/node:*"
         }
       }
     }
@@ -200,7 +200,7 @@ gcloud iam service-accounts add-iam-policy-binding \
   github-packer@$PROJECT_ID.iam.gserviceaccount.com \
   --project=$PROJECT_ID \
   --role="roles/iam.workloadIdentityUser" \
-  --member="principalSet://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github-pool/attribute.repository/luxfi/node"
+  --member="principalSet://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github-pool/attribute.repository/lux.network/node"
 ```
 
 ### 3. Get Provider URL

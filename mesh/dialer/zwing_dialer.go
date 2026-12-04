@@ -38,9 +38,9 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/zwing"
+	"lux.network/log"
+	"lux.network/net/endpoints"
+	"lux.network/zwing"
 )
 
 // ErrZWingMissingIdentity is returned when ZWingDialer is configured

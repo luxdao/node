@@ -25,7 +25,7 @@ namespace lux::platformvm {
 enum class Err {
     None = 0,
 
-    // ── wire (github.com/luxfi/zap)
+    // ── wire (lux.network/zap)
     InvalidMagic,       // zap.ErrInvalidMagic
     InvalidVersion,     // zap.ErrInvalidVersion
     BufferTooSmall,     // zap.ErrBufferTooSmall
@@ -38,11 +38,11 @@ enum class Err {
     UnsupportedFxInput, // txs.explodeInput "unsupported FxInput"
     UnsupportedCred,    // txs.writeCredsBuf "unsupported credential type"
 
-    // ── arithmetic (github.com/luxfi/math)
+    // ── arithmetic (lux.network/math)
     Overflow,  // math.ErrOverflow
     Underflow, // math.ErrUnderflow
 
-    // ── shared spending envelope (github.com/luxfi/utxo)
+    // ── shared spending envelope (lux.network/utxo)
     NilTx,                     // utxo.ErrNilTx / txs.ErrNilTx
     WrongNetworkID,            // utxo.ErrWrongNetworkID
     WrongChainID,              // utxo.ErrWrongChainID
@@ -197,7 +197,7 @@ enum class Err {
     DuplicateNetwork,            // executor: network already exists
     DuplicateChain,              // executor: chain already exists
 
-    // ── fx (github.com/luxfi/utxo/secp256k1fx)
+    // ── fx (lux.network/utxo/secp256k1fx)
     Timelocked,                     // secp256k1fx.ErrTimelocked
     TooManySigners,                 // secp256k1fx.ErrTooManySigners
     TooFewSigners,                  // secp256k1fx.ErrTooFewSigners

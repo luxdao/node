@@ -21,11 +21,11 @@ import (
 	"errors"
 	"time"
 
-	"github.com/luxfi/consensus/engine/chain/summary"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/vm/chain"
+	"lux.network/consensus/engine/chain/summary"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/vm/chain"
 )
 
 // errNoBeaconsToAsk separates "the beacons were asked and had nothing" from "the

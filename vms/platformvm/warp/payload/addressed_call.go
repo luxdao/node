@@ -6,7 +6,7 @@ package payload
 import (
 	"fmt"
 
-	"github.com/luxfi/zap"
+	"lux.network/zap"
 )
 
 var _ Payload = (*AddressedCall)(nil)

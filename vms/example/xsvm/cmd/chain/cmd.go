@@ -6,8 +6,8 @@ package chain
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/luxfi/node/vms/example/xsvm/cmd/chain/create"
-	"github.com/luxfi/node/vms/example/xsvm/cmd/chain/genesis"
+	"lux.network/node/vms/example/xsvm/cmd/chain/create"
+	"lux.network/node/vms/example/xsvm/cmd/chain/genesis"
 )
 
 func Command() *cobra.Command {

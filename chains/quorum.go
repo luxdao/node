@@ -2,7 +2,7 @@
 // See the file LICENSE for licensing terms.
 
 // quorum.go — the node-layer wiring that makes the consensus engine's α-of-K
-// quorum-cert finality LIVE. The consensus engine (luxfi/consensus
+// quorum-cert finality LIVE. The consensus engine (lux.network/consensus
 // engine/chain) defines the quorum RULE and the vote/cert topology interfaces;
 // THIS file supplies the concrete node implementations the engine needs:
 //
@@ -28,13 +28,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	consensuschain "github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	validators "github.com/luxfi/validators"
+	consensusconfig "lux.network/consensus/config"
+	consensuschain "lux.network/consensus/engine/chain"
+	"lux.network/constants"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/log"
+	validators "lux.network/validators"
 )
 
 // ConsensusOverrides carries the consensus parameters an operator set EXPLICITLY
@@ -116,7 +116,7 @@ func (o *ConsensusOverrides) ApplyTo(p consensusconfig.Parameters) consensusconf
 }
 
 // isLocalDevNetwork reports whether networkID is an explicitly-local developer
-// network: devnet (3) or localnet (1337). These are EXACT IDs (per luxfi/constants
+// network: devnet (3) or localnet (1337). These are EXACT IDs (per lux.network/constants
 // convention), NOT a range — a custom value L1 with a high networkID (e.g. an
 // L1 whose chainID == networkID) is a VALUE network and must NOT match here.
 // Local dev networks are the only IDs that run the minimal-BFT committee

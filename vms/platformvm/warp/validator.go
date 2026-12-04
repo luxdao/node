@@ -11,15 +11,15 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/cache/lru"
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/util"
-	validators "github.com/luxfi/validators"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/math"
+	"lux.network/math/set"
+	"lux.network/metric"
+	"lux.network/node/cache/lru"
+	"lux.network/node/upgrade"
+	"lux.network/util"
+	validators "lux.network/validators"
 )
 
 var (

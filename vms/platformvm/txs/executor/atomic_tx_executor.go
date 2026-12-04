@@ -6,12 +6,12 @@ package executor
 import (
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/platformvm/txs/fee"
-	"github.com/luxfi/vm/chains/atomic"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/txs/fee"
+	"lux.network/vm/chains/atomic"
 )
 
 var _ txs.Visitor = (*atomicTxExecutor)(nil)

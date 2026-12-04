@@ -7,8 +7,8 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/luxfi/address"
-	"github.com/luxfi/ids"
+	"lux.network/address"
+	"lux.network/ids"
 	"github.com/stretchr/testify/require"
 )
 

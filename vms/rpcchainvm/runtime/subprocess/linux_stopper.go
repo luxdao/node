@@ -13,9 +13,9 @@ import (
 	"os/exec"
 	"syscall"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/rpcchainvm/runtime"
-	"github.com/luxfi/util/wrappers"
+	"lux.network/log"
+	"lux.network/node/vms/rpcchainvm/runtime"
+	"lux.network/util/wrappers"
 )
 
 func NewCmd(path string, args ...string) *exec.Cmd {

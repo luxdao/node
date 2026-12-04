@@ -9,16 +9,16 @@
 package main
 
 import (
-	"github.com/luxfi/node/vms/platformvm/block"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	xblock "github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	xtxs "github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/node/vms/xvm/txs/executor"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	xwire "github.com/luxfi/utxo/wire"
+	"lux.network/node/vms/platformvm/block"
+	"lux.network/node/vms/platformvm/txs"
+	xblock "lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/fxs"
+	xtxs "lux.network/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/txs/executor"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
+	xwire "lux.network/utxo/wire"
 )
 
 func pKindName(u txs.UnsignedTx) string {

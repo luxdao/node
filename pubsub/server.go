@@ -10,9 +10,9 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
+	"lux.network/constants"
+	"lux.network/log"
+	"lux.network/math/set"
 )
 
 const (

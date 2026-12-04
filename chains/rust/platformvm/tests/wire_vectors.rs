@@ -8,7 +8,7 @@
 //! against the other implementation rather than against itself.
 //!
 //! Every vector below was emitted by the Go P-Chain
-//! (`luxfi/node/vms/platformvm`) building the same value with the same fields,
+//! (`lux.network/node/vms/platformvm`) building the same value with the same fields,
 //! and is pasted here verbatim. Each case asserts both directions: the bytes
 //! this port writes are byte-identical to Go's, and Go's bytes read back into
 //! the same value.

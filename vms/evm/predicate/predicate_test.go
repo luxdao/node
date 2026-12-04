@@ -7,11 +7,11 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/luxfi/geth/common"
-	"github.com/luxfi/geth/core/types"
+	"lux.network/geth/common"
+	"lux.network/geth/core/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/math/set"
+	"lux.network/math/set"
 )
 
 func TestNew(t *testing.T) {

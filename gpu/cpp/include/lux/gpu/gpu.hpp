@@ -88,7 +88,7 @@ Address pubkey_to_address(Bytes compressed_key);
 // Recover the 33-byte compressed public key that signed `hash` from the 65
 // bytes r || s || v, or nothing when those bytes are not a signature over it.
 //
-// Recovery ids 2 and 3. Go accepts all four (luxfi/crypto/secp256k1
+// Recovery ids 2 and 3. Go accepts all four (lux.network/crypto/secp256k1
 // checkSignature refuses only v >= 4) and Rust's k256 does too. They mean
 // R.x = r + n, and the first-party C++ curve refuses r >= n at parse time, so
 // it cannot do them and says so.

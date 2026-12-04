@@ -16,8 +16,8 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bn254"
 	"github.com/consensys/gnark-crypto/ecc/bn254/fp"
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
-	"github.com/luxfi/chains/zkvm/precompiles"
-	"github.com/luxfi/ids"
+	"lux.network/chains/zkvm/precompiles"
+	"lux.network/ids"
 )
 
 // Two tests, in this order and in one file. Go runs a file's tests in the order

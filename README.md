@@ -1,8 +1,8 @@
 # node
 
-[![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/luxfi/node&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/luxfi/node&ref=main&action=edit) [![Deploy with Hanzo](https://hanzo.app/badges/deploy-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/luxfi/node&ref=main&action=deploy)
+[![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=lux.network/node&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=lux.network/node&ref=main&action=edit) [![Deploy with Hanzo](https://hanzo.app/badges/deploy-with-hanzo.svg)](https://hanzo.app/dev/open?repo=lux.network/node&ref=main&action=deploy)
 
-`github.com/luxfi/node` — the Lux node, in three languages, with the
+`lux.network/node` — the Lux node, in three languages, with the
 differentials that hold them to the same answers.
 
 ## What it is
@@ -40,7 +40,7 @@ permissionless by dropping `Consent` from its row in `node/vms.go`.
 The D-Chain and F-Chain ports are in `lux-cpp/chains` and `lux-rs/chains`,
 public, beside this repository. The differential builds them from those
 checkouts, so the rows below still measure them; they are simply not stored
-here. The pure-Go DEX in `luxfi/dex` is the protocol they are ports of.
+here. The pure-Go DEX in `lux.network/dex` is the protocol they are ports of.
 
 The GPU kernels are in `lux-gpu/gpu`, which is private. `gpu/` here is the
 seam they plug into — a C ABI of four symbols and a complete CPU backend, so

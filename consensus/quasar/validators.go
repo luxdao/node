@@ -4,7 +4,7 @@
 package quasar
 
 import (
-	qcert "github.com/luxfi/consensus/protocol/quasar"
+	qcert "lux.network/consensus/protocol/quasar"
 )
 
 // ValidatorSetProvider resolves the committed validator set the verifier pins a

@@ -65,7 +65,7 @@ luxd: ## build one runtime into bin/<runtime>/luxd (RUNTIME=go|rust|cpp)
 	@test -n "$(RUNTIME)" || { echo "usage: make luxd RUNTIME=go|rust|cpp" >&2; exit 1; }
 	@$(MAKE) --no-print-directory luxd-$(RUNTIME)
 
-# go: ./cmd/luxd — this repo's own daemon. This module IS github.com/luxfi/node,
+# go: ./cmd/luxd — this repo's own daemon. This module IS lux.network/node,
 # so the Go column builds from these sources and fetches nothing: a repo that
 # reaches outside itself for the thing it claims to be has not replaced it.
 luxd-go:
@@ -117,19 +117,19 @@ closure-control: ## prove the closure check rejects a list that is dirty
 	@mkdir -p $(BIN)
 	@for name in github.com/lux-private/gpu github.com/ava-labs/avalanchego \
 	             github.com/ava-labs/coreth github.com/ava-labs/subnet-evm; do \
-		printf 'github.com/luxfi/node\n%s\n' "$$name" > $(BIN)/dirty.txt; \
+		printf 'lux.network/node\n%s\n' "$$name" > $(BIN)/dirty.txt; \
 		if $(MAKE) --no-print-directory closure-search LIST=$(BIN)/dirty.txt >/dev/null 2>&1; then \
 			echo "FAIL: the closure check passed a list containing $$name" >&2; exit 1; \
 		fi; \
 		echo "    rejected: $$name"; \
 	done
-	@printf 'github.com/luxfi/node\ngithub.com/luxfi/ids\n' > $(BIN)/clean.txt
+	@printf 'lux.network/node\nlux.network/ids\n' > $(BIN)/clean.txt
 	@$(MAKE) --no-print-directory closure-search LIST=$(BIN)/clean.txt || { \
 		echo "FAIL: the closure check rejected a clean list" >&2; exit 1; }
 	@echo "    accepted: a clean list"
 
 # rust: lux-rs/node — a real node host (mesh + BLS quorum finality + revm),
-# already luxfi/node-free. Built in place; only the binary is copied out.
+# already lux.network/node-free. Built in place; only the binary is copied out.
 luxd-rust:
 	@echo "==> rust: lux-rs/node (full node host)"
 	@mkdir -p $(BIN)/rust
@@ -310,8 +310,8 @@ wire: ## rewrite the chain accessors from chains/schema
 # implementation of each chain. Every field two of them answer differently
 # fails the target and names the pair. See conformance/README.md.
 #
-# SEVEN chains: P and X from luxfi/node, Q, Z, D and F from luxfi/chains, and
-# O from luxfi/oracle — which chains/oraclevm re-exports and does not contain.
+# SEVEN chains: P and X from lux.network/node, Q, Z, D and F from lux.network/chains, and
+# O from lux.network/oracle — which chains/oraclevm re-exports and does not contain.
 # The four were added because they had no vector at all, which is the shape the
 # P-chain's L1 fork hid in — a chain nothing is pointed at agrees with itself.
 #
@@ -323,7 +323,7 @@ wire: ## rewrite the chain accessors from chains/schema
 # each slots in as one more -eval line under the name `rust`.
 #
 # The generator is a separate Go module because it — and only it — depends on
-# luxfi/node and luxfi/chains. That dependency is the whole point of a
+# lux.network/node and lux.network/chains. That dependency is the whole point of a
 # reference, and keeping it in its own module is what keeps it out of this
 # one's graph. Both are PUBLISHED versions with no replace directive, so the
 # corpus regenerates on any machine rather than on one.

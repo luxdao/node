@@ -26,8 +26,8 @@ import (
 	"errors"
 	"fmt"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/ids"
 )
 
 // SchemeGate is the chain-scoped policy object that decides whether a

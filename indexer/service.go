@@ -9,14 +9,14 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/database"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/log"
 	"github.com/zap-proto/zip"
 
-	server "github.com/luxfi/node/server/http"
-	"github.com/luxfi/node/utils/json"
+	server "lux.network/node/server/http"
+	"lux.network/node/utils/json"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc

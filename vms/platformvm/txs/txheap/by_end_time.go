@@ -6,9 +6,9 @@ package txheap
 import (
 	"time"
 
-	"github.com/luxfi/container/heap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/container/heap"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 var _ TimedHeap = (*byEndTime)(nil)

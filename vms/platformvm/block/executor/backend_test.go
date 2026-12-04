@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/mock/gomock"
+	"lux.network/mock/gomock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/block"
-	"github.com/luxfi/node/vms/platformvm/state"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/block"
+	"lux.network/node/vms/platformvm/state"
 )
 
 func TestGetState(t *testing.T) {

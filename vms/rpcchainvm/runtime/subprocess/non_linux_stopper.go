@@ -9,7 +9,7 @@ import (
 	"context"
 	"os/exec"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 )
 
 func NewCmd(path string, args ...string) *exec.Cmd {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause-Eco
 //
 // components_test.cpp — the spending model, ported from
-// github.com/luxfi/utxo (transferables_test, secp256k1fx output/input tests)
+// lux.network/utxo (transferables_test, secp256k1fx output/input tests)
 // and the platformvm's own stakeable lock tests.
 //
 // The fx wire envelope cases assert against bytes produced by the Go

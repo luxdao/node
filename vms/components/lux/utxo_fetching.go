@@ -8,11 +8,11 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/util"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/util"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 // GetBalance returns the current balance of [addrs]

@@ -11,13 +11,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	server "github.com/luxfi/node/server/http"
-	"github.com/luxfi/node/vms/example/xsvm/genesis"
-	"github.com/luxfi/node/vms/example/xsvm/state"
-	"github.com/luxfi/runtime"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/log"
+	server "lux.network/node/server/http"
+	"lux.network/node/vms/example/xsvm/genesis"
+	"lux.network/node/vms/example/xsvm/state"
+	"lux.network/runtime"
 )
 
 // TestClientReadsWhatTheServerAnswers drives the shipped client against the

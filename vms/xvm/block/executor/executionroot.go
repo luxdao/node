@@ -9,12 +9,12 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/luxfi/crypto/merkle"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/xvm/state"
-	"github.com/luxfi/node/vms/xvm/state/xvmroot"
-	"github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
+	"lux.network/crypto/merkle"
+	"lux.network/ids"
+	"lux.network/node/vms/xvm/state"
+	"lux.network/node/vms/xvm/state/xvmroot"
+	"lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
 )
 
 // xvmExecutionRoot computes the xvm execution_root over a block's post-block

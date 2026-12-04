@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"errors"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // On-disk encoding of an indexed Container. Big-endian wire layout:
@@ -20,7 +20,7 @@ import (
 // No codec version prefix — the indexer DB lives inside the node, so a
 // forward-only schema is fine. Older versions stored a 2-byte codec
 // version header; that format is no longer accepted (hard cut from
-// luxfi/codec rip — Wave 1D).
+// lux.network/codec rip — Wave 1D).
 
 var (
 	errContainerTooShort = errors.New("indexer: encoded container shorter than header")

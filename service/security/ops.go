@@ -22,10 +22,10 @@ package security
 import (
 	"context"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 	"github.com/zap-proto/zip"
 
-	"github.com/luxfi/node/utils/json"
+	"lux.network/node/utils/json"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc

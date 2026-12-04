@@ -7,7 +7,7 @@
 // A UTXO's owner is twenty bytes. A human types bech32: a human-readable part,
 // a separator, the payload in five-bit groups, and six characters of checksum
 // that catch a typo instead of sending value to nobody. Ported from
-// luxfi/address (ParseBech32 / FormatBech32), which is BIP-173 bech32 with the
+// lux.network/address (ParseBech32 / FormatBech32), which is BIP-173 bech32 with the
 // payload converted 8→5 bits on the way out and 5→8 on the way in.
 //
 // This lives here because a genesis definition names its holders by address

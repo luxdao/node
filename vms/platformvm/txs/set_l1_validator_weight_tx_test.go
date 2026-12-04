@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/ids"
-	lux "github.com/luxfi/utxo"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/ids"
+	lux "lux.network/utxo"
 )
 
 // TestSetL1ValidatorWeightTxRoundTrip builds the tx through its constructor,

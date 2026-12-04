@@ -21,10 +21,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/example/xsvm/tx"
-	"github.com/luxfi/zap"
+	"lux.network/crypto/hash"
+	"lux.network/ids"
+	"lux.network/node/vms/example/xsvm/tx"
+	"lux.network/zap"
 )
 
 const (

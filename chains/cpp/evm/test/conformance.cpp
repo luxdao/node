@@ -39,7 +39,7 @@ namespace {
 
 // The revision the C-Chain runs, which is the revision the other two
 // evaluators answer at. cevm executes the C-Chain at Cancun (src/evm.cpp, and
-// the unit tests say so), luxfi/evm maps its Quasar fork to CancunTime and has
+// the unit tests say so), lux.network/evm maps its Quasar fork to CancunTime and has
 // no OsakaTime for a network to set, and no cchain.json names a fork after
 // Cancun. Asking at Osaka made this evaluator serve p256verify at 0x…0100,
 // where the chain has an empty account, and price modexp by EIP-7883, which no

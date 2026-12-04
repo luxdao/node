@@ -3,7 +3,7 @@
 
 package peer
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 // ValidatorID represents a validator that we gossip to other peers
 type ValidatorID struct {

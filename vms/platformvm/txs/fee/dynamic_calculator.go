@@ -7,8 +7,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 var (

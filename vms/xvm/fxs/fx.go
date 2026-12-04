@@ -4,18 +4,18 @@
 package fxs
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/bls12381fx"
-	"github.com/luxfi/utxo/ed25519fx"
-	"github.com/luxfi/utxo/mldsafx"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/schnorrfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/utxo/secp256r1fx"
-	"github.com/luxfi/utxo/slhdsafx"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	lux "lux.network/utxo"
+	"lux.network/utxo/bls12381fx"
+	"lux.network/utxo/ed25519fx"
+	"lux.network/utxo/mldsafx"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/schnorrfx"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/utxo/secp256r1fx"
+	"lux.network/utxo/slhdsafx"
 )
 
 var (

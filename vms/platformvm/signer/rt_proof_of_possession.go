@@ -7,7 +7,7 @@ import (
 	"errors"
 
 	"github.com/go-json-experiment/json"
-	"github.com/luxfi/formatting"
+	"lux.network/formatting"
 )
 
 // RTKeyLen is the length of Corona public keys (ML-DSA-65 public key)
@@ -74,7 +74,7 @@ func (p *RTProofOfPossession) Verify() error {
 		return ErrInvalidRTProofOfPossession
 	}
 	// Note: Actual ML-DSA signature verification would be done here
-	// using the luxfi/crypto/pq package. For now, we verify lengths
+	// using the lux.network/crypto/pq package. For now, we verify lengths
 	// and non-empty values. Full verification requires the verifier.
 	if len(p.ProofOfPossession) != RTSigLen {
 		return ErrInvalidRTSigLength

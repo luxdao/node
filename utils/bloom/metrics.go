@@ -3,7 +3,7 @@
 
 package bloom
 
-import "github.com/luxfi/metric"
+import "lux.network/metric"
 
 // Metrics is a collection of commonly useful metrics when using a long-lived
 // bloom filter.

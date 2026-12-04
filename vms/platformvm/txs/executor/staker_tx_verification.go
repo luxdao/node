@@ -9,15 +9,15 @@ import (
 	"math"
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/platformvm/txs/fee"
-	lux "github.com/luxfi/utxo"
+	"lux.network/constants"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/txs/fee"
+	lux "lux.network/utxo"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 var (

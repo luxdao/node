@@ -4,9 +4,9 @@
 package block
 
 import (
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/crypto/hash"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 // option is zap-backed: msg is the single self-delimiting message with

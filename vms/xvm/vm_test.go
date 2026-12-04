@@ -8,25 +8,25 @@ import (
 	"math"
 	"testing"
 
-	"github.com/luxfi/node/upgrade"
+	"lux.network/node/upgrade"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/vm"
-	"github.com/luxfi/vm/chains/atomic"
+	"lux.network/constants"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/runtime"
+	"lux.network/vm"
+	"lux.network/vm/chains/atomic"
 
-	"github.com/luxfi/node/vms/components/verify"
-	xvmtxs "github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/node/vms/components/verify"
+	xvmtxs "lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func TestInvalidFx(t *testing.T) {

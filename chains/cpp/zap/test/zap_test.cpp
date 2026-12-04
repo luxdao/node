@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause-Eco
 //
 // zap_test.cpp — the wire-format suite for the generated codec, ported from Go
-// zap_test.go (github.com/luxfi/zap). It lives beside the codec rather than
+// zap_test.go (lux.network/zap). It lives beside the codec rather than
 // beside one of its callers: ZAP is shared by every C++ chain here, so a chain
 // is the wrong home for the proof that it reads and writes what it says.
 //

@@ -8,14 +8,14 @@ import (
 	"fmt"
 	"os"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/vms"
-	"github.com/luxfi/node/vms/rpcchainvm/runtime"
-	"github.com/luxfi/node/vms/rpcchainvm/runtime/subprocess"
-	rpcchainvmzap "github.com/luxfi/node/vms/rpcchainvm/zap"
-	"github.com/luxfi/resource"
+	zapwire "lux.network/api/zap"
+	"lux.network/log"
+	"lux.network/metric"
+	"lux.network/node/vms"
+	"lux.network/node/vms/rpcchainvm/runtime"
+	"lux.network/node/vms/rpcchainvm/runtime/subprocess"
+	rpcchainvmzap "lux.network/node/vms/rpcchainvm/zap"
+	"lux.network/resource"
 )
 
 var _ vms.Factory = (*factory)(nil)

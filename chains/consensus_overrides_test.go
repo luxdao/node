@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/constants"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/constants"
 )
 
 const hanzoL1NetworkID = 36963

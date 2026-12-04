@@ -13,7 +13,7 @@ test/zap_test.cpp     23 cases over that runtime, including the hostile ones
 ## It is generated, not written
 
 The wire is DEFINED in one place — the ZAP runtime the Go chains link,
-`github.com/luxfi/zap` — and rendered per language by `zip`. The header carries
+`lux.network/zap` — and rendered per language by `zip`. The header carries
 its own regeneration line:
 
 ```

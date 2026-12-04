@@ -5,20 +5,20 @@ package xvm
 
 import (
 	"fmt"
-	"github.com/luxfi/node/upgrade"
+	"lux.network/node/upgrade"
 	"math"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/vm"
+	"lux.network/constants"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	"lux.network/vm"
 
-	"github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func TestSetsAndGets(t *testing.T) {

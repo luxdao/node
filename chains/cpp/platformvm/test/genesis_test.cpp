@@ -4,7 +4,7 @@
 // genesis_test.cpp — the state the network starts in.
 //
 // Ported from Go vms/platformvm/genesis/genesis_test.go and the UTXO envelope
-// in github.com/luxfi/utxo/wire. The blob under test is the one the Go package
+// in lux.network/utxo/wire. The blob under test is the one the Go package
 // wrote, so a chain that boots from these bytes boots into the state the Go
 // node boots into — which is the only sense in which two implementations start
 // the same network.

@@ -13,9 +13,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/atomic"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	"lux.network/atomic"
+	"lux.network/log"
+	"lux.network/metric"
 )
 
 const (

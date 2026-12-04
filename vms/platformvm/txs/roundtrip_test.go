@@ -8,15 +8,15 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/security"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	"github.com/luxfi/node/vms/platformvm/stakeable"
-	"github.com/luxfi/node/vms/platformvm/warp/message"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/security"
+	"lux.network/node/vms/platformvm/signer"
+	"lux.network/node/vms/platformvm/stakeable"
+	"lux.network/node/vms/platformvm/warp/message"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // roundTrip marshals u into a signed Tx, parses it back from bytes, and returns

@@ -6,8 +6,8 @@ package block
 import (
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/xvm/txs"
+	"lux.network/ids"
+	"lux.network/node/vms/xvm/txs"
 )
 
 // Block defines the common stateless interface for all blocks. There is no

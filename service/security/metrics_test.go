@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"testing"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/metric"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/metric"
 )
 
 // TestMetrics_SecurityProfileGauge_Reflects_ActiveProfile proves the

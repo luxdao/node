@@ -4,10 +4,10 @@
 package peer
 
 import (
-	"github.com/luxfi/log"
+	"lux.network/log"
 
-	"github.com/luxfi/ids"
-	validators "github.com/luxfi/validators"
+	"lux.network/ids"
+	validators "lux.network/validators"
 )
 
 var _ validators.SetCallbackListener = (*GossipTrackerCallback)(nil)

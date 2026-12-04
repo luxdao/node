@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/constants"
+	"lux.network/constants"
 )
 
 // NetworkValidator represents a validator for a specific network
@@ -66,7 +66,7 @@ func NewMultiNetworkNode() *MultiNetworkNode {
 			// Q-Chain is part of the primary network (mainnet ID 1)
 			// and no longer has a separate network ID — see the
 			// MainnetID entry above. The Q-Chain blockchain ID lives
-			// in luxfi/constants.QChainID; consumers can read it from
+			// in lux.network/constants.QChainID; consumers can read it from
 			// the primary-network entry's chain registry rather than
 			// from a duplicate top-level map entry here.
 		},

@@ -12,7 +12,7 @@ The `release.yml` workflow automates building and publishing Lux Node binaries f
 - ✅ Accepts: `v1.0.0`, `v1.20.1`, `v1.999.999`, `v1.20.1-rc.1`
 - ❌ Rejects: `v2.0.0`, `v2.1.0`, `v3.0.0` (requires `/v2` import path per Go modules)
 
-**Rationale**: Go modules require major version 2+ to use `/v2`, `/v3` etc. in import paths. Since Lux uses `github.com/luxfi/node` (no version suffix), we enforce v1.x.x only.
+**Rationale**: Go modules require major version 2+ to use `/v2`, `/v3` etc. in import paths. Since Lux uses `lux.network/node` (no version suffix), we enforce v1.x.x only.
 
 ### 2. Job Flow
 
@@ -57,11 +57,11 @@ Uses **reusable workflows** (existing build-*-release.yml files):
    ```
 
 2. **Monitor workflow**:
-   - Visit: https://github.com/luxfi/node/actions/workflows/release.yml
+   - Visit: https://github.com/luxdao/node/actions/workflows/release.yml
    - Watch all build jobs complete (typically 15-20 minutes)
 
 3. **Verify release**:
-   - Visit: https://github.com/luxfi/node/releases
+   - Visit: https://github.com/luxdao/node/releases
    - Check all platform binaries are attached
    - Verify SHA256SUMS file
 
@@ -149,7 +149,7 @@ done
 
 **Cause**: Attempted to tag v2.x.x or higher
 
-**Solution**: Use v1.x.x versions only. For v2+, update import paths to `github.com/luxfi/node/v2` throughout codebase first.
+**Solution**: Use v1.x.x versions only. For v2+, update import paths to `lux.network/node/v2` throughout codebase first.
 
 ### Issue: Build Workflow Fails
 
@@ -210,8 +210,8 @@ Users can verify downloads:
 
 ```bash
 # Download release binary and SHA256SUMS
-curl -LO https://github.com/luxfi/node/releases/download/v1.20.1/luxd-macos-v1.20.1.zip
-curl -LO https://github.com/luxfi/node/releases/download/v1.20.1/SHA256SUMS
+curl -LO https://github.com/luxdao/node/releases/download/v1.20.1/luxd-macos-v1.20.1.zip
+curl -LO https://github.com/luxdao/node/releases/download/v1.20.1/SHA256SUMS
 
 # Verify checksum
 grep luxd-macos-v1.20.1.zip SHA256SUMS | sha256sum -c
@@ -221,7 +221,7 @@ grep luxd-macos-v1.20.1.zip SHA256SUMS | sha256sum -c
 
 ### GitHub Release
 
-**URL Format**: `https://github.com/luxfi/node/releases/tag/v{VERSION}`
+**URL Format**: `https://github.com/luxdao/node/releases/tag/v{VERSION}`
 
 **Contains**:
 - Release title: "Lux Node v{VERSION}"

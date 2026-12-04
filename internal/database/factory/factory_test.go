@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/luxfi/database/zapdb"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/service/metrics"
+	"lux.network/database/zapdb"
+	"lux.network/log"
+	"lux.network/node/service/metrics"
 	"github.com/stretchr/testify/require"
 )
 

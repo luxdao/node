@@ -29,15 +29,15 @@ package service_test
 import (
 	"testing"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 	"github.com/stretchr/testify/require"
 	"github.com/zap-proto/zip"
 
-	server "github.com/luxfi/node/server/http"
-	"github.com/luxfi/node/service/admin"
-	"github.com/luxfi/node/service/health"
-	"github.com/luxfi/node/service/info"
-	"github.com/luxfi/node/service/security"
+	server "lux.network/node/server/http"
+	"lux.network/node/service/admin"
+	"lux.network/node/service/health"
+	"lux.network/node/service/info"
+	"lux.network/node/service/security"
 )
 
 // public are the services a node answers to anyone.

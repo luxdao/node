@@ -7,8 +7,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/warp"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/warp"
 )
 
 var _ warp.Verifier = (*signatureRequestVerifier)(nil)

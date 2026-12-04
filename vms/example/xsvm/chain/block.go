@@ -8,15 +8,15 @@ import (
 	"errors"
 	"time"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/example/xsvm/execute"
-	"github.com/luxfi/runtime"
+	"lux.network/database"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/example/xsvm/execute"
+	"lux.network/runtime"
 
-	xsblock "github.com/luxfi/node/vms/example/xsvm/block"
-	smblock "github.com/luxfi/vm/chain"
+	xsblock "lux.network/node/vms/example/xsvm/block"
+	smblock "lux.network/vm/chain"
 )
 
 const maxClockSkew = 10 * time.Second

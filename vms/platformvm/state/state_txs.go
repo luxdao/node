@@ -6,13 +6,13 @@ package state
 import (
 	"fmt"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/linkeddb"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/status"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	lux "github.com/luxfi/utxo"
+	"lux.network/database"
+	"lux.network/database/linkeddb"
+	"lux.network/database/prefixdb"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/status"
+	"lux.network/node/vms/platformvm/txs"
+	lux "lux.network/utxo"
 )
 
 func (s *state) GetTx(txID ids.ID) (*txs.Tx, status.Status, error) {

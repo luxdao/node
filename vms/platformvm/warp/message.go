@@ -6,7 +6,7 @@ package warp
 import (
 	"fmt"
 
-	"github.com/luxfi/zap"
+	"lux.network/zap"
 )
 
 // Message defines the standard format for a Warp message.

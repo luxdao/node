@@ -3,7 +3,7 @@
 
 package archivedb
 
-import "github.com/luxfi/database"
+import "lux.network/database"
 
 var _ database.KeyValueReader = (*Reader)(nil)
 

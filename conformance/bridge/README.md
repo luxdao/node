@@ -31,7 +31,7 @@ chain id*, so a difference between those two columns cannot be explained away by
 
 The message under test is not invented. It is a `BridgeTransfer` — 1000 units
 from chain 96368 to chain 200201, at nonce 7 — and its digest was printed by
-`luxfi/chains/internal/bridgeattest` itself, then pinned in `main.go` as
+`lux.network/chains/internal/bridgeattest` itself, then pinned in `main.go` as
 `goldenDigest`. The harness recomputes it every run and refuses to start if the
 two disagree, so it can never end up comparing runtimes on a message no chain
 would accept. `bridgeattest`'s own KAT suite passes (7/7).
@@ -112,7 +112,7 @@ to anything reading it; the refusal itself is correct.
 ## The half that cannot be asked of two of them
 
 Arrival and once-only are not EVM questions. They are decided by the settled
-ledger in `luxfi/chains/bridgevm`, and that VM exists in Go only. Grepped across
+ledger in `lux.network/chains/bridgevm`, and that VM exists in Go only. Grepped across
 the whole tree: `lux-cpp/node` contains the string "bridge" zero times, and
 `lux-rs/node` contains it only in prose about finality tiers plus one registry
 row naming the registrar's address for genesis-marker purposes. Neither has a

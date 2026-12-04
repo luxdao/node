@@ -18,12 +18,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	chainbootstrap "github.com/luxfi/consensus/engine/chain/bootstrap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/mesh"
-	"github.com/luxfi/node/mesh/peer"
-	"github.com/luxfi/node/message"
+	chainbootstrap "lux.network/consensus/engine/chain/bootstrap"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/mesh"
+	"lux.network/node/mesh/peer"
+	"lux.network/node/message"
 )
 
 // redSilentNet reports FULL connectivity (every beacon in `connected` is returned by PeerInfo)

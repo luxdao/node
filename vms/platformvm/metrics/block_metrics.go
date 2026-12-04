@@ -4,9 +4,9 @@
 package metrics
 
 import (
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/node/vms/platformvm/block"
+	"lux.network/node/vms/platformvm/block"
 )
 
 const blkLabel = "blk"

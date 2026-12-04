@@ -6,12 +6,12 @@ package metrics
 import (
 	"time"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/block"
-	"github.com/luxfi/util/wrappers"
+	"lux.network/ids"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/block"
+	"lux.network/util/wrappers"
 )
 
 const (

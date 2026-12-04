@@ -8,9 +8,9 @@ import (
 	"errors"
 	"fmt"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/vm/chain"
+	zapwire "lux.network/api/zap"
+	"lux.network/ids"
+	"lux.network/vm/chain"
 )
 
 // State sync across the plugin boundary.

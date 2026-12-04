@@ -6,13 +6,13 @@ package executor
 import (
 	"context"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/xvm/config"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/runtime"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/xvm/config"
+	"lux.network/node/vms/xvm/fxs"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/runtime"
 )
 
 type Backend struct {

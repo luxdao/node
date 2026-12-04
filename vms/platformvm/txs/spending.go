@@ -5,7 +5,7 @@ package txs
 
 // Shared spending wire: the envelope (NetworkID/BlockchainID/Outs/Ins/Memo)
 // every non-proposal P-chain tx carries, plus the fixed-stride Output/Input
-// entries and the owner/credential encoders. Built directly on github.com/luxfi/zap
+// entries and the owner/credential encoders. Built directly on lux.network/zap
 // generic list/object primitives — no codec, no compound wire package. New*Tx
 // builds; accessors read.
 //
@@ -25,13 +25,13 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/platformvm/stakeable"
-	"github.com/luxfi/runtime"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/platformvm/stakeable"
+	"lux.network/runtime"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/zap"
 )
 
 // spendingTx is the embedded base for every non-proposal tx. It holds the zap

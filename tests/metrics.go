@@ -7,8 +7,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/service/metrics"
+	"lux.network/metric"
+	"lux.network/node/service/metrics"
 )
 
 // "metric name" -> "metric value"

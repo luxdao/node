@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	json "github.com/luxfi/node/utils/json"
+	json "lux.network/node/utils/json"
 	zap "github.com/zap-proto/go"
 )
 

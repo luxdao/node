@@ -8,13 +8,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/utxo/secp256k1fx"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	lux "github.com/luxfi/utxo"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/node/vms/platformvm/reward"
+	lux "lux.network/utxo"
 )
 
 // TestTransformChainTx_RoundTrip exercises the struct-is-wire path: every delta

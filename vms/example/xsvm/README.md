@@ -51,7 +51,7 @@ Currently there are no fees enforced in the XSVM.
 #### Install
 
 ```bash
-git clone https://github.com/luxfi/node.git;
+git clone https://github.com/luxdao/node.git;
 cd node;
 go install -v ./vms/example/xsvm/cmd/xsvm;
 ```
@@ -80,7 +80,7 @@ Flags:
 Use "xsvm [command] --help" for more information about a command.
 ```
 
-### [Golang SDK](https://github.com/luxfi/node/blob/master/vms/example/xsvm/api/client.go)
+### [Golang SDK](https://github.com/luxdao/node/blob/master/vms/example/xsvm/api/client.go)
 
 ```golang
 // Client defines xsvm client operations.
@@ -289,9 +289,9 @@ P-Chain.
 
 You can do this by following the [chain tutorial] or by using the [chain-cli].
 
-[interchain messaging]: https://github.com/luxfi/node/tree/master/vms/platformvm/warp/README.md
+[interchain messaging]: https://github.com/luxdao/node/tree/master/vms/platformvm/warp/README.md
 [chain tutorial]: https://build.lux.network/docs/tooling/create-lux-l1
-[Geth]: https://github.com/luxfi/geth
+[Geth]: https://github.com/luxdao/geth
 [C-Chain]: https://build.lux.network/docs/quick-start/primary-network#c-chain
 [Net]: https://build.lux.network/docs/lux-l1s
 
@@ -307,7 +307,7 @@ The following example shows how to interact with the XSVM to send and receive na
 4. Issue an **import** Tx on Net B
 5. Confirm Txs processed correctly
 
-> **Note:**  This demo requires [lux-cli](https://github.com/luxfi/lux-cli) version > 1.0.5, [xsvm](https://github.com/luxfi/xsvm) version > 1.0.2 and [lux-network-runner](https://github.com/luxfi/lux-network-runner) v1.3.5.
+> **Note:**  This demo requires [lux-cli](https://github.com/luxdao/lux-cli) version > 1.0.5, [xsvm](https://github.com/luxdao/xsvm) version > 1.0.2 and [lux-network-runner](https://github.com/luxdao/lux-network-runner) v1.3.5.
 
 ### Create and Deploy Net A, Net B
 
@@ -315,7 +315,7 @@ Using the lux-cli, this step deploys two chains running the XSVM. Net A will act
 
 Steps
 
-Build the [XSVM](https://github.com/luxfi/xsvm)
+Build the [XSVM](https://github.com/luxdao/xsvm)
 
 ### Create a genesis file
 

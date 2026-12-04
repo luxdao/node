@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/vms/xvm/network"
+	"lux.network/node/vms/xvm/network"
 )
 
 func TestParseConfig(t *testing.T) {

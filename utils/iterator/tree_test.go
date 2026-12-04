@@ -10,9 +10,9 @@ import (
 	"github.com/google/btree"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/utils/iterator"
-	"github.com/luxfi/node/vms/platformvm/state"
+	"lux.network/ids"
+	"lux.network/node/utils/iterator"
+	"lux.network/node/vms/platformvm/state"
 )
 
 var defaultTreeDegree = 2

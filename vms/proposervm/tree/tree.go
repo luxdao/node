@@ -9,8 +9,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/luxfi/ids"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/ids"
+	chain "lux.network/vm/chain"
 )
 
 // Tree handles the propagation of block acceptance and rejection to inner

@@ -17,9 +17,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/crypto/kem"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/net/endpoints"
+	"lux.network/crypto/kem"
+	"lux.network/crypto/mldsa"
+	"lux.network/net/endpoints"
 	"golang.org/x/crypto/curve25519"
 	"golang.org/x/crypto/hkdf"
 )

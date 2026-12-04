@@ -9,15 +9,15 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	"lux.network/log"
+	"lux.network/metric"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/util/wrappers"
-	lux "github.com/luxfi/utxo"
+	"lux.network/database"
+	"lux.network/database/prefixdb"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/util/wrappers"
+	lux "lux.network/utxo"
 )
 
 var (

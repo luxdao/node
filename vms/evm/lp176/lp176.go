@@ -2,7 +2,7 @@
 // See the file LICENSE for licensing terms.
 
 // LP176 implements the fee logic specified here:
-// https://github.com/luxfi/lps/blob/main/LPs/176-dynamic-evm-gas-limit-and-price-discovery-updates/README.md
+// https://github.com/luxdao/lps/blob/main/LPs/176-dynamic-evm-gas-limit-and-price-discovery-updates/README.md
 package lp176
 
 import (
@@ -15,9 +15,9 @@ import (
 
 	"github.com/holiman/uint256"
 
-	safemath "github.com/luxfi/math"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/util/wrappers"
+	safemath "lux.network/math"
+	"lux.network/node/vms/components/gas"
+	"lux.network/util/wrappers"
 )
 
 const (

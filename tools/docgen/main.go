@@ -139,7 +139,7 @@ func modulePath(root string) string {
 			return strings.TrimSpace(strings.TrimPrefix(ln, "module "))
 		}
 	}
-	return "github.com/luxfi/node"
+	return "lux.network/node"
 }
 
 // writeMeta emits a Fumadocs meta.json in every output dir listing its immediate

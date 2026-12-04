@@ -5,7 +5,7 @@
 Package consensus provides node-side consensus integration for the Lux node.
 
 The canonical consensus protocol implementation lives in the
-github.com/luxfi/consensus module. This package only contains the node-side
+lux.network/consensus module. This package only contains the node-side
 glue (Acceptor callbacks, Quasar wiring) needed to wire the consensus engine
 into the node's chain manager and indexer.
 
@@ -16,7 +16,7 @@ accepted. Multiple acceptors can be registered per chain via AcceptorGroup.
 This is the node-side hook that adapts consensus acceptance to chain-ID-keyed
 runtime contexts (indexer, warp, IPC).
 
-Quasar: Node-side wiring around github.com/luxfi/consensus/protocol/quasar.
+Quasar: Node-side wiring around lux.network/consensus/protocol/quasar.
 The quasar subpackage adapts P-Chain validator state, BLS signers, and the
 Corona threshold coordinator into the canonical consensus engine.
 
@@ -30,6 +30,6 @@ in parallel:
 
 Blocks achieve quantum finality only when both paths complete successfully.
 
-See github.com/luxfi/consensus for the canonical protocol implementation.
+See lux.network/consensus for the canonical protocol implementation.
 */
 package consensus

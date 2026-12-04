@@ -4,12 +4,12 @@
 package signer
 
 import (
-	"github.com/luxfi/crypto/bls/signer/localsigner"
+	"lux.network/crypto/bls/signer/localsigner"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/bls"
+	"lux.network/crypto/bls"
 )
 
 // TestBLSSingleNodeProofOfPossession tests BLS PoP for single node BFT

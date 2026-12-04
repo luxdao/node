@@ -21,19 +21,19 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	consensuschain "github.com/luxfi/consensus/engine/chain"
-	cblock "github.com/luxfi/consensus/engine/chain/block"
-	chainbootstrap "github.com/luxfi/consensus/engine/chain/bootstrap"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/mesh"
-	"github.com/luxfi/node/mesh/peer"
-	"github.com/luxfi/node/message"
-	"github.com/luxfi/node/proto/p2p"
-	"github.com/luxfi/validators"
+	consensusconfig "lux.network/consensus/config"
+	consensuschain "lux.network/consensus/engine/chain"
+	cblock "lux.network/consensus/engine/chain/block"
+	chainbootstrap "lux.network/consensus/engine/chain/bootstrap"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/node/mesh"
+	"lux.network/node/mesh/peer"
+	"lux.network/node/message"
+	"lux.network/node/proto/p2p"
+	"lux.network/validators"
 )
 
 // ----- mock block + VM ------------------------------------------------------
@@ -945,7 +945,7 @@ func TestNodeBootstrap_FreshNet_SelfVoteUnderFullConnectivity_CaughtUp(t *testin
 // genuinely BEHIND node. Same 2-beacon set with the node a beacon and FULL connectivity, but the
 // peer is AHEAD at N (an EXISTING net the empty node must SYNC to). A responder is above the node's
 // height, so CaughtUp(self+peers) is false → NOT FrontierCaughtUp: the node keeps waiting/syncing,
-// never goes live at its stale genesis. (The luxfi/consensus loop then descends once a frontier is
+// never goes live at its stale genesis. (The lux.network/consensus loop then descends once a frontier is
 // named, or fails safe.)
 func TestNodeBootstrap_SelfVote_PeerAheadDefeatsCaughtUp(t *testing.T) {
 	const N = 20

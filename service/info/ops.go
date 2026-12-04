@@ -28,19 +28,19 @@ import (
 	"fmt"
 	"slices"
 
-	apiinfo "github.com/luxfi/api/info"
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
+	apiinfo "lux.network/api/info"
+	apitypes "lux.network/api/types"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
 	"github.com/zap-proto/zip"
 
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/node/version"
+	"lux.network/node/upgrade"
+	"lux.network/node/version"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc

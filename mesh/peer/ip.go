@@ -12,11 +12,11 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/utils/wrappers"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/hash"
+	"lux.network/crypto/mldsa"
+	"lux.network/node/staking"
+	"lux.network/node/utils/wrappers"
 )
 
 var (

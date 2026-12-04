@@ -7,7 +7,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 )
 
 // Config contains subprocess configuration.

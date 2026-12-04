@@ -9,11 +9,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/reward"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // TestAddValidatorTxSyntacticVerify pins the AddValidatorTx invariants. Struct-

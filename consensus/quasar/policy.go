@@ -6,7 +6,7 @@ package quasar
 import (
 	"fmt"
 
-	qcert "github.com/luxfi/consensus/protocol/quasar"
+	qcert "lux.network/consensus/protocol/quasar"
 )
 
 // policyStore adapts the single configured QuasarEvidencePolicy to the consensus

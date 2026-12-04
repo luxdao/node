@@ -34,14 +34,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/luxfi/crypto"
-	"github.com/luxfi/geth/common"
-	"github.com/luxfi/geth/core/types"
-	"github.com/luxfi/geth/ethclient"
-	server "github.com/luxfi/node/server/http"
+	"lux.network/crypto"
+	"lux.network/geth/common"
+	"lux.network/geth/core/types"
+	"lux.network/geth/ethclient"
+	server "lux.network/node/server/http"
 
-	luxbip32 "github.com/luxfi/go-bip32"
-	luxbip39 "github.com/luxfi/go-bip39"
+	luxbip32 "lux.network/go-bip32"
+	luxbip39 "lux.network/go-bip39"
 )
 
 // deriveEVMKey returns the ECDSA key for the BIP44 path m/44'/60'/0'/0/idx
@@ -139,8 +139,8 @@ func heartbeatChain(ctx context.Context, chain, rpcBase string, key, seedKey *ec
 		return 0, 0, common.Hash{}, 0, fmt.Errorf("chainId: %w", err)
 	}
 
-	// luxfi/crypto returns its own common.Address; geth/ethclient takes
-	// geth/common.Address, which is `type Address luxfi/crypto/common.Address`,
+	// lux.network/crypto returns its own common.Address; geth/ethclient takes
+	// geth/common.Address, which is `type Address lux.network/crypto/common.Address`,
 	// so an explicit named-type conversion is all that's needed.
 	addr := common.Address(crypto.PubkeyToAddress(key.PublicKey))
 

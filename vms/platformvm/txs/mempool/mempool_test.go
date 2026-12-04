@@ -8,17 +8,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	lux "github.com/luxfi/utxo"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	lux "lux.network/utxo"
 
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/txs"
 
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var preFundedKeys = secp256k1.TestKeys()

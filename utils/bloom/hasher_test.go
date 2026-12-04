@@ -8,8 +8,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/units"
+	"lux.network/ids"
+	"lux.network/units"
 )
 
 func TestCollisionResistance(t *testing.T) {

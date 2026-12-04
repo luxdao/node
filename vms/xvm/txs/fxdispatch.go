@@ -4,10 +4,10 @@
 package txs
 
 import (
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/utxo/wire"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/utxo/wire"
 )
 
 // fx dispatch — reflection-free. The set of fx primitives is a CLOSED sum type

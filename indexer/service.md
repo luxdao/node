@@ -12,7 +12,7 @@ This document shows how to query data from LuxGo's Index API. The Index API is o
 
 ## Go Client
 
-There is a Go implementation of an Index API client. See documentation [here](https://pkg.go.dev/github.com/luxfi/node/indexer#Client). This client can be used inside a Go program to connect to an LuxGo node that is running with the Index API enabled and make calls to the Index API.
+There is a Go implementation of an Index API client. See documentation [here](https://pkg.go.dev/lux.network/node/indexer#Client). This client can be used inside a Go program to connect to an LuxGo node that is running with the Index API enabled and make calls to the Index API.
 
 ## Format
 

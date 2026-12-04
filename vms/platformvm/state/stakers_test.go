@@ -9,11 +9,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/container/iterator"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/genesis/genesistest"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/container/iterator"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/genesis/genesistest"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 func TestBaseStakersPruning(t *testing.T) {

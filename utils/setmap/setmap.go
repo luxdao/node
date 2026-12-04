@@ -4,8 +4,8 @@
 package setmap
 
 import (
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/utils"
+	"lux.network/math/set"
+	"lux.network/node/utils"
 )
 
 type Entry[K any, V comparable] struct {

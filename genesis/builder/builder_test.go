@@ -10,15 +10,15 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/genesis"
-	"github.com/luxfi/node/vms/platformvm/stakeable"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/crypto/hash"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/genesis"
+	"lux.network/node/vms/platformvm/stakeable"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/utxo/secp256k1fx"
 
-	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
+	genesiscfg "lux.network/genesis/pkg/genesis"
 )
 
 func TestGetStakingConfig(t *testing.T) {

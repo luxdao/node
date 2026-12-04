@@ -4,7 +4,7 @@
 //
 // It reads only the bytes. Nothing it prints is copied out of the corpus's own
 // expectations — it parses the wire, hashes it, verifies it and executes it
-// through `luxfi/node`'s own packages, and prints what those packages said. An
+// through `lux.network/node`'s own packages, and prints what those packages said. An
 // evaluator that echoed the corpus back would agree with itself forever.
 package main
 
@@ -15,14 +15,14 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/platformvm/block"
-	pexec "github.com/luxfi/node/vms/platformvm/block/executor"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	xexec "github.com/luxfi/node/vms/xvm/block/executor"
-	xtxs "github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/runtime"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/vms/platformvm/block"
+	pexec "lux.network/node/vms/platformvm/block/executor"
+	"lux.network/node/vms/platformvm/txs"
+	xexec "lux.network/node/vms/xvm/block/executor"
+	xtxs "lux.network/node/vms/xvm/txs"
+	"lux.network/runtime"
 )
 
 // rt is the chain identity every syntactic check reads: which network this is,

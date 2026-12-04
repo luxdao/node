@@ -9,9 +9,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/vms/components/gas"
+	"lux.network/node/vms/components/gas"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 const (

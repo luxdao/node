@@ -8,30 +8,30 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/metric"
+	"lux.network/database"
+	"lux.network/metric"
 
-	"github.com/luxfi/database/memdb"
+	"lux.network/database/memdb"
 
-	"github.com/luxfi/database/prefixdb"
+	"lux.network/database/prefixdb"
 
-	"github.com/luxfi/database/versiondb"
+	"lux.network/database/versiondb"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 
-	"github.com/luxfi/util"
+	"lux.network/util"
 
-	"github.com/luxfi/constants"
+	"lux.network/constants"
 
-	"github.com/luxfi/crypto/secp256k1"
+	"lux.network/crypto/secp256k1"
 
-	"github.com/luxfi/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/txs"
 
-	"github.com/luxfi/node/vms/components/index"
+	"lux.network/node/vms/components/index"
 
-	lux "github.com/luxfi/utxo"
+	lux "lux.network/utxo"
 
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func TestIndexTransaction_Ordered(t *testing.T) {

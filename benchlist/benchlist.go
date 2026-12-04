@@ -3,8 +3,8 @@
 
 package benchlist
 
-import "github.com/luxfi/ids"
-import "github.com/luxfi/validators"
+import "lux.network/ids"
+import "lux.network/validators"
 
 type Config struct {
 	Deprecated bool

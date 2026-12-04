@@ -9,9 +9,9 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	lux "github.com/luxfi/utxo"
+	"lux.network/database"
+	"lux.network/ids"
+	lux "lux.network/utxo"
 )
 
 var (

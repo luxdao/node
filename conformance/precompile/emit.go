@@ -20,7 +20,7 @@ import (
 // reproduce from the dependency it claims to borrow from. Here the corpus and
 // the reference cannot be different versions, because there is only one.
 func gethRoot() (string, error) {
-	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/luxfi/geth").Output()
+	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "lux.network/geth").Output()
 	if err != nil {
 		return "", fmt.Errorf("locating geth: %w", err)
 	}

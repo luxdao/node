@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/util"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/util"
 )
 
 var (

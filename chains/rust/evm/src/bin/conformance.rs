@@ -51,7 +51,7 @@ use revm::primitives::{Address, Bytes, U256};
 use revm::{Context, MainContext};
 
 /// The revision the C-chain runs, which is the revision every implementation in
-/// this differential answers at. `luxfi/evm` maps its Quasar fork to
+/// this differential answers at. `lux.network/evm` maps its Quasar fork to
 /// `CancunTime` and knows no fork after it — there is no `OsakaTime` on a Lux
 /// chain config for a network to set, and none sets one — so Cancun is where
 /// every Lux chain ends. Asking a port at a later revision makes it serve

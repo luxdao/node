@@ -16,7 +16,7 @@ This API uses the `json 2.0` RPC format.
 
 <Callout title="Caution" type="warn">
 
-Deprecated as of [**v1.9.12**](https://github.com/luxfi/node/releases/tag/v1.9.12).
+Deprecated as of [**v1.9.12**](https://github.com/luxdao/node/releases/tag/v1.9.12).
 
 </Callout>
 
@@ -364,7 +364,7 @@ curl -X POST --data '{
 
 <Callout title="Caution" type="warn">
 
-Deprecated as of [**v1.9.12**](https://github.com/luxfi/node/releases/tag/v1.9.12).
+Deprecated as of [**v1.9.12**](https://github.com/luxdao/node/releases/tag/v1.9.12).
 
 </Callout>
 
@@ -1060,7 +1060,7 @@ curl -X POST --data '{
 
 <Callout title="Caution" type="warn">
 
-Deprecated as of [**v1.9.12**](https://github.com/luxfi/node/releases/tag/v1.9.12).
+Deprecated as of [**v1.9.12**](https://github.com/luxdao/node/releases/tag/v1.9.12).
 
 </Callout>
 
@@ -1120,7 +1120,7 @@ curl -X POST --data '{
 
 <Callout title="Caution" type="warn">
 
-Deprecated as of [**v1.9.12**](https://github.com/luxfi/node/releases/tag/v1.9.12).
+Deprecated as of [**v1.9.12**](https://github.com/luxdao/node/releases/tag/v1.9.12).
 
 </Callout>
 
@@ -1304,7 +1304,7 @@ curl -X POST --data '{
 
 <Callout title="Caution" type="warn">
 
-Deprecated as of [**v1.9.12**](https://github.com/luxfi/node/releases/tag/v1.9.12).
+Deprecated as of [**v1.9.12**](https://github.com/luxdao/node/releases/tag/v1.9.12).
 
 </Callout>
 

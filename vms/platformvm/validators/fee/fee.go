@@ -6,9 +6,9 @@ package fee
 import (
 	"math"
 
-	"github.com/luxfi/node/vms/components/gas"
+	"lux.network/node/vms/components/gas"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 // Config contains all the static parameters of the dynamic fee mechanism.

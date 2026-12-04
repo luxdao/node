@@ -10,12 +10,12 @@ import (
 	"net"
 	"testing"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/metric"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/metric"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/luxfi/node/mesh/peer"
+	"lux.network/node/mesh/peer"
 )
 
 // TestUpgrader_StrictPQ_RefusesClassicalTLS — closes BLOCKERS CR-3.

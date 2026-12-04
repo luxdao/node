@@ -7,8 +7,8 @@ import (
 	"github.com/go-json-experiment/json"
 	jsonv1 "github.com/go-json-experiment/json/v1"
 
-	"github.com/luxfi/node/vms/xvm/config"
-	"github.com/luxfi/node/vms/xvm/network"
+	"lux.network/node/vms/xvm/config"
+	"lux.network/node/vms/xvm/network"
 )
 
 var DefaultConfig = Config{

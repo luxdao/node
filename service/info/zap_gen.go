@@ -6,7 +6,7 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	chains "github.com/luxfi/node/chains"
+	chains "lux.network/node/chains"
 	zap "github.com/zap-proto/go"
 )
 

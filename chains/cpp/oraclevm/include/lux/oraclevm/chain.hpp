@@ -5,7 +5,7 @@
 // the three things it decides.
 //
 // WHERE THE CHAIN IS. `chains/oraclevm` is 213 lines and none of them are the
-// chain: it re-exports `github.com/luxfi/oracle/vm`, which is 1628. This port
+// chain: it re-exports `lux.network/oracle/vm`, which is 1628. This port
 // is written from that source.
 //
 // THE WIRE IS JSON. `ParseBlock` is `json.Unmarshal` and `Bytes` is

@@ -9,12 +9,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/math"
-	"github.com/luxfi/metric"
+	"lux.network/math"
+	"lux.network/metric"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/utils/heap"
-	"github.com/luxfi/timer/mockable"
+	"lux.network/ids"
+	"lux.network/node/utils/heap"
+	"lux.network/timer/mockable"
 )
 
 var (

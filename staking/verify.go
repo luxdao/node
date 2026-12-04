@@ -9,7 +9,7 @@ import (
 	"crypto/rsa"
 	"errors"
 
-	"github.com/luxfi/crypto/mldsa"
+	"lux.network/crypto/mldsa"
 )
 
 var (

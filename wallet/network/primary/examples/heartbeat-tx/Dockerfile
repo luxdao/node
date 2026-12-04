@@ -1,7 +1,7 @@
 # chain-heartbeat: tiny CronJob image that submits one self-tx per
 # configured EVM chain so Etna's "empty-block-production-off" mode still
-# advances eth_blockNumber. Built from luxfi/node so the binary picks up
-# the same luxfi/geth + luxfi/crypto + luxfi/go-bip{32,39} versions as
+# advances eth_blockNumber. Built from lux.network/node so the binary picks up
+# the same lux.network/geth + lux.network/crypto + lux.network/go-bip{32,39} versions as
 # the rest of the stack.
 
 ARG GO_VERSION=1.26.8

@@ -14,7 +14,7 @@
 // inner EVM completely untouched (no EVM rollback).
 //
 // It is NOT a blind hex edit: it opens the exact same typed proposervm state
-// (luxfi/node/vms/proposervm/state) over the exact same nested keyspace luxd uses
+// (lux.network/node/vms/proposervm/state) over the exact same nested keyspace luxd uses
 // (chainID -> "vm" -> "proposervm" -> versiondb -> chain/block/height), and writes
 // via the state's own PutBlock / SetBlockIDAtHeight / SetLastAccepted so the on-disk
 // bytes are identical to what luxd itself wrote for B on the canonical node.
@@ -46,16 +46,16 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/luxfi/database"
-	databasefactory "github.com/luxfi/database/factory"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	"lux.network/database"
+	databasefactory "lux.network/database/factory"
+	"lux.network/database/prefixdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/metric"
 
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/state"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/state"
 )
 
 // The proposervm nests its state under these fixed prefixes inside the chain DB.

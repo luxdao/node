@@ -17,7 +17,7 @@
 // so the recorded expectations are not a second opinion typed beside the
 // bytes — they are what the Go chain said when it read them back.
 //
-// This module depends on `luxfi/node`, and nothing else in node2 does. That is
+// This module depends on `lux.network/node`, and nothing else in node2 does. That is
 // deliberate and it is the only place it is allowed: the reference has to be
 // the reference. It is a separate Go module for exactly that reason, so it
 // cannot reach the node's own dependency graph.

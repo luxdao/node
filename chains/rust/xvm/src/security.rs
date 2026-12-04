@@ -37,7 +37,7 @@
 //! test asserts exactly that refusal.
 //!
 //! WHAT IS NOT HERE. Go's `ChainSecurityProfile` carries some forty fields —
-//! proof backends, hash suites, KEM choices. Those are `luxfi/consensus`
+//! proof backends, hash suites, KEM choices. Those are `lux.network/consensus`
 //! policy about a network, read by things that verify proofs. The two fields
 //! below are the ones an admission gate reads, and a chain restating the other
 //! thirty-eight would be a second place for them to be wrong.

@@ -7,16 +7,16 @@ import (
 	"context"
 	"sync"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/wallet/chain/p/builder"
-	"github.com/luxfi/node/wallet/chain/p/signer"
-	"github.com/luxfi/node/wallet/network/primary/common"
-	lux "github.com/luxfi/utxo"
+	"lux.network/constants"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/wallet/chain/p/builder"
+	"lux.network/node/wallet/chain/p/signer"
+	"lux.network/node/wallet/network/primary/common"
+	lux "lux.network/utxo"
 )
 
 var _ Backend = (*backend)(nil)

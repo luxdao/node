@@ -11,9 +11,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/node/staking"
+	"lux.network/zap"
 )
 
 func TestParseBlocks(t *testing.T) {

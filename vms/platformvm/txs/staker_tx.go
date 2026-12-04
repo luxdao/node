@@ -8,10 +8,10 @@ package txs
 import (
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	lux "github.com/luxfi/utxo"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/fx"
+	lux "lux.network/utxo"
 )
 
 // ValidatorTx defines the interface for a validator transaction that supports

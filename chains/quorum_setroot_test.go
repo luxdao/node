@@ -24,9 +24,9 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/luxfi/ids"
-	validators "github.com/luxfi/validators"
-	"github.com/luxfi/validators/validatorstest"
+	"lux.network/ids"
+	validators "lux.network/validators"
+	"lux.network/validators/validatorstest"
 )
 
 // expectedSetRoot is an INDEPENDENT reimplementation of the canonical set-root

@@ -6,7 +6,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/luxfi/node/trace"
+	"lux.network/node/trace"
 )
 
 var _ http.Handler = (*tracedHandler)(nil)

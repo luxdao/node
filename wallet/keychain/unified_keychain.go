@@ -8,9 +8,9 @@ package keychain
 import (
 	"errors"
 
-	"github.com/luxfi/crypto"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/crypto"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 // UnifiedKeychain uses the unified crypto interface for all key operations

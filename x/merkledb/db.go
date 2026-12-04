@@ -13,14 +13,14 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/trace"
-	"github.com/luxfi/util"
+	"lux.network/constants"
+	"lux.network/container/maybe"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/metric"
+	"lux.network/node/trace"
+	"lux.network/util"
 )
 
 const (

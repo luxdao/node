@@ -21,7 +21,7 @@
 // It has none in the REFERENCE either, which is the fact that settles the
 // shape. The Go P-chain reaches its Corona verifier through this same registry,
 // and the only scheme registered anywhere in its dependency graph is BLS
-// (luxfi/threshold ships scheme/bls and nothing else), so its own
+// (lux.network/threshold ships scheme/bls and nothing else), so its own
 // VerifyCoronaSignature returns false for want of a scheme. Refusing is
 // therefore not this port falling short of the reference; it is the reference's
 // behaviour, reached the reference's way. What this buys is that the missing

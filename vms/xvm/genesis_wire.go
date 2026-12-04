@@ -6,8 +6,8 @@ package xvm
 import (
 	"fmt"
 
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/zap"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/zap"
 )
 
 // Native-ZAP genesis wire. The X-Chain genesis is a list of assets; each asset

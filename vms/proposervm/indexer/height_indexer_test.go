@@ -11,16 +11,16 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/consensus/core/choices"
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/state"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/consensus/core/choices"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/state"
+	chain "lux.network/vm/chain"
 )
 
 // testBlock is a simple implementation for testing

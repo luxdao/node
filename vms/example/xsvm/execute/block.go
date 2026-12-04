@@ -7,11 +7,11 @@ import (
 	"context"
 	"errors"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/node/vms/example/xsvm/state"
-	"github.com/luxfi/runtime"
+	"lux.network/database"
+	"lux.network/node/vms/example/xsvm/state"
+	"lux.network/runtime"
 
-	xsblock "github.com/luxfi/node/vms/example/xsvm/block"
+	xsblock "lux.network/node/vms/example/xsvm/block"
 )
 
 var errNoTxs = errors.New("no transactions")

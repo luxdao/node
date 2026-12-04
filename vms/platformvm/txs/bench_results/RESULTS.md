@@ -2,8 +2,8 @@
 
 **Date:** 2026-06-02 (refreshed post-LP-023 batch 5 v3.7)
 **Schema:** v3 (TxKind discriminator at offset 0, +1B per tx)
-**luxfi/zap:** v0.7.2 (Object.ListStride per-element clamp, FuzzParse round-trip)
-**luxfi/node HEAD:** post LP-023 batch 5 v3.7 (R4V7 audit + ChainsList cap + ValidatorsList MustVerify + audit gates)
+**lux.network/zap:** v0.7.2 (Object.ListStride per-element clamp, FuzzParse round-trip)
+**lux.network/node HEAD:** post LP-023 batch 5 v3.7 (R4V7 audit + ChainsList cap + ValidatorsList MustVerify + audit gates)
 **Bench command:** `GOWORK=off go test -bench=BenchmarkParse_ -benchmem -benchtime=2s -count=1 ./vms/platformvm/txs/zap_native/`
 **Toggle:** `LUXD_ENABLE_LEGACY_CODEC=1` flips between paths (default OFF; ZAP is native).
 
@@ -56,7 +56,7 @@ Build geomean 1.03× — within 9% noise of the v3.6 baseline (1.12×).
 The BaseTx 0.77× and SetL1ValidatorWeightTx 0.90× dips persist from
 v3.6 (zap.Builder per-call SetU64 dispatch overhead). **No regression
 > 5%** is attributable to v3.7; the dips track the existing v0.7.2
-finding tracked as a luxfi/zap follow-up.
+finding tracked as a lux.network/zap follow-up.
 
 ### v3.7 verdict
 
@@ -310,7 +310,7 @@ Schema v3 added a 1-byte TxKind discriminator at offset 0. Predicted impact on P
 
 ## Honest residuals
 
-1. **Build is a regression on M4 Max for 6/9 types** (geomean 0.86×). This affects write throughput on luxd P-chain block proposers. Root cause: `zap.Builder` per-call overhead exceeds reflection codec's append cost on faster cores. **Action: feed back into Blue's v3.1 iteration (luxfi/zap v0.7.0).**
+1. **Build is a regression on M4 Max for 6/9 types** (geomean 0.86×). This affects write throughput on luxd P-chain block proposers. Root cause: `zap.Builder` per-call overhead exceeds reflection codec's append cost on faster cores. **Action: feed back into Blue's v3.1 iteration (lux.network/zap v0.7.0).**
 2. **The `txs.Codec`-wrapped end-to-end Parse number (34-43×) only exists for AdvanceTimeTx today.** Other tx types in fixtures.go are legacy-only on both sides — they will close to per-type ratios when Blue lands the corresponding native accessors at `vms/platformvm/txs/zap_native/`.
 3. **No linux/amd64 measurements in this report.** Both physical hosts ARE darwin/arm64 (M1 Max + M4 Max). Production validators run on linux/amd64 (DOKS) — the relative ratios should hold (reflection codec's reflection tax is architecture-independent) but absolute ns/op WILL differ. Re-run on linux/amd64 before quoting absolute numbers in capacity planning.
 4. **Synthetic mempool repeats payload bytes.** Cache-friendly. Real mainnet diversity will show slightly worse absolutes; the relative ratio should hold.

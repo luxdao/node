@@ -10,9 +10,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/runtime"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/runtime"
 )
 
 func TestRejectMiddleware(t *testing.T) {

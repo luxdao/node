@@ -6,22 +6,22 @@ package primary
 import (
 	"context"
 
-	gethcommon "github.com/luxfi/geth/common"
+	gethcommon "lux.network/geth/common"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/keychain"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/wallet/chain/p"
-	"github.com/luxfi/node/wallet/chain/x"
-	"github.com/luxfi/node/wallet/network/primary/common"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/keychain"
+	"lux.network/math/set"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/wallet/chain/p"
+	"lux.network/node/wallet/chain/x"
+	"lux.network/node/wallet/network/primary/common"
+	"lux.network/utxo/secp256k1fx"
 
-	pbuilder "github.com/luxfi/node/wallet/chain/p/builder"
-	psigner "github.com/luxfi/node/wallet/chain/p/signer"
-	xbuilder "github.com/luxfi/node/wallet/chain/x/builder"
-	xsigner "github.com/luxfi/node/wallet/chain/x/signer"
+	pbuilder "lux.network/node/wallet/chain/p/builder"
+	psigner "lux.network/node/wallet/chain/p/signer"
+	xbuilder "lux.network/node/wallet/chain/x/builder"
+	xsigner "lux.network/node/wallet/chain/x/signer"
 )
 
 var _ Wallet = (*wallet)(nil)
@@ -76,7 +76,7 @@ func NewKeychainAdapter(kc *secp256k1fx.Keychain) *KeychainAdapter {
 }
 
 // Wallet provides chain wallets for the primary network.
-// NOTE: C-Chain wallet is disabled - use github.com/luxfi/evm/ethclient directly
+// NOTE: C-Chain wallet is disabled - use lux.network/evm/ethclient directly
 type Wallet interface {
 	P() p.Wallet
 	X() x.Wallet

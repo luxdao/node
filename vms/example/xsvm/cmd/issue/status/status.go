@@ -9,8 +9,8 @@ import (
 	"github.com/go-json-experiment/json/jsontext"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/example/xsvm/tx"
+	"lux.network/ids"
+	"lux.network/node/vms/example/xsvm/tx"
 )
 
 type TxIssuance struct {

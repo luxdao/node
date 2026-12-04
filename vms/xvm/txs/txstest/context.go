@@ -6,9 +6,9 @@ package txstest
 import (
 	"context"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/xvm/config"
-	"github.com/luxfi/node/wallet/chain/x/builder"
+	"lux.network/ids"
+	"lux.network/node/vms/xvm/config"
+	"lux.network/node/wallet/chain/x/builder"
 )
 
 func newContext(

@@ -7,12 +7,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/platformvm/block"
-	"github.com/luxfi/node/vms/platformvm/metrics"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/vm/chains/atomic"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/platformvm/block"
+	"lux.network/node/vms/platformvm/metrics"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/vm/chains/atomic"
 )
 
 type proposalBlockState struct {

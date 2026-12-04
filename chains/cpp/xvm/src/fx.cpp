@@ -39,7 +39,7 @@ bool sorted_and_unique(const std::vector<ShortId>& v) {
 // odd parity over x = r; 2 and 3 are the same two points over x = r + n, the
 // case where the signer's R had an x-coordinate that wrapped the group order.
 // The reference admits the byte as a whole and then tries the recovery it
-// names — luxfi/crypto rejects >= 4 outright and hands 2 and 3 to the wrapped
+// names — lux.network/crypto rejects >= 4 outright and hands 2 and 3 to the wrapped
 // path, k256 the same — and the wrapped path fails for every signature anyone
 // can produce, because it needs r < p - n and p - n is about 2^128. So on the
 // same signature all three languages must answer: 0 and 1 recover, 2 and 3 do

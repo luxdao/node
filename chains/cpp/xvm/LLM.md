@@ -70,7 +70,7 @@ functions Go's are — every later "the signature is accepted" rests on it.
 
 That fixture is read back at every RECOVERY ID too, because the last byte of a
 signature is consensus and reading it wrong is a fork. The table below is that
-one signature handed to luxfi/crypto and to k256, run rather than reasoned
+one signature handed to lux.network/crypto and to k256, run rather than reasoned
 about, and `recovery_id_matches_the_reference` asserts this port lands on all
 five rows:
 

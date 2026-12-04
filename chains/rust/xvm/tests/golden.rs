@@ -8,8 +8,8 @@
 //! ask the only question that matters between two implementations — whether the
 //! bytes are the SAME bytes.
 //!
-//! Each vector below was printed by the Go X-chain (`luxfi/node/vms/xvm` at
-//! `github.com/luxfi/zap v1.2.7`, `github.com/luxfi/utxo v0.5.10`) from the
+//! Each vector below was printed by the Go X-chain (`lux.network/node/vms/xvm` at
+//! `lux.network/zap v1.2.7`, `lux.network/utxo v0.5.10`) from the
 //! structure named in the test, and pasted here unchanged. A transaction's id
 //! is the SHA-256 of its signed bytes, so if these ever diverge the two chains
 //! are not the same chain — a transaction one node accepted would have a

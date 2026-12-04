@@ -17,7 +17,7 @@
 //! enumerates in ascending id order because the state root folds in that order,
 //! so the store's own ordering and the disk's are the same ordering.
 //!
-//! Go states this as `luxfi/database.Database` and stacks `prefixdb` and
+//! Go states this as `lux.network/database.Database` and stacks `prefixdb` and
 //! `versiondb` on it. The prefixes below are those, byte for byte, so the same
 //! key names the same thing in both languages: `utxo`, `tx`, `blockID`,
 //! `block`, `singleton`, and the three singleton keys `0x00`, `0x01`, `0x02`.

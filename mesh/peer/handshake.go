@@ -11,8 +11,8 @@ import (
 
 	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh/kem"
+	"lux.network/ids"
+	"lux.network/node/mesh/kem"
 )
 
 // PQHandshake is the application-layer post-quantum handshake performed

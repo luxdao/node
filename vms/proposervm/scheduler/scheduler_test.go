@@ -9,8 +9,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/log"
-	vmcore "github.com/luxfi/vm"
+	"lux.network/log"
+	vmcore "lux.network/vm"
 )
 
 func TestDelayFromNew(t *testing.T) {

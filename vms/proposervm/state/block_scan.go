@@ -4,10 +4,10 @@
 package state
 
 import (
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/database/versiondb"
+	"lux.network/database/prefixdb"
+	"lux.network/database/versiondb"
 
-	"github.com/luxfi/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/block"
 )
 
 // ScanBlocks visits every OUTER proposervm block persisted in the block store of

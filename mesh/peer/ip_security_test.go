@@ -16,7 +16,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/staking"
+	"lux.network/node/staking"
 )
 
 // TestSignedIP_ReplayAttackPrevention verifies that old timestamps

@@ -10,10 +10,10 @@ import (
 	"errors"
 	"net"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/staking"
+	"lux.network/ids"
+	"lux.network/node/staking"
 )
 
 var (

@@ -95,7 +95,7 @@ because that is what `LuxPrecompileOverrider` does before the standard table is
 consulted. The Go reference asks in that order.
 
 Enabled, not registered — the two are a long way apart and the difference is
-invisible from inside one runtime. Importing `luxfi/precompile/registry` links
+invisible from inside one runtime. Importing `lux.network/precompile/registry` links
 fifty-six modules into a binary. `PrecompileOverride` answers from
 `GetExtrasRules(...).Precompiles`, which holds the keys the chain's
 `precompileUpgrades` name, and it never asks the registry whether the code is
@@ -103,7 +103,7 @@ linked. A module no network names is not a cheaper precompile at that address;
 it is no precompile at that address.
 
 The stock table is likewise the one the chain runs, and that is **Cancun**.
-`luxfi/evm` maps its Quasar fork to `CancunTime` and defines nothing after it —
+`lux.network/evm` maps its Quasar fork to `CancunTime` and defines nothing after it —
 there is no `OsakaTime` on a Lux chain config for a network to set, and none
 sets one.
 

@@ -13,8 +13,8 @@ import (
 
 	_ "embed"
 
-	"github.com/luxfi/node/utils"
-	"github.com/luxfi/units"
+	"lux.network/node/utils"
+	"lux.network/units"
 )
 
 const maxMessageSize = int64(2 * units.MiB) // Max message size. Can't import due to cycle.

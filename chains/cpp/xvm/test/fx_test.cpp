@@ -140,7 +140,7 @@ void go_signature_kat() {
 // four values it can take is consensus: a transaction one language accepts and
 // another refuses is a fork. The Go fixture above is the one signature all three
 // languages already share, so the table below is that signature read back at
-// every recovery id by luxfi/crypto (Go) and k256 (Rust), run on those bytes
+// every recovery id by lux.network/crypto (Go) and k256 (Rust), run on those bytes
 // rather than reasoned about:
 //
 //     v   Go                     Rust                   what it means

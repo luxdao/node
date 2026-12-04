@@ -4,9 +4,9 @@
 package state
 
 import (
-	"github.com/luxfi/container/heap"
-	"github.com/luxfi/container/iterator"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/container/heap"
+	"lux.network/container/iterator"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 var (

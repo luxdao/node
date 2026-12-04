@@ -1,14 +1,14 @@
 // Copyright (C) 2019-2026, Lux Industries Inc. All rights reserved.
 // See the file LICENSE for licensing terms.
 
-// Package quasar is the node-side integration of the luxfi/consensus Quasar
+// Package quasar is the node-side integration of the lux.network/consensus Quasar
 // post-quantum finality-certificate layer.
 //
 // luxd finalizes blocks on the classical sampling path (fast, every
 // block). On top, at CHECKPOINTS (epoch boundaries — NOT every block), a sampled
 // committee produces a QuasarCert over the finalized digest and validators
 // VERIFY it. This package wires the VERIFY half: it consumes
-// github.com/luxfi/consensus/protocol/quasar.VerifyConsensusCert as an OPTIONAL,
+// lux.network/consensus/protocol/quasar.VerifyConsensusCert as an OPTIONAL,
 // FORWARD-DATED, DORMANT-BY-DEFAULT check in the block-accept path.
 //
 // # Safety contract
@@ -42,7 +42,7 @@ package quasar
 import (
 	"fmt"
 
-	qcert "github.com/luxfi/consensus/protocol/quasar"
+	qcert "lux.network/consensus/protocol/quasar"
 )
 
 // ActivationConfig is the forward-dated activation switch.

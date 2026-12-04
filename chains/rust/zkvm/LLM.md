@@ -11,7 +11,7 @@ PATH=~/.cargo/bin:$PATH LUX_LIB_DIR=~/work/lux/crypto/dist cargo test
 
 | module | what it is |
 | --- | --- |
-| `zap` | the arena message format, the same one `luxfi/zap` writes |
+| `zap` | the arena message format, the same one `lux.network/zap` writes |
 | `hex` | bytes as text, in the one place that does it |
 | `wire` | struct-is-wire over ZAP, byte for byte with Go |
 | `tx` | a shielded transaction, its derived identity, its shape rules |
@@ -139,9 +139,9 @@ That target hands `conformance/corpus/vectors.tsv` to evaluator BINARIES and
 compares their rows; the Go evaluator is `conformance/gen`, a separate module
 that reaches the reference as a library. It can build a Z transaction and ask
 the reference for its identity — but it cannot PARSE one, because
-`github.com/luxfi/chains/zkvm` exports no parse entry point: `parseTransaction`
+`lux.network/chains/zkvm` exports no parse entry point: `parseTransaction`
 and `parseBlockBytes` are unexported, where the P and X chains reach theirs
-through `luxfi/node`. An evaluator that re-derived a transaction from a
+through `lux.network/node`. An evaluator that re-derived a transaction from a
 construction table instead of parsing the bytes would be a second
 implementation of the wire, which is the one thing a differential must not
 contain.

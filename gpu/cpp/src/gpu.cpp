@@ -116,7 +116,7 @@ Address ripemd160(Bytes data) {
 std::optional<CompressedKey> recover(const Digest& hash, const Signature& sig) {
     const std::uint8_t v = sig[64];
     // Four recovery ids exist; anything else is not a signature at all. Go
-    // (luxfi/crypto/secp256k1 checkSignature) refuses v >= 4 and accepts all
+    // (lux.network/crypto/secp256k1 checkSignature) refuses v >= 4 and accepts all
     // four, and 2 and 3 mean R.x = r + n — a point whose x coordinate is
     // outside the scalar field. The first-party C++ curve refuses r >= n at
     // parse time and so has no path to them; it says so rather than pretending,

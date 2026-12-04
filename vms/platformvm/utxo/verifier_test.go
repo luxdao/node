@@ -11,17 +11,17 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/platformvm/stakeable"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/timer/mockable"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/platformvm/stakeable"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/timer/mockable"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 var _ txs.UnsignedTx = (*dummyUnsignedTx)(nil)

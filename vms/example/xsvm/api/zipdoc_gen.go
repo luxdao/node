@@ -9,44 +9,44 @@ import (
 )
 
 func init() {
-	zip.Describe("github.com/luxfi/node/vms/example/xsvm/api GET /balance", zip.Doc{
+	zip.Describe("lux.network/node/vms/example/xsvm/api GET /balance", zip.Doc{
 		Description: "Balance is how much of one asset an address holds.",
 		Example:     json.RawMessage(`{"address":"6HgC8KRBEhXYbF4riJyJFLSHt37UNuRt","assetID":"11111111111111111111111111111111LpoYY"}`),
 		Response:    json.RawMessage(`{"balance":0}`),
 	})
-	zip.Describe("github.com/luxfi/node/vms/example/xsvm/api GET /block", zip.Doc{
+	zip.Describe("lux.network/node/vms/example/xsvm/api GET /block", zip.Doc{
 		Description: "Block is one block, the one whose id is asked for.",
 		Example:     json.RawMessage(`{"blockID":"11111111111111111111111111111111LpoYY"}`),
 		Response:    json.RawMessage(`{"block":null}`),
 	})
-	zip.Describe("github.com/luxfi/node/vms/example/xsvm/api GET /block/last", zip.Doc{
+	zip.Describe("lux.network/node/vms/example/xsvm/api GET /block/last", zip.Doc{
 		Description: "LastAccepted is the most recent block this chain accepted.",
 		Response:    json.RawMessage(`{"blockID":"11111111111111111111111111111111LpoYY","block":null}`),
 	})
-	zip.Describe("github.com/luxfi/node/vms/example/xsvm/api GET /genesis", zip.Doc{
+	zip.Describe("lux.network/node/vms/example/xsvm/api GET /genesis", zip.Doc{
 		Description: "Genesis is the state this chain started from.",
 		Response:    json.RawMessage(`{"genesis":null}`),
 	})
-	zip.Describe("github.com/luxfi/node/vms/example/xsvm/api GET /loan", zip.Doc{
+	zip.Describe("lux.network/node/vms/example/xsvm/api GET /loan", zip.Doc{
 		Description: "Loan is how much this chain has exported to another and not had returned.",
 		Example:     json.RawMessage(`{"chainID":"11111111111111111111111111111111LpoYY"}`),
 		Response:    json.RawMessage(`{"amount":0}`),
 	})
-	zip.Describe("github.com/luxfi/node/vms/example/xsvm/api GET /message", zip.Doc{
+	zip.Describe("lux.network/node/vms/example/xsvm/api GET /message", zip.Doc{
 		Description: "Message is the warp message an export transaction produced.",
 		Example:     json.RawMessage(`{"txID":"11111111111111111111111111111111LpoYY"}`),
 		Response:    json.RawMessage(`{"message":null,"signature":null}`),
 	})
-	zip.Describe("github.com/luxfi/node/vms/example/xsvm/api GET /network", zip.Doc{
+	zip.Describe("lux.network/node/vms/example/xsvm/api GET /network", zip.Doc{
 		Description: "Network is the network this node runs on and the chain it answers for.",
 		Response:    json.RawMessage(`{"networkID":1,"chainID":"11111111111111111111111111111111LpoYY"}`),
 	})
-	zip.Describe("github.com/luxfi/node/vms/example/xsvm/api GET /nonce", zip.Doc{
+	zip.Describe("lux.network/node/vms/example/xsvm/api GET /nonce", zip.Doc{
 		Description: "Nonce is how many transactions this chain has accepted from an address.",
 		Example:     json.RawMessage(`{"address":"6HgC8KRBEhXYbF4riJyJFLSHt37UNuRt"}`),
 		Response:    json.RawMessage(`{"nonce":0}`),
 	})
-	zip.Describe("github.com/luxfi/node/vms/example/xsvm/api POST /tx", zip.Doc{
+	zip.Describe("lux.network/node/vms/example/xsvm/api POST /tx", zip.Doc{
 		Description: "Hands this chain a signed transaction and answers with its id.",
 		Example:     json.RawMessage(`{"tx":null}`),
 		Response:    json.RawMessage(`{"txID":"11111111111111111111111111111111LpoYY"}`),

@@ -2,14 +2,14 @@
 // See the file LICENSE for licensing terms.
 
 // LP181 implements the epoch logic specified here:
-// https://github.com/luxfi/LPs/blob/main/LPs/181-p-chain-epoched-views/README.md
+// https://github.com/luxdao/LPs/blob/main/LPs/181-p-chain-epoched-views/README.md
 package lp181
 
 import (
 	"time"
 
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/node/vms/proposervm/block"
+	"lux.network/node/upgrade"
+	"lux.network/node/vms/proposervm/block"
 )
 
 // NewEpoch returns a child block's epoch based on its parent.

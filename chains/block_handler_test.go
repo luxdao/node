@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestAcceptRejectDerivation tests the accept/reject derivation logic from the Chits handler

@@ -23,9 +23,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 var ErrUnknownWireKind = errors.New("warp: unknown wire kind")

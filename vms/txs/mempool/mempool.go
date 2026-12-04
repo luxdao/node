@@ -9,14 +9,14 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/concurrent/lock"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/container/linked"
-	"github.com/luxfi/container/setmap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/cache/lru"
-	"github.com/luxfi/vm"
+	"lux.network/concurrent/lock"
+	"lux.network/constants"
+	"lux.network/container/linked"
+	"lux.network/container/setmap"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/cache/lru"
+	"lux.network/vm"
 )
 
 const (
@@ -59,7 +59,7 @@ type Tx interface {
 //
 // Intended consumers: validators that admit encrypted-payload transactions
 // (FHE ciphertext + NIZK proof of well-formedness) without decryption, per
-// LP-066 / luxfi/precompile/fhe. The verifier runs signature verify + fee
+// LP-066 / lux.network/precompile/fhe. The verifier runs signature verify + fee
 // check + NIZK verify; the actual decryption never happens at admission
 // time.
 //
@@ -129,9 +129,9 @@ func New[T Tx](
 // succeed. A nil verifier is equivalent to New — no admission gate is
 // installed and behavior is byte-identical to the prior API.
 //
-// This is the entry point for encrypted-payload tx pools per luxfi/node#115:
+// This is the entry point for encrypted-payload tx pools per lux.network/node#115:
 // validators construct a mempool partition with a verifier that runs
-// signature + fee + NIZK checks (sourced from luxfi/precompile/fhe) so
+// signature + fee + NIZK checks (sourced from lux.network/precompile/fhe) so
 // ciphertexts are admitted without decryption.
 func NewWithAdmissionVerifier[T Tx](
 	metrics Metrics,

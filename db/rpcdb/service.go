@@ -7,8 +7,8 @@
 //
 // Layered topology:
 //
-//	Layer A — wire framing                   (github.com/luxfi/api/zap)
-//	Layer B — service spec (data carriers)   (github.com/luxfi/proto/rpcdb)
+//	Layer A — wire framing                   (lux.network/api/zap)
+//	Layer B — service spec (data carriers)   (lux.network/proto/rpcdb)
 //	Layer C — service impl + transports      (this package)
 //
 // One Service. Many transport adapters. Adding a new transport is a
@@ -26,8 +26,8 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/luxfi/database"
-	rpcdb "github.com/luxfi/proto/rpcdb"
+	"lux.network/database"
+	rpcdb "lux.network/proto/rpcdb"
 )
 
 // errUnknownIterator is the sentinel returned by IteratorNext / Error

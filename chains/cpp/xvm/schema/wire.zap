@@ -2,7 +2,7 @@
 # The X-chain's wire, as a schema.
 #
 # These offsets are not invented here. They are the consensus offsets the Go
-# reference states in github.com/luxfi/utxo/wire, one file per shape; written
+# reference states in lux.network/utxo/wire, one file per shape; written
 # down once here, the C++ readers and builders come out of zapgen instead of
 # out of a person, and the P-chain, the Rust port and this one stop being
 # three chances to mistype the same number.

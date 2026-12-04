@@ -9,10 +9,10 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/wallet/network/primary/common"
-	lux "github.com/luxfi/utxo"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/node/wallet/network/primary/common"
+	lux "lux.network/utxo"
 )
 
 var (

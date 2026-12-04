@@ -4,15 +4,15 @@
 package factory
 
 import (
-	"github.com/luxfi/database"
-	dbfactory "github.com/luxfi/database/factory"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/service/metrics"
+	"lux.network/database"
+	dbfactory "lux.network/database/factory"
+	"lux.network/log"
+	"lux.network/node/service/metrics"
 )
 
 // New creates a new database instance based on the provided configuration.
 //
-// This is a thin wrapper around luxfi/database/factory.New that adapts
+// This is a thin wrapper around lux.network/database/factory.New that adapts
 // the node's MultiGatherer to the database factory's expected interface.
 //
 // dbName is the name of the database: zapdb, pebbledb, or memdb.
@@ -31,7 +31,7 @@ func New(
 	metricsPrefix string,
 	meterDBRegName string,
 ) (database.Database, error) {
-	// Use the luxfi/database/factory.New which properly handles all database types
+	// Use the lux.network/database/factory.New which properly handles all database types
 	// The factory handles ZapDB, PebbleDB, and MemDB with correct signatures
 	return dbfactory.New(
 		name,

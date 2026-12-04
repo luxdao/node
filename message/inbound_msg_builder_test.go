@@ -4,16 +4,16 @@
 package message
 
 import (
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 
-	compression "github.com/luxfi/compress"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/proto/p2p"
-	"github.com/luxfi/timer/mockable"
+	compression "lux.network/compress"
+	"lux.network/ids"
+	"lux.network/node/proto/p2p"
+	"lux.network/timer/mockable"
 )
 
 func Test_newMsgBuilder(t *testing.T) {

@@ -8,19 +8,19 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/txs/mempool"
-	"github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/state"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/timer/mockable"
-	vmcore "github.com/luxfi/vm"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/txs/mempool"
+	"lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/state"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/timer/mockable"
+	vmcore "lux.network/vm"
+	chain "lux.network/vm/chain"
 
-	blockexecutor "github.com/luxfi/node/vms/xvm/block/executor"
-	txexecutor "github.com/luxfi/node/vms/xvm/txs/executor"
+	blockexecutor "lux.network/node/vms/xvm/block/executor"
+	txexecutor "lux.network/node/vms/xvm/txs/executor"
 )
 
 // targetBlockSize is the max block size we aim to produce

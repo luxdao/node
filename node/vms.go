@@ -7,25 +7,25 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/luxfi/chains/aivm"
-	"github.com/luxfi/chains/bridgevm"
-	"github.com/luxfi/chains/fhevm"
-	"github.com/luxfi/chains/graphvm"
-	"github.com/luxfi/chains/identityvm"
-	"github.com/luxfi/chains/keyvm"
-	"github.com/luxfi/chains/mpcvm"
-	"github.com/luxfi/chains/oraclevm"
-	"github.com/luxfi/chains/quantumvm"
-	quantumvmconfig "github.com/luxfi/chains/quantumvm/config"
-	"github.com/luxfi/chains/relayvm"
-	"github.com/luxfi/chains/zkvm"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/evm/plugin/evm"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/config"
-	"github.com/luxfi/node/genesis/builder"
-	"github.com/luxfi/node/vms"
+	"lux.network/chains/aivm"
+	"lux.network/chains/bridgevm"
+	"lux.network/chains/fhevm"
+	"lux.network/chains/graphvm"
+	"lux.network/chains/identityvm"
+	"lux.network/chains/keyvm"
+	"lux.network/chains/mpcvm"
+	"lux.network/chains/oraclevm"
+	"lux.network/chains/quantumvm"
+	quantumvmconfig "lux.network/chains/quantumvm/config"
+	"lux.network/chains/relayvm"
+	"lux.network/chains/zkvm"
+	"lux.network/constants"
+	"lux.network/evm/plugin/evm"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/config"
+	"lux.network/node/genesis/builder"
+	"lux.network/node/vms"
 )
 
 // VMs is the node's one VM registry: every chain this daemon can run, and the
@@ -62,7 +62,7 @@ type VM struct {
 
 	// Restricted means the chain activates only when the M-Chain holds an
 	// ownership attestation naming this node. Nothing sets it today: the
-	// verifier and the claim encoding exist (luxfi/chains/ownership) but there
+	// verifier and the claim encoding exist (lux.network/chains/ownership) but there
 	// is nowhere to read an attestation from, and a check that can only refuse
 	// is a refusal wearing a policy's name.
 	//

@@ -4,10 +4,10 @@ This package provides genesis building functionality for Lux networks. It depend
 
 ## Architecture
 
-The genesis builder bridges the gap between the decoupled `github.com/luxfi/genesis` package (which provides JSON-based configuration) and the node's internal types:
+The genesis builder bridges the gap between the decoupled `lux.network/genesis` package (which provides JSON-based configuration) and the node's internal types:
 
 ```
-github.com/luxfi/genesis          →  github.com/luxfi/node/genesis/builder
+lux.network/genesis          →  lux.network/node/genesis/builder
 (JSON config, no node deps)           (Type conversion, genesis building)
 ```
 
@@ -138,8 +138,8 @@ var VMAliases = map[ids.ID][]string{
 package main
 
 import (
-    "github.com/luxfi/node/genesis/builder"
-    "github.com/luxfi/constants"
+    "lux.network/node/genesis/builder"
+    "lux.network/constants"
 )
 
 func main() {
@@ -170,7 +170,7 @@ func main() {
 
 ## Migration from genesis package
 
-If you were using `github.com/luxfi/genesis` v1.2.x for building genesis bytes, migrate to this package:
+If you were using `lux.network/genesis` v1.2.x for building genesis bytes, migrate to this package:
 
 | Old (genesis v1.2.x) | New (builder) |
 |---------------------|---------------|
@@ -183,7 +183,7 @@ If you were using `github.com/luxfi/genesis` v1.2.x for building genesis bytes, 
 | `genesis.GetStakingConfig(...)` | `builder.GetStakingConfig(...)` |
 | `genesis.GetTxFeeConfig(...)` | `builder.GetTxFeeConfig(...)` |
 
-For JSON-based configuration only (without building), continue using `github.com/luxfi/genesis` v1.3.x.
+For JSON-based configuration only (without building), continue using `lux.network/genesis` v1.3.x.
 
 ## License
 

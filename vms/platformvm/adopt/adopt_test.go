@@ -6,7 +6,7 @@ package adopt
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 func id(b byte) ids.ID {

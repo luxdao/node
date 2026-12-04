@@ -14,10 +14,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sync/errgroup"
 
-	hash "github.com/luxfi/crypto/hash"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
+	hash "lux.network/crypto/hash"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/ids"
 )
 
 func getNodeValue(t Trie, key string) ([]byte, error) {

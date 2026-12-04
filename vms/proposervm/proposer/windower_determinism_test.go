@@ -32,7 +32,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // expectedProposerInTurn models the verify-side decision (verifyPostDurangoBlockDelay

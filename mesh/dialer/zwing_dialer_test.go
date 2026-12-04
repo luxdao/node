@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/zwing"
+	"lux.network/log"
+	"lux.network/net/endpoints"
+	"lux.network/zwing"
 )
 
 func newPair(t *testing.T) (client, server *zwing.Identity) {

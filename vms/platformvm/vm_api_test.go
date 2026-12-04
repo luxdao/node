@@ -11,10 +11,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/util"
+	"lux.network/log"
+	"lux.network/util"
 
-	server "github.com/luxfi/node/server/http"
+	server "lux.network/node/server/http"
 )
 
 // TestNothingIsServedBeforeTheChainCanAnswer.

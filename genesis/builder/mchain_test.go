@@ -10,14 +10,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/node/vms/platformvm/genesis"
-	pchaintxs "github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/constants"
+	"lux.network/node/vms/platformvm/genesis"
+	pchaintxs "lux.network/node/vms/platformvm/txs"
 )
 
 // parsePolicy reads the operator form "3-of-5" into (K, N).
 //
-// The canonical parser is luxfi/threshold/pkg/quorum, but the node's genesis
+// The canonical parser is lux.network/threshold/pkg/quorum, but the node's genesis
 // builder is a boot-critical path and does not take a dependency on a
 // threshold-crypto library to read three integers. What this test pins is the
 // FORM — that the genesis blob states a quorum in a spelling that cannot be
@@ -49,7 +49,7 @@ const canonicalMPCVMID = "qCURact1n41FcoNBch8iMVBwc9AWie48D118ZNJ5tBdWrvryS"
 // anywhere that would say so.
 //
 // mainnet and testnet are absent because they were born without one, and a
-// network with history cannot change its genesis (luxfi/genesis ships theirs
+// network with history cannot change its genesis (lux.network/genesis ships theirs
 // recorded, byte for byte). Their M-Chain, if they are to have one, is a
 // CreateChainTx — with the custody window below that it implies.
 var mchainNetworks = []uint32{

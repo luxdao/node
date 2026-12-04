@@ -9,14 +9,14 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/lp181"
-	"github.com/luxfi/node/vms/proposervm/proposer"
-	"github.com/luxfi/runtime"
-	vmcore "github.com/luxfi/vm"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/lp181"
+	"lux.network/node/vms/proposervm/proposer"
+	"lux.network/runtime"
+	vmcore "lux.network/vm"
+	chain "lux.network/vm/chain"
 )
 
 const (

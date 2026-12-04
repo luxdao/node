@@ -14,28 +14,28 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/formatting"
-	genesisconfigs "github.com/luxfi/genesis/configs"
-	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/version"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
-	validators "github.com/luxfi/validators"
-	"github.com/luxfi/validators/uptime"
+	"lux.network/constants"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/formatting"
+	genesisconfigs "lux.network/genesis/configs"
+	genesiscfg "lux.network/genesis/pkg/genesis"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/metric"
+	"lux.network/net/endpoints"
+	"lux.network/node/version"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
+	validators "lux.network/validators"
+	"lux.network/validators/uptime"
 
-	"github.com/luxfi/node/genesis/builder"
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/node/vms/platformvm/genesis"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/node/genesis/builder"
+	"lux.network/node/upgrade"
+	"lux.network/node/vms/platformvm/genesis"
+	"lux.network/node/vms/platformvm/signer"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 // genesisBytesForValidator builds real P-chain genesis bytes declaring [nodeID]
@@ -570,7 +570,7 @@ func TestShippedConfigsStillSeedTheirFullValidatorSet(t *testing.T) {
 	// for one (builder.TestCanonicalConfigIsTheOnlySource).
 	//
 	// The well-known networks and the chain-ID aliases GetConfig also answers
-	// to, named by the package that SHIPS them — luxfi/constants carries its own
+	// to, named by the package that SHIPS them — lux.network/constants carries its own
 	// copy of the aliases and they do not all agree (its DevnetChainID is 96370,
 	// which no shipped config answers to).
 	stakers := 0

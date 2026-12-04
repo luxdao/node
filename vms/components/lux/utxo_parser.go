@@ -17,16 +17,16 @@ package lux
 import (
 	"fmt"
 
-	utxo "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/bls12381fx"
-	"github.com/luxfi/utxo/ed25519fx"
-	"github.com/luxfi/utxo/mldsafx"
-	"github.com/luxfi/utxo/schnorrfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/utxo/secp256r1fx"
-	"github.com/luxfi/utxo/slhdsafx"
-	"github.com/luxfi/utxo/wire"
-	"github.com/luxfi/vm/components/verify"
+	utxo "lux.network/utxo"
+	"lux.network/utxo/bls12381fx"
+	"lux.network/utxo/ed25519fx"
+	"lux.network/utxo/mldsafx"
+	"lux.network/utxo/schnorrfx"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/utxo/secp256r1fx"
+	"lux.network/utxo/slhdsafx"
+	"lux.network/utxo/wire"
+	"lux.network/vm/components/verify"
 )
 
 func init() {
@@ -180,7 +180,7 @@ func wrapOutput(b []byte, tk wire.TypeKind, sk wire.ShapeKind) (verify.State, er
 // WrapInputBytes is the public entry to the fx-aware input dispatcher — the
 // input-side counterpart of WrapOutputBytes. It reconstructs the polymorphic
 // fx Input from its wire envelope; the concrete type (e.g.
-// *secp256k1fx.TransferInput) also satisfies luxfi/utxo's TransferableIn, so
+// *secp256k1fx.TransferInput) also satisfies lux.network/utxo's TransferableIn, so
 // consumers holding the utxo type tree (xvm/txs) can type-assert across.
 func WrapInputBytes(b []byte) (TransferableIn, error) {
 	return wrapInputBytes(b)

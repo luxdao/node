@@ -13,8 +13,8 @@ import (
 
 	"github.com/go-json-experiment/json"
 
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/math/set"
+	apitypes "lux.network/api/types"
+	"lux.network/math/set"
 )
 
 const HTTPHeaderRoute = apitypes.HTTPHeaderRoute

@@ -7,12 +7,12 @@ import (
 	"crypto"
 	"time"
 
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
+	"lux.network/crypto/mldsa"
+	"lux.network/ids"
+	"lux.network/metric"
 
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/upgrade"
+	"lux.network/node/staking"
+	"lux.network/node/upgrade"
 )
 
 type Config struct {

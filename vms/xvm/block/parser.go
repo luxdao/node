@@ -4,10 +4,10 @@
 package block
 
 import (
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/timer/mockable"
+	"lux.network/log"
+	"lux.network/node/vms/xvm/fxs"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/timer/mockable"
 )
 
 var _ Parser = (*parser)(nil)

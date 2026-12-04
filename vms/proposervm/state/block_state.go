@@ -7,15 +7,15 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/luxfi/consensus/core/choices"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/cache/lru"
-	"github.com/luxfi/node/cache/metercacher"
-	"github.com/luxfi/node/vms/proposervm/block"
+	"lux.network/consensus/core/choices"
+	"lux.network/constants"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/metric"
+	"lux.network/node/cache"
+	"lux.network/node/cache/lru"
+	"lux.network/node/cache/metercacher"
+	"lux.network/node/vms/proposervm/block"
 )
 
 const blockCacheSize = 64 * constants.MiB

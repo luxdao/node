@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // contextKey is a custom type for context keys to avoid collisions

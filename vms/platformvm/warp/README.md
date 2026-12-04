@@ -142,7 +142,7 @@ Warp 1.5 introduces new signature types for quantum-safe messaging:
 Corona is a lattice-based threshold signature scheme from LWE (Learning With Errors).
 
 - **Paper**: https://eprint.iacr.org/2024/1113
-- **Implementation**: github.com/luxfi/corona
+- **Implementation**: lux.network/corona
 - **Properties**:
   - Post-quantum secure (based on LWE hardness)
   - Native threshold support (t-of-n signing in 2 rounds)

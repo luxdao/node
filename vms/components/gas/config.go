@@ -2,7 +2,7 @@
 // See the file LICENSE for licensing terms.
 
 // The gas package implements dynamic gas pricing specified in LP-103:
-// https://github.com/luxfi/LPs/tree/main/LPs/103-dynamic-fees
+// https://github.com/luxdao/LPs/tree/main/LPs/103-dynamic-fees
 package gas
 
 type Config struct {

@@ -4,8 +4,8 @@
 package chains
 
 import (
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/vm"
+	"lux.network/runtime"
+	"lux.network/vm"
 )
 
 // Registrant can register the existence of a chain

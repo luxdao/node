@@ -11,15 +11,15 @@ package txs
 import (
 	"fmt"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/timer/mockable"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/utxo/wire"
-	"github.com/luxfi/zap"
+	"lux.network/crypto/hash"
+	"lux.network/log"
+	"lux.network/node/vms/xvm/fxs"
+	"lux.network/timer/mockable"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/utxo/wire"
+	"lux.network/zap"
 )
 
 var (

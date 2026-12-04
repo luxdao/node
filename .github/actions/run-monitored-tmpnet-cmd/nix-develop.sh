@@ -9,7 +9,7 @@ else
   echo "No local flake found, will attempt to use luxd flake"
 
   # Get module details from go.mod
-  MODULE_DETAILS="$(go list -m "github.com/luxfi/node" 2>/dev/null)"
+  MODULE_DETAILS="$(go list -m "lux.network/node" 2>/dev/null)"
 
   # Extract the version part
   NODE_VERSION="$(echo "${MODULE_DETAILS}" | awk '{print $2}')"
@@ -28,7 +28,7 @@ else
     NODE_VERSION="$(echo "${NODE_VERSION}" | cut -d'-' -f3)"
   fi
 
-  FLAKE="github:luxfi/node?ref=${NODE_VERSION}"
+  FLAKE="github:luxdao/node?ref=${NODE_VERSION}"
   echo "Starting nix shell for ${FLAKE}"
 fi
 

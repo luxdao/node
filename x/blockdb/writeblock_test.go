@@ -13,9 +13,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/compress"
+	"lux.network/compress"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 func TestWriteBlock_Basic(t *testing.T) {

@@ -4,7 +4,7 @@
 // atomic.hpp — money arriving from another chain, and money leaving for one.
 //
 // Rendered from the atomic.SharedMemory surface the P-chain reads
-// (github.com/luxfi/vm/chains/atomic, as vms/platformvm/txs/executor uses it).
+// (lux.network/vm/chains/atomic, as vms/platformvm/txs/executor uses it).
 //
 // An import is the one transaction that spends something this chain has never
 // seen. Everything else it verifies against its own state; an import has to ask

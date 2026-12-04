@@ -144,7 +144,7 @@ fn scalar_root(leaves: &[Hash256]) -> Hash256 {
 /// `gpu/cpp/include/lux/gpu/gpu.hpp`.
 ///
 /// The vector is k256's own: hash = 0x07 repeated, key = 0x11 repeated. Go
-/// (`luxfi/crypto/secp256k1`) refuses only `v >= 4` and recovers all four ids;
+/// (`lux.network/crypto/secp256k1`) refuses only `v >= 4` and recovers all four ids;
 /// so does this. The first-party C++ curve cannot do 2 or 3 at all and refuses
 /// them, which for THIS signature is the same answer — both say "no key",
 /// because `r + n` is not a valid x coordinate here. The two only part on a

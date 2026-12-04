@@ -6,8 +6,8 @@ package lru
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/cache/cachetest"
+	"lux.network/ids"
+	"lux.network/node/cache/cachetest"
 )
 
 func TestCache(t *testing.T) {

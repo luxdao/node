@@ -6,8 +6,8 @@ package chain
 import (
 	"context"
 
-	"github.com/luxfi/runtime"
-	consensuschain "github.com/luxfi/vm/chain"
+	"lux.network/runtime"
+	consensuschain "lux.network/vm/chain"
 )
 
 var (

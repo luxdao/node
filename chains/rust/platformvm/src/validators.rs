@@ -7,7 +7,7 @@
 //! `state/state_validators.go` (`GetCurrentValidators`,
 //! `getInheritedPublicKey`), `state/state_diffs.go` (`calculateValidatorDiffs`,
 //! `writeValidatorDiffs`, `applyWeightDiff`, `ApplyValidatorPublicKeyDiffs`) and
-//! `luxfi/node chains/quorum.go` (`hashValidatorSet`).
+//! `lux.network/node chains/quorum.go` (`hashValidatorSet`).
 //!
 //! ## Why the past matters
 //!
@@ -326,7 +326,7 @@ pub fn canonical(
 /// all-zero id — the explicit "unbound" answer rather than `sha256("")`, which
 /// is a perfectly good hash of the wrong thing.
 ///
-/// Go: `hashValidatorSet` (`luxfi/node chains/quorum.go`).
+/// Go: `hashValidatorSet` (`lux.network/node chains/quorum.go`).
 pub fn set_root(set: &BTreeMap<NodeId, Validator>) -> Id {
     if set.is_empty() {
         return EMPTY;

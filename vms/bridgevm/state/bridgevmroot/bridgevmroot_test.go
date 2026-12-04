@@ -7,7 +7,7 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"github.com/luxfi/crypto/merkle"
+	"lux.network/crypto/merkle"
 )
 
 // Canonical KAT fixtures — byte-for-byte ports of the deterministic inputs built
@@ -512,7 +512,7 @@ func TestMessageSkipPredicate(t *testing.T) {
 }
 
 // merkleRootOf folds the given leaf digests through the same combiner the package
-// uses (github.com/luxfi/crypto/merkle), for skip-predicate verification.
+// uses (lux.network/crypto/merkle), for skip-predicate verification.
 func merkleRootOf(leaves ...[Size]byte) [Size]byte {
 	return merkle.Root(leaves)
 }

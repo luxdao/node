@@ -23,38 +23,38 @@ import (
 	"github.com/go-json-experiment/json/jsontext"
 	"github.com/spf13/viper"
 
-	compression "github.com/luxfi/compress"
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/crypto/mldsa"
-	mlkemcrypto "github.com/luxfi/crypto/mlkem"
-	"github.com/luxfi/filesystem/perms"
-	"github.com/luxfi/filesystem/storage"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/benchlist"
-	"github.com/luxfi/node/chains"
-	"github.com/luxfi/node/config/node"
-	"github.com/luxfi/node/genesis/builder"
-	"github.com/luxfi/node/mesh"
-	"github.com/luxfi/node/mesh/dialer"
-	"github.com/luxfi/node/mesh/throttling"
-	"github.com/luxfi/node/network"
-	server "github.com/luxfi/node/server/http"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/trace"
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/node/utils/profiler"
-	"github.com/luxfi/node/version"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	"github.com/luxfi/node/vms/platformvm/validators/fee"
-	"github.com/luxfi/node/vms/proposervm"
-	"github.com/luxfi/timer"
+	compression "lux.network/compress"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/constants"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/crypto/mldsa"
+	mlkemcrypto "lux.network/crypto/mlkem"
+	"lux.network/filesystem/perms"
+	"lux.network/filesystem/storage"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/net/endpoints"
+	"lux.network/node/benchlist"
+	"lux.network/node/chains"
+	"lux.network/node/config/node"
+	"lux.network/node/genesis/builder"
+	"lux.network/node/mesh"
+	"lux.network/node/mesh/dialer"
+	"lux.network/node/mesh/throttling"
+	"lux.network/node/network"
+	server "lux.network/node/server/http"
+	"lux.network/node/staking"
+	"lux.network/node/trace"
+	"lux.network/node/upgrade"
+	"lux.network/node/utils/profiler"
+	"lux.network/node/version"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/validators/fee"
+	"lux.network/node/vms/proposervm"
+	"lux.network/timer"
 )
 
 // TrackerTargeterConfig contains resource allocation configurations
@@ -106,7 +106,7 @@ var (
 // quorum), nothing more. It MUST NOT swap in a different C-Chain
 // genesis or persist any "dev network config" sidecar. C-Chain
 // genesis is canonical genesis — for network-id 1/2/3/1337 it's the
-// embedded luxfi/genesis config, period. If the operator wants a
+// embedded lux.network/genesis config, period. If the operator wants a
 // custom genesis they pass --genesis-file. No backwards compatibility
 // for the deleted automine-network.json sidecar.
 
@@ -1115,7 +1115,7 @@ func getUpgradeConfig(v *viper.Viper, networkID uint32) (upgrade.Config, error) 
 	}
 
 	// Reject upgrade overrides on the well-known networks where the
-	// upgrade schedule is hard-coded by luxfi/upgrade. Any other ID
+	// upgrade schedule is hard-coded by lux.network/upgrade. Any other ID
 	// (DevnetID, UnitTestID, or genuinely custom user-defined network
 	// IDs) is permitted to supply its own upgrade schedule.
 	switch networkID {
@@ -1155,7 +1155,7 @@ func getGenesisData(v *viper.Viper, networkID uint32, stakingCfg *builder.Stakin
 	// (Removed: automine-mode genesis swap.) --automine is single-node
 	// consensus only; it falls through to the canonical genesis loader
 	// below — same as a real network. C-Chain genesis comes from the
-	// canonical luxfi/genesis embedded config or --genesis-file. Period.
+	// canonical lux.network/genesis embedded config or --genesis-file. Period.
 
 	// (Removed: genesis-raw-bytes.) It took a whole base64 platform genesis
 	// and returned it as the chain's, ahead of every other source and

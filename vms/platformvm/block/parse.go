@@ -11,7 +11,7 @@ package block
 import (
 	"fmt"
 
-	"github.com/luxfi/zap"
+	"lux.network/zap"
 )
 
 // Parse decodes a native-ZAP P-chain block. It reads the blockKind

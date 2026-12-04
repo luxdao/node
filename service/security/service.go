@@ -7,8 +7,8 @@ import (
 	"encoding/hex"
 	"errors"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/log"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/log"
 )
 
 // ErrNoProfile is returned when a call asks for security data but the node

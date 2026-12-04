@@ -6,10 +6,10 @@ package state
 import (
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/constants"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 var _ validatorState = (*metadata)(nil)

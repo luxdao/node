@@ -3,7 +3,7 @@
 
 package txs
 
-import "github.com/luxfi/zap"
+import "lux.network/zap"
 
 // xkind is the 1-byte tx discriminator at object offset 0 of every X-chain
 // unsigned-tx buffer. It is the whole dispatch: Parse reads it and returns the

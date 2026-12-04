@@ -6,8 +6,8 @@ package scheduler
 import (
 	"time"
 
-	"github.com/luxfi/log"
-	vmcore "github.com/luxfi/vm"
+	"lux.network/log"
+	vmcore "lux.network/vm"
 )
 
 // AutominingScheduler is a scheduler that continuously produces blocks at a fixed interval

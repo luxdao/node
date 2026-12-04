@@ -7,10 +7,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/runtime"
+	"lux.network/runtime"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/vm/types"
+	"lux.network/ids"
+	"lux.network/vm/types"
 )
 
 // MaxMemoSize is the maximum number of bytes in the memo field

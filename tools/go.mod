@@ -1,4 +1,4 @@
-module github.com/luxfi/node/tools
+module lux.network/node/tools
 
 // This module manages CLI tools intended for invocation with `go
 // tool`. Such dependencies are managed separately from the main

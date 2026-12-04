@@ -23,10 +23,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	vmchain "github.com/luxfi/vm/chain"
+	"lux.network/ids"
+	vmchain "lux.network/vm/chain"
 
-	"github.com/luxfi/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/block"
 )
 
 // TestEnvelopeRoundTripsThroughItsBytes pins the base case both directions:

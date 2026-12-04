@@ -4,8 +4,8 @@
 package proposer
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/util"
+	"lux.network/ids"
+	"lux.network/util"
 )
 
 var _ utils.Sortable[validatorData] = validatorData{}

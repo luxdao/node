@@ -11,7 +11,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	genesisconfigs "github.com/luxfi/genesis/configs"
+	genesisconfigs "lux.network/genesis/configs"
 )
 
 // canonicalNetworks is every network ID the shipped configs answer to: the

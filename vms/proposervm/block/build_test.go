@@ -10,9 +10,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	nodeids "github.com/luxfi/ids"
-	"github.com/luxfi/node/staking"
+	"lux.network/ids"
+	nodeids "lux.network/ids"
+	"lux.network/node/staking"
 )
 
 func TestBuild(t *testing.T) {

@@ -3,8 +3,8 @@
 //
 // components.hpp — what a transaction spends and what it produces.
 //
-// Rendered from github.com/luxfi/utxo (transferables.go, base_tx.go, asset.go,
-// utxo_id.go, utxo.go) and github.com/luxfi/utxo/secp256k1fx (transfer_output.go,
+// Rendered from lux.network/utxo (transferables.go, base_tx.go, asset.go,
+// utxo_id.go, utxo.go) and lux.network/utxo/secp256k1fx (transfer_output.go,
 // transfer_input.go, output_owners.go, input.go), which together are the
 // spending model every P-chain transaction composes.
 //
@@ -39,7 +39,7 @@ inline constexpr std::size_t kMaxMemoSize = 256;
 
 // The runtime facts a transaction is verified against: which network it belongs
 // to, which chain it was issued on, and which asset this chain denominates.
-// Rendered from github.com/luxfi/runtime.Runtime as the P-chain reads it.
+// Rendered from lux.network/runtime.Runtime as the P-chain reads it.
 struct Runtime {
     std::uint32_t network_id = 0;
     Id chain_id{};
@@ -172,7 +172,7 @@ struct UTXO {
     // The cross-chain envelope: the id it is reachable by, the asset, and the
     // output's own envelope inside it. This is what genesis stores and what
     // crosses to another chain, so it is the ONE encoding of a UTXO.
-    // Rendered from github.com/luxfi/utxo/wire/utxo.go.
+    // Rendered from lux.network/utxo/wire/utxo.go.
     std::vector<std::uint8_t> wire_bytes() const;
     static Result<UTXO> from_wire_bytes(std::span<const std::uint8_t> b);
 };

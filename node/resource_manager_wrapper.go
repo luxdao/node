@@ -4,8 +4,8 @@
 package node
 
 import (
-	"github.com/luxfi/node/mesh/tracker"
-	"github.com/luxfi/resource"
+	"lux.network/node/mesh/tracker"
+	"lux.network/resource"
 )
 
 // resourceManagerWrapper adapts resource.Manager to tracker.ResourceManager

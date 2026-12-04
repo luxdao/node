@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/net/endpoints"
+	"lux.network/net/endpoints"
 )
 
 func init() {

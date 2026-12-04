@@ -17,9 +17,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/compress"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/cache/lru"
+	"lux.network/compress"
+	"lux.network/log"
+	"lux.network/node/cache/lru"
 )
 
 func TestNew_Params(t *testing.T) {

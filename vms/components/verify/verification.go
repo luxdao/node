@@ -3,7 +3,7 @@
 
 package verify
 
-import vmverify "github.com/luxfi/vm/components/verify"
+import vmverify "lux.network/vm/components/verify"
 
 type Verifiable = vmverify.Verifiable
 type State = vmverify.State

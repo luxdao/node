@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	zapwire "lux.network/api/zap"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // TestParseBlock_MalformedBlockID_IsTypedAndQuarantined is the guard on the
@@ -34,7 +34,7 @@ import (
 // which masks the real "does-not-connect" condition and points diagnosis at the
 // codec instead of at the divergence.
 //
-// The wire codec (github.com/luxfi/api/zap BlockResponse) genuinely admits a
+// The wire codec (lux.network/api/zap BlockResponse) genuinely admits a
 // 0-length ID/ParentID: both are length-prefixed []byte read via ReadBytes, and
 // Err defaults to ErrorUnspecified, so an empty-id response slips past the
 // `resp.Err != ErrorUnspecified` guard. This test reproduces that exact wire

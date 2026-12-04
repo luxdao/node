@@ -6,9 +6,9 @@ package executor
 import (
 	"context"
 
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/platformvm/warp"
-	validators "github.com/luxfi/validators"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/warp"
+	validators "lux.network/validators"
 )
 
 const (

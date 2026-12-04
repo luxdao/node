@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // TestVMSetPreferenceContextCancellation tests that SetPreference properly handles context cancellation

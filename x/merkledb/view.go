@@ -11,11 +11,11 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/trace"
-	"github.com/luxfi/util"
+	"lux.network/container/maybe"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/node/trace"
+	"lux.network/util"
 )
 
 const (

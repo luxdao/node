@@ -43,16 +43,16 @@ word broken across a line, a literal `null` where a struct belongs — and every
 one of them is a transaction the Go chain ADMITS, so an implementation that
 refuses it is named rather than quietly stricter. See `chains/cpp/fhevm/LLM.md`.
 
-P and X come from `luxfi/node`; Q, Z, D and F from `luxfi/chains`. All are
+P and X come from `lux.network/node`; Q, Z, D and F from `lux.network/chains`. All are
 PUBLISHED versions and there is no replace directive, so the corpus regenerates
 on any machine rather than on one.
 
 ## O, and where the O-chain actually is
 
 `chains/oraclevm` is 213 lines and none of them are the chain: it re-exports
-`github.com/luxfi/oracle/vm`, which is 1628. Reading the shim's size as the
+`lux.network/oracle/vm`, which is 1628. Reading the shim's size as the
 chain's size understates it by an order of magnitude. The same is true of
-`chains/relayvm` — 161 lines over `luxfi/relay/vm`'s 2077. Of the eight chains
+`chains/relayvm` — 161 lines over `lux.network/relay/vm`'s 2077. Of the eight chains
 the node runs that this differential did not cover, the two that looked
 smallest by an order of magnitude were the two that were not there at all.
 
@@ -288,7 +288,7 @@ owns its source names the boundary there and the evaluator calls it:
 the Rust Q-chain — the same two the Rust VM's own `verify` runs before it looks
 for a parent. Where the reference is a published module nobody here can add a
 method to, the evaluator names the refusals instead: `zBlockAlone` and
-`qBlockAlone` quote `luxfi/chains`' own sentinels, because that package keeps
+`qBlockAlone` quote `lux.network/chains`' own sentinels, because that package keeps
 every one of them unexported and there is no symbol to name. Nothing is copied
 between languages. Each list is a walk of one `Verify`, in the order that
 `Verify` runs.
@@ -688,7 +688,7 @@ totals over the remaining 644 vectors are Go 3.16 s, Rust 2.75 s, C++ 4.28 s —
 C++ about 35% behind Go, which is the same shape P and F give and the same
 shape an earlier sitting on an M1 gave for a smaller corpus.
 
-## The one place `luxfi/node` is allowed
+## The one place `lux.network/node` is allowed
 
 `conformance/gen` depends on it. That is the whole point of a reference. It is
 a separate Go module for exactly that reason, so it cannot reach node2's own
@@ -760,7 +760,7 @@ where the height is the block's own, on the wire, not the chain's. `check()`
 calls it first and then asks `admit` per transaction as before, so the evaluator
 asks the chain rather than holding an opinion about it.
 
-Go cannot: its reference is a published module, and `luxfi/chains/zkvm` keeps
+Go cannot: its reference is a published module, and `lux.network/chains/zkvm` keeps
 every sentinel unexported, so there is no symbol to name and no method to add.
 `zBlockAlone` quotes the words instead, matched whole rather than by substring
 — the proof verifier raises `transaction missing proof` too, from the far side

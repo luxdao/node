@@ -13,10 +13,10 @@ import (
 	"math/big"
 
 	"github.com/cloudflare/circl/kem/mlkem/mlkem768"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/threshold"
-	"github.com/luxfi/math/set"
-	_ "github.com/luxfi/threshold/scheme/bls" // Register BLS threshold scheme
+	"lux.network/crypto/bls"
+	"lux.network/crypto/threshold"
+	"lux.network/math/set"
+	_ "lux.network/threshold/scheme/bls" // Register BLS threshold scheme
 )
 
 var (
@@ -176,7 +176,7 @@ func VerifyWeight(
 
 // Corona is a lattice-based threshold signature scheme from LWE
 // Paper: https://eprint.iacr.org/2024/1113
-// Implementation: github.com/luxfi/corona
+// Implementation: lux.network/corona
 //
 // Key properties:
 // - Post-quantum secure (based on LWE hardness)
@@ -184,7 +184,7 @@ func VerifyWeight(
 // - Ring-LWE with NTT-friendly prime Q = 0x1000000004A01 (48-bit)
 // - Parameters: M=8, N=7, Dbar=48, Kappa=23
 
-// Corona signature constants (from github.com/luxfi/corona/sign/config.go)
+// Corona signature constants (from lux.network/corona/sign/config.go)
 const (
 	// CoronaQ is the NTT-friendly prime modulus
 	CoronaQ = 0x1000000004A01 // 48-bit prime
@@ -799,7 +799,7 @@ func VerifyCoronaSignature(publicKey []byte, message []byte, signature []byte) b
 	// Get the Corona threshold scheme
 	if !threshold.HasScheme(threshold.SchemeCorona) {
 		// Corona scheme must be registered for production use
-		// This should be done via: import _ "github.com/luxfi/crypto/threshold/corona"
+		// This should be done via: import _ "lux.network/crypto/threshold/corona"
 		return false
 	}
 

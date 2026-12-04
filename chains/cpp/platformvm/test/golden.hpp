@@ -3,7 +3,7 @@
 //
 // golden.hpp — bytes produced by the Go reference, pinned here.
 //
-// Every string below came out of github.com/luxfi/node/vms/platformvm itself:
+// Every string below came out of lux.network/node/vms/platformvm itself:
 // the same fields handed to the same constructors, printed as hex. They are the
 // evidence that this port writes THE wire and not merely A wire — a round-trip
 // test proves an implementation agrees with itself, and self-agreement is

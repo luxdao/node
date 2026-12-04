@@ -7,10 +7,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/consensus/config"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // fakePQCred satisfies verify.Verifiable but is NOT a

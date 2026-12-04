@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/go-bip32"
-	"github.com/luxfi/go-bip39"
-	"github.com/luxfi/kms/pkg/mnemonic"
+	"lux.network/crypto/secp256k1"
+	"lux.network/go-bip32"
+	"lux.network/go-bip39"
+	"lux.network/kms/pkg/mnemonic"
 )
 
 const (
@@ -64,7 +64,7 @@ func LoadKey() (*secp256k1.PrivateKey, error) {
 
 	// 2.  via native ZAP — production path for any Lux-derived
 	// service running under a KMS-projected env. The canonical loader
-	// lives in kms/pkg/mnemonic, not luxfi/keys: keys must not import
+	// lives in kms/pkg/mnemonic, not lux.network/keys: keys must not import
 	// kms, because kms already imports keys for ServiceIdentity, and
 	// the back edge would close an import cycle. luxd, netrunner,
 	// lux/cli, and every descending L1's bootstrap all resolve

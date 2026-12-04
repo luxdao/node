@@ -7,21 +7,21 @@ package throttling
 
 import (
 	"context"
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"reflect"
 	"testing"
 	"time"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh/tracker"
-	"github.com/luxfi/node/mesh/tracker/trackermock"
-	"github.com/luxfi/node/utils/math/meter"
-	"github.com/luxfi/resource"
-	"github.com/luxfi/timer/mockable"
+	"lux.network/ids"
+	"lux.network/node/mesh/tracker"
+	"lux.network/node/mesh/tracker/trackermock"
+	"lux.network/node/utils/math/meter"
+	"lux.network/resource"
+	"lux.network/timer/mockable"
 	"github.com/stretchr/testify/require"
 )
 

@@ -17,7 +17,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 const window = 256 // what a responder serves per reply

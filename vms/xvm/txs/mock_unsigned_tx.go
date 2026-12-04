@@ -13,10 +13,10 @@ import (
 	context "context"
 	reflect "reflect"
 
-	ids "github.com/luxfi/ids"
-	set "github.com/luxfi/math/set"
-	gomock "github.com/luxfi/mock/gomock"
-	lux "github.com/luxfi/utxo"
+	ids "lux.network/ids"
+	set "lux.network/math/set"
+	gomock "lux.network/mock/gomock"
+	lux "lux.network/utxo"
 )
 
 // MockUnsignedTx is a mock of UnsignedTx interface.

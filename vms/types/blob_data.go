@@ -5,7 +5,7 @@ package types
 
 import (
 	"github.com/go-json-experiment/json"
-	"github.com/luxfi/formatting"
+	"lux.network/formatting"
 )
 
 const nullStr = "null"

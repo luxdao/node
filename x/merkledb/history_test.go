@@ -13,10 +13,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
+	"lux.network/container/maybe"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/ids"
 )
 
 func Test_History_Simple(t *testing.T) {

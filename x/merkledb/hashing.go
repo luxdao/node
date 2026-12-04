@@ -8,7 +8,7 @@ import (
 	"encoding/binary"
 	"slices"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 const HashLength = 32

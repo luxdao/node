@@ -4,9 +4,9 @@
 package common
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // MatchOwners attempts to match a list of addresses up to the provided

@@ -3,7 +3,7 @@
 
 package metrics
 
-import "github.com/luxfi/metric"
+import "lux.network/metric"
 
 type testGatherer struct {
 	mfs []*metric.MetricFamily

@@ -21,9 +21,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/ids"
-	validators "github.com/luxfi/validators"
-	"github.com/luxfi/validators/validatorstest"
+	"lux.network/ids"
+	validators "lux.network/validators"
+	"lux.network/validators/validatorstest"
 )
 
 // TestQuorumGuard_RefusesNoopState pins the guard predicate: a

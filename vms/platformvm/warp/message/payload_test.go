@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 // TestParseJunk: garbage that is not even a zap buffer must fail loudly.

@@ -35,12 +35,12 @@ func countContaining(deps []string, needle string) int {
 }
 
 // TestVenueEngineNotLinked guards the real boundary: the node may link the
-// public settlement helpers in luxfi/dex (the C-Chain EVM verifies DEX settle
+// public settlement helpers in lux.network/dex (the C-Chain EVM verifies DEX settle
 // imports with them), but it MUST NOT link the licensed venue ENGINE or its GPU
 // bindings. Those live in lx/dex cmd/dvenue, luxcpp and gpu-kernels. The node
 // dials the venue over ZAP at runtime; it never compiles the matcher in.
 //
-// Naming the whole luxfi/dex module here would be wrong twice over: the module
+// Naming the whole lux.network/dex module here would be wrong twice over: the module
 // is public, and its GPU matcher is behind a dexgpu build tag this binary never
 // sets, so a module-prefix ban refuses a package that carries no engine.
 func TestVenueEngineNotLinked(t *testing.T) {
@@ -48,9 +48,9 @@ func TestVenueEngineNotLinked(t *testing.T) {
 		"luxcpp",                  // C++ GPU bindings (private)
 		"gpu-kernels",             // CUDA/Metal/HIP matcher kernels (private)
 		"lux-private",             // the private workspace
-		"luxfi/dex/pkg/lxgpu",     // the GPU matcher bindings
-		"luxfi/dex/pkg/venue",     // the venue engine
-		"luxfi/dex/pkg/orderbook", // the CGO order book
+		"lux.network/dex/pkg/lxgpu",     // the GPU matcher bindings
+		"lux.network/dex/pkg/venue",     // the venue engine
+		"lux.network/dex/pkg/orderbook", // the CGO order book
 	}
 	for _, pkg := range []string{"./node/", "./cmd/luxd"} {
 		deps := goListDeps(t, pkg)

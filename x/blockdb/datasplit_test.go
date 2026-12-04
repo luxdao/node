@@ -11,7 +11,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/compress"
+	"lux.network/compress"
 )
 
 func TestDataSplitting(t *testing.T) {

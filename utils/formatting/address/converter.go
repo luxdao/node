@@ -3,7 +3,7 @@
 
 package address
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 func ParseToID(addrStr string) (ids.ShortID, error) {
 	_, _, addrBytes, err := Parse(addrStr)

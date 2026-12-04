@@ -13,9 +13,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/service/health"
+	"lux.network/log"
+	"lux.network/metric"
+	"lux.network/node/service/health"
 )
 
 // TestProbePaths pins the addresses a Kubernetes probe must use, and the codes

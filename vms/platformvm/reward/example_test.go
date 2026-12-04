@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/constants"
+	"lux.network/constants"
 )
 
 func ExampleNewCalculator() {

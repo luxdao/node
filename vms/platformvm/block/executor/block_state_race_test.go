@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/math/set"
+	"lux.network/math/set"
 )
 
 // verifiedHeights is read and written from different goroutines.
@@ -19,7 +19,7 @@ import (
 // doing Add, and set.Set is a bare map, so the Go runtime aborts the process:
 //
 //	fatal error: concurrent map read and map write
-//	github.com/luxfi/math/set.Set[...].Contains(...) set/set.go:33
+//	lux.network/math/set.Set[...].Contains(...) set/set.go:33
 //	.../block/executor.(*Block).VerifyWithRuntime block.go:47
 //
 // That is a hard abort, not a panic — recover cannot see it, so the validator

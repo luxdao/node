@@ -38,12 +38,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	validatorstest "github.com/luxfi/validators/validatorstest"
-	vmchain "github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	validatorstest "lux.network/validators/validatorstest"
+	vmchain "lux.network/vm/chain"
+	"lux.network/vm/chain/blocktest"
 )
 
 // crashCopy copies every committed key/value out of a live base database into

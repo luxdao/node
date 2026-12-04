@@ -16,8 +16,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/database"
+	"lux.network/container/maybe"
+	"lux.network/database"
 )
 
 func Test_View_Iterator(t *testing.T) {

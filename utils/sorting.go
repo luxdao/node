@@ -8,7 +8,7 @@ import (
 	"cmp"
 	"slices"
 
-	"github.com/luxfi/crypto/hash"
+	"lux.network/crypto/hash"
 )
 
 // Sorting with codec-dependent Compare functions is not supported; callers

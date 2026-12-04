@@ -7,15 +7,15 @@ import (
 	"context"
 	"errors"
 
-	hash "github.com/luxfi/crypto/hash"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/example/xsvm/state"
-	"github.com/luxfi/node/vms/example/xsvm/tx"
-	"github.com/luxfi/node/vms/platformvm/warp"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/util/wrappers"
-	validators "github.com/luxfi/validators"
+	hash "lux.network/crypto/hash"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/node/vms/example/xsvm/state"
+	"lux.network/node/vms/example/xsvm/tx"
+	"lux.network/node/vms/platformvm/warp"
+	"lux.network/runtime"
+	"lux.network/util/wrappers"
+	validators "lux.network/validators"
 )
 
 const (

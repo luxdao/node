@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/crypto/curve25519"
 
-	"github.com/luxfi/net/endpoints"
+	"lux.network/net/endpoints"
 )
 
 // RNS Identity Constants

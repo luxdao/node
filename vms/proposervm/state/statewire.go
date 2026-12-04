@@ -14,7 +14,7 @@ package state
 // with no re-encoding. Block bytes are copied out of the transient DB read
 // buffer so a cached value never aliases it.
 
-import "github.com/luxfi/zap"
+import "lux.network/zap"
 
 const (
 	bwStatus = 0

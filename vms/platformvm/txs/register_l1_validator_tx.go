@@ -4,10 +4,10 @@
 package txs
 
 import (
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/runtime"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/zap"
+	"lux.network/crypto/bls"
+	"lux.network/runtime"
+	lux "lux.network/utxo"
+	"lux.network/zap"
 )
 
 var _ UnsignedTx = (*RegisterL1ValidatorTx)(nil)

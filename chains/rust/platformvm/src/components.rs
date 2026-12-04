@@ -518,7 +518,7 @@ mod tests {
 //
 // Every value that crosses between chains — an unspent output, and the output
 // inside it — is written as two bytes naming what it is, then a ZAP message
-// saying what it holds. Go states this as `luxfi/utxo/wire`: the first byte is
+// saying what it holds. Go states this as `lux.network/utxo/wire`: the first byte is
 // the signature family that owns the shape and the second is the shape. The
 // pair is what stops one buffer from being read as a different value: a
 // transfer output read as an owner set would answer every field, plausibly and

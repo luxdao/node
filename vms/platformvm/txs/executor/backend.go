@@ -4,15 +4,15 @@
 package executor
 
 import (
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/platformvm/config"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	"github.com/luxfi/node/vms/platformvm/utxo"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/timer/mockable"
-	"github.com/luxfi/util"
-	"github.com/luxfi/validators/uptime"
+	"lux.network/log"
+	"lux.network/node/vms/platformvm/config"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/utxo"
+	"lux.network/runtime"
+	"lux.network/timer/mockable"
+	"lux.network/util"
+	"lux.network/validators/uptime"
 )
 
 type Backend struct {

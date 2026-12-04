@@ -23,12 +23,12 @@
 // daily limits before hashing); callers supply the already-mutated field values,
 // exactly as the GPU hashes them.
 //
-// The leaf/node/empty Merkle combiner lives in github.com/luxfi/crypto/merkle
+// The leaf/node/empty Merkle combiner lives in lux.network/crypto/merkle
 // (RFC-6962: leaf=keccak256(0x00‖d), node=keccak256(0x01‖L‖R), lone-right
 // promotion, empty=keccak256("")). The un-tagged keccak256 (Ethereum Keccak-256,
 // 0x01 pad — NOT FIPS-202 SHA3, i.e. sha3.NewLegacyKeccak256) used for both the
 // leaf-digest preimage and the bridgevm_state_root compose lives in
-// github.com/luxfi/crypto/hash. Integers are little-endian, matching the
+// lux.network/crypto/hash. Integers are little-endian, matching the
 // kernel's absorb_u32 / absorb_u64.
 //
 // CRITICAL: the active-bond aggregate is a FULL 128-bit value (BondLo + BondHi
@@ -47,8 +47,8 @@ package bridgevmroot
 import (
 	"encoding/binary"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/merkle"
+	"lux.network/crypto/hash"
+	"lux.network/crypto/merkle"
 )
 
 // Size is the byte length of every root and element digest (a keccak256 output).

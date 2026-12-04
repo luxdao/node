@@ -3,10 +3,10 @@
 
 // Package mldsafx is the node-side bridge for the ML-DSA (FIPS 204)
 // feature extension. It re-exports the canonical ML-DSA types from
-// github.com/luxfi/utxo/mldsafx so the platformvm and xvm package
+// lux.network/utxo/mldsafx so the platformvm and xvm package
 // trees see a single import path:
 //
-//	github.com/luxfi/node/vms/mldsafx
+//	lux.network/node/vms/mldsafx
 //
 // One feature extension. One import path. The underlying types live in
 // the cross-chain utxo package because both X-chain UTXO ownership and
@@ -25,7 +25,7 @@
 package mldsafx
 
 import (
-	utxomldsafx "github.com/luxfi/utxo/mldsafx"
+	utxomldsafx "lux.network/utxo/mldsafx"
 )
 
 // ID is the wire identifier for the mldsafx feature extension.

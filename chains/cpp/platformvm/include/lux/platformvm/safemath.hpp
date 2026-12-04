@@ -4,7 +4,7 @@
 // safemath.hpp — unsigned 64-bit arithmetic that refuses to wrap, and the wide
 // integer the reward curve needs.
 //
-// Rendered from github.com/luxfi/math (Add/Sub/Mul) and from math/big as the
+// Rendered from lux.network/math (Add/Sub/Mul) and from math/big as the
 // reward calculator uses it. Wrapping is not an option on a chain: a validator
 // weight that overflows to a small number is a validator set that no longer says
 // what it means, so every sum a transaction can influence goes through here.

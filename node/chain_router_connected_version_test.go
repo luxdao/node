@@ -10,13 +10,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/consensus/networking/handler"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/version"
-	luxversion "github.com/luxfi/version"
+	"lux.network/consensus/networking/handler"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/node/version"
+	luxversion "lux.network/version"
 )
 
 // fakeVersionedHandler implements handler.Handler AND the versionedConnector
@@ -51,8 +51,8 @@ func (h *fakeVersionedHandler) ConnectedWithVersion(_ context.Context, _ ids.Nod
 // TestChainRouterConnectedDeliversConvertedVersion is the router half of that
 // rule: chainRouter.Connected must deliver the REAL peer version to a
 // version-capable handler, converting it from the node's peer version type
-// (github.com/luxfi/node/version) to the VM boundary type
-// (github.com/luxfi/version, aka chain.VersionInfo). Dispatching through the
+// (lux.network/node/version) to the VM boundary type
+// (lux.network/version, aka chain.VersionInfo). Dispatching through the
 // plain h.Connected(ctx, nodeID) drops the version; routing through the
 // versionedConnector capability is what carries it across the boundary.
 func TestChainRouterConnectedDeliversConvertedVersion(t *testing.T) {

@@ -16,7 +16,7 @@ import (
 	"fmt"
 	"testing"
 
-	chainbootstrap "github.com/luxfi/consensus/engine/chain/bootstrap"
+	chainbootstrap "lux.network/consensus/engine/chain/bootstrap"
 )
 
 // TestAStalledRoundIsRetried is the failure this file exists for.
