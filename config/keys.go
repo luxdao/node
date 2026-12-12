@@ -109,6 +109,11 @@ const (
 	StakingMLDSAKeyContentKey    = "staking-mldsa-key-file-content"
 	StakingMLDSAPubKeyPathKey    = "staking-mldsa-pub-key-file"
 	StakingMLDSAPubKeyContentKey = "staking-mldsa-pub-key-file-content"
+	// Grandfathering bindings: a JSON array of staking/binding.Binding for the
+	// genesis stakers, signed by their certificate keys. Used only while the
+	// network's security profile is strict post-quantum.
+	StakingGrandfatherFileKey    = "staking-grandfather-bindings-file"
+	StakingGrandfatherContentKey = "staking-grandfather-bindings-file-content"
 	// Strict-PQ handshake KEM (FIPS 203 ML-KEM-768). Peer-facing public
 	// key is published in the validator-set entry so peers can encapsulate
 	// to it for session-key establishment with no classical fallback.

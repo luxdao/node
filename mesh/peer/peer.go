@@ -28,6 +28,7 @@ import (
 	"github.com/luxfi/node/message"
 	"github.com/luxfi/node/proto/p2p"
 	"github.com/luxfi/node/staking"
+	"github.com/luxfi/node/staking/binding"
 	"github.com/luxfi/node/utils/bloom"
 	"github.com/luxfi/node/utils/json"
 	"github.com/luxfi/node/version"
@@ -328,7 +329,7 @@ func (p *peer) runPQHandshakeIfRequired() error {
 	if cfg == nil || cfg.PQHandshakeConfig == nil || cfg.PQLocalIdentity == nil {
 		return nil
 	}
-	peerNodeID, aeadKey, err := RunPQHandshakeConn(p.conn, cfg.PQHandshakeConfig, cfg.PQLocalIdentity, p.isIngress, cfg.MaxClockDifference)
+	peerNodeID, aeadKey, err := RunPQHandshakeConn(p.conn, cfg.PQHandshakeConfig, cfg.PQLocalIdentity, p.isIngress, cfg.MaxClockDifference, p.id)
 	if err != nil {
 		return err
 	}
@@ -372,7 +373,11 @@ type PQPreHandshake struct {
 // verifyPQIdentityBinding before it is returned — the exact binding the
 // in-Start adoptVerifiedPQIdentity path enforces — so a peer cannot present
 // one validator's NodeID while signing with a different key.
-func RunPQHandshakeConn(conn net.Conn, hs *HandshakeConfig, local *LocalIdentity, isIngress bool, maxClockDifference time.Duration) (ids.NodeID, [32]byte, error) {
+//
+// tlsNodeID is the NodeID of the certificate the peer presented in the TLS
+// upgrade underneath. A peer whose key resolves through a grandfathering
+// binding must also have presented the certificate that NodeID is the hash of.
+func RunPQHandshakeConn(conn net.Conn, hs *HandshakeConfig, local *LocalIdentity, isIngress bool, maxClockDifference time.Duration, tlsNodeID ids.NodeID) (ids.NodeID, [32]byte, error) {
 	var zeroKey [32]byte
 	deadline := time.Now().Add(maxClockDifference + 30*time.Second)
 	if err := conn.SetDeadline(deadline); err != nil {
@@ -430,7 +435,7 @@ func RunPQHandshakeConn(conn net.Conn, hs *HandshakeConfig, local *LocalIdentity
 	// possession of, and adopt the key-derived NodeID. This is the
 	// authoritative identity check (RespondHandshake / FinishInitiatorHandshake
 	// only verify the signature, not the NodeID derivation).
-	derived, err := verifyPQIdentityBinding(result)
+	derived, err := verifyPQIdentityBinding(result, hs.Roster, tlsNodeID)
 	if err != nil {
 		return ids.EmptyNodeID, zeroKey, err
 	}
@@ -451,18 +456,30 @@ func RunPQHandshakeConn(conn net.Conn, hs *HandshakeConfig, local *LocalIdentity
 // identity (see node.Node, which sets MyNodeID = DeriveNodeID(ids.Empty)) —
 // and require it to equal the claimed NodeID. The returned NodeID is the
 // ML-DSA validator-set NodeID that consensus keys peers by.
-func verifyPQIdentityBinding(result *HandshakeResult) (ids.NodeID, error) {
+func verifyPQIdentityBinding(result *HandshakeResult, roster *binding.Roster, tlsNodeID ids.NodeID) (ids.NodeID, error) {
 	if result == nil || result.PeerMLDSA == nil {
 		return ids.EmptyNodeID, errors.New("peer: PQ handshake produced no peer identity")
 	}
-	derived, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, packMLDSAPub(result.PeerMLDSA))
+	// A key resolves to its own ML-DSA NodeID, unless a grandfathering binding
+	// is in force, and then to the NodeID that binding names. There is one
+	// answer per key; a peer claiming any other NodeID is refused, which is
+	// also what refuses a second key claiming a bound NodeID.
+	derived, grandfathered, err := roster.Resolve(context.Background(), packMLDSAPub(result.PeerMLDSA))
 	if err != nil {
-		return ids.EmptyNodeID, fmt.Errorf("peer: derive NodeID from peer ML-DSA key: %w", err)
+		return ids.EmptyNodeID, fmt.Errorf("peer: resolve NodeID of peer ML-DSA key: %w", err)
 	}
 	if derived != result.PeerNodeID {
 		return ids.EmptyNodeID, fmt.Errorf(
-			"peer: PQ identity binding failed — peer presented NodeID %s but its ML-DSA key derives %s",
+			"peer: PQ identity binding failed — peer presented NodeID %s but its ML-DSA key resolves to %s",
 			result.PeerNodeID, derived,
+		)
+	}
+	// The binding is the certificate key's word that this ML-DSA key speaks
+	// for the NodeID. The TLS upgrade under this connection already proved the
+	// peer holds that certificate key right now; require it to be that one.
+	if grandfathered && tlsNodeID != derived {
+		return ids.EmptyNodeID, fmt.Errorf(
+			"peer: grandfathered NodeID %s presented the certificate of %s", derived, tlsNodeID,
 		)
 	}
 	return derived, nil
@@ -481,7 +498,11 @@ func verifyPQIdentityBinding(result *HandshakeResult) (ids.NodeID, error) {
 // zero connected validators and never produced a block. Skipped entirely on
 // classical-compat chains (runPQHandshakeIfRequired returns before this).
 func (p *peer) adoptVerifiedPQIdentity(result *HandshakeResult) error {
-	derived, err := verifyPQIdentityBinding(result)
+	var roster *binding.Roster
+	if p.Config != nil && p.Config.PQHandshakeConfig != nil {
+		roster = p.Config.PQHandshakeConfig.Roster
+	}
+	derived, err := verifyPQIdentityBinding(result, roster, p.id)
 	if err != nil {
 		return err
 	}

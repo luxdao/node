@@ -46,7 +46,7 @@ func TestLoadStakingMLDSA_PathForm(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	priv, pub, _, _, err := loadStakingMLDSA(v)
+	priv, pub, _, _, err := loadStakingMLDSA(v, nil)
 	require.NoError(t, err)
 	require.NotNil(t, priv)
 	require.NotEmpty(t, pub)
@@ -63,7 +63,7 @@ func TestLoadStakingMLDSA_ContentForm(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	priv, pub, _, _, err := loadStakingMLDSA(v)
+	priv, pub, _, _, err := loadStakingMLDSA(v, nil)
 	require.NoError(t, err)
 	require.NotNil(t, priv)
 	require.NotEmpty(t, pub)
@@ -88,7 +88,7 @@ func TestLoadStakingMLDSA_EmptyContentFallsThroughToPath(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	priv, pub, gotPrivPath, gotPubPath, err := loadStakingMLDSA(v)
+	priv, pub, gotPrivPath, gotPubPath, err := loadStakingMLDSA(v, nil)
 	require.NoError(t, err)
 	require.NotNil(t, priv, "blank content must fall through to the path")
 	require.NotEmpty(t, pub, "blank content must fall through to the path")
@@ -109,7 +109,7 @@ func TestLoadStakingMLDSA_NothingSuppliedMints(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	priv, pub, privPath, pubPath, err := loadStakingMLDSA(v)
+	priv, pub, privPath, pubPath, err := loadStakingMLDSA(v, nil)
 	require.NoError(t, err)
 	require.NotNil(t, priv)
 	require.NotEmpty(t, pub)
@@ -126,7 +126,7 @@ func TestLoadStakingMLDSA_MintSurvivesRestart(t *testing.T) {
 	boot := func() ([]byte, []byte) {
 		v, err := BuildViper(BuildFlagSet(), []string{"--" + DataDirKey + "=" + dir})
 		require.NoError(t, err)
-		_, pub, privPath, _, err := loadStakingMLDSA(v)
+		_, pub, privPath, _, err := loadStakingMLDSA(v, nil)
 		require.NoError(t, err)
 		onDisk, err := os.ReadFile(privPath)
 		require.NoError(t, err)
@@ -156,7 +156,7 @@ func TestLoadStakingMLDSA_NamedButMissingDoesNotMint(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	priv, pub, _, _, err := loadStakingMLDSA(v)
+	priv, pub, _, _, err := loadStakingMLDSA(v, nil)
 	require.NoError(t, err)
 	require.Nil(t, priv)
 	require.Empty(t, pub)
@@ -177,7 +177,7 @@ func TestLoadStakingMLDSA_PrivOnlyIsFatal(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	_, _, _, _, err = loadStakingMLDSA(v)
+	_, _, _, _, err = loadStakingMLDSA(v, nil)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "both private and public key are required")
 }

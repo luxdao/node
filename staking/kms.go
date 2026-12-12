@@ -43,6 +43,14 @@ type KMSStakingKeys struct {
 	TLSKey    string `json:"tls_key"`    // PEM-encoded TLS private key
 	TLSCert   string `json:"tls_cert"`   // PEM-encoded TLS certificate
 	SignerKey string `json:"signer_key"` // BLS signer key (hex-encoded)
+
+	// Strict-PQ identity, present once the staker has one. PEM text of the
+	// same blocks a node reads from mldsa.key and mldsa.pub.
+	MLDSASecretKey string `json:"mldsa_secret_key"`
+	MLDSAPublicKey string `json:"mldsa_public_key"`
+	// PQBindings is the JSON array of grandfathering bindings for the whole
+	// genesis staker set. Public: it holds no key, only signatures.
+	PQBindings string `json:"pq_bindings"`
 }
 
 // KMS reads one staking secret. It is safe for concurrent use and keeps the

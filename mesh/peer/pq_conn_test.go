@@ -46,10 +46,10 @@ func runConnHandshake(t *testing.T, dialCfg, acceptCfg *HandshakeConfig, dialID,
 		// A peer that refuses the handshake drops the connection; without
 		// that, the other side sits on the handshake deadline instead.
 		defer acceptConn.Close()
-		nodeID, key, err := RunPQHandshakeConn(acceptConn, acceptCfg, acceptID, true /*isIngress*/, time.Second)
+		nodeID, key, err := RunPQHandshakeConn(acceptConn, acceptCfg, acceptID, true /*isIngress*/, time.Second, ids.EmptyNodeID)
 		out <- pqConnResult{nodeID, key, err}
 	}()
-	nodeID, key, err := RunPQHandshakeConn(dialConn, dialCfg, dialID, false /*isIngress*/, time.Second)
+	nodeID, key, err := RunPQHandshakeConn(dialConn, dialCfg, dialID, false /*isIngress*/, time.Second, ids.EmptyNodeID)
 	dialer := pqConnResult{nodeID, key, err}
 
 	select {
@@ -204,7 +204,7 @@ func TestPQConn_GarbageFromThePeerIsRefusedNotParsed(t *testing.T) {
 				time.Sleep(50 * time.Millisecond)
 			}()
 
-			nodeID, key, err := RunPQHandshakeConn(serverConn, cfg, boundIdentity(t), true /*isIngress*/, 100*time.Millisecond)
+			nodeID, key, err := RunPQHandshakeConn(serverConn, cfg, boundIdentity(t), true /*isIngress*/, 100*time.Millisecond, ids.EmptyNodeID)
 			require.Error(err, "hostile bytes must never produce a session")
 			require.Equal(ids.EmptyNodeID, nodeID)
 			require.Equal([32]byte{}, key)
@@ -226,7 +226,7 @@ func TestPQConn_DeadlineIsClearedForTheRestOfTheConnection(t *testing.T) {
 	tracked := &deadlineConn{}
 	// No peer on the other end, so this fails at the first read — the path
 	// that most easily forgets to clean up.
-	_, _, err := RunPQHandshakeConn(tracked, cfg, boundIdentity(t), true, time.Second)
+	_, _, err := RunPQHandshakeConn(tracked, cfg, boundIdentity(t), true, time.Second, ids.EmptyNodeID)
 	require.Error(err)
 	require.True(tracked.lastDeadline.IsZero(),
 		"the handshake must clear its deadline before handing the conn back")

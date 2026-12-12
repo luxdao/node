@@ -21,6 +21,7 @@ import (
 	"github.com/luxfi/node/mesh"
 	"github.com/luxfi/node/mesh/tracker"
 	"github.com/luxfi/node/network"
+	"github.com/luxfi/node/staking/binding"
 	"github.com/luxfi/node/trace"
 	"github.com/luxfi/node/upgrade"
 	// "github.com/luxfi/log" // Unused
@@ -99,8 +100,11 @@ type StakingConfig struct {
 	// publishes in its validator-set entry so peers can encapsulate to it
 	// for session-key establishment with no classical fallback. The
 	// HandshakeMLKEMPriv stays local to the pod.
-	StakingMLDSA       *mldsa.PrivateKey       `json:"-"`
-	StakingMLDSAPub    []byte                  `json:"-"`
+	StakingMLDSA    *mldsa.PrivateKey `json:"-"`
+	StakingMLDSAPub []byte            `json:"-"`
+	// Grandfather names the NodeID an ML-DSA key speaks for when that is a
+	// genesis staker's certificate NodeID. Nil on every other node.
+	Grandfather        *binding.Roster         `json:"-"`
 	HandshakeMLKEMPriv *mlkemcrypto.PrivateKey `json:"-"`
 	HandshakeMLKEMPub  []byte                  `json:"-"`
 	// File paths kept for log-line context, mirroring StakingKeyPath etc.
@@ -328,6 +332,11 @@ func (c *StakingConfig) IsStrictPQ() bool {
 // derives the wrong id for a strict-PQ chain.
 func (c *StakingConfig) DeriveNodeID(chainID ids.ID) (ids.NodeID, error) {
 	if c.IsStrictPQ() {
+		if chainID == ids.Empty {
+			if id, ok := c.Grandfather.Bound(c.StakingMLDSAPub); ok {
+				return id, nil
+			}
+		}
 		id, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(chainID, c.StakingMLDSAPub)
 		return id, err
 	}
@@ -349,6 +358,13 @@ func (c *StakingConfig) DeriveNodeID(chainID ids.ID) (ids.NodeID, error) {
 // byte is a primitive-mismatch gate.
 func (c *StakingConfig) DeriveTypedNodeID(chainID ids.ID) (ids.TypedNodeID, error) {
 	if c.IsStrictPQ() {
+		// A grandfathered staker's NodeID is its certificate's.
+		if _, ok := c.Grandfather.Bound(c.StakingMLDSAPub); ok && chainID == ids.Empty && c.StakingTLSCert.Leaf != nil {
+			return ids.TypedNodeIDFromCert(&ids.Certificate{
+				Raw:       c.StakingTLSCert.Leaf.Raw,
+				PublicKey: c.StakingTLSCert.Leaf.PublicKey,
+			}), nil
+		}
 		t, _, err := ids.TypedNodeIDFromMLDSA(
 			ids.NodeIDSchemeMLDSA65, chainID, c.StakingMLDSAPub)
 		return t, err

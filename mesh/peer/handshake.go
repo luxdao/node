@@ -13,6 +13,7 @@ import (
 
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/mesh/kem"
+	"github.com/luxfi/node/staking/binding"
 )
 
 // PQHandshake is the application-layer post-quantum handshake performed
@@ -217,6 +218,11 @@ type HandshakeConfig struct {
 	// IsForbiddenInPQMode() set. Also refuses any non-PQ scheme in
 	// non-classical positions.
 	ForbidClassicalKEM bool
+
+	// Roster resolves a presented ML-DSA key to the NodeID it speaks for when
+	// that is not the key's own: a genesis staker grandfathered onto this
+	// profile. Nil binds nothing.
+	Roster *binding.Roster
 }
 
 // Errors returned by the PQ handshake. Each names exactly one contract

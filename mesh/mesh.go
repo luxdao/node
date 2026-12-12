@@ -334,6 +334,10 @@ func NewNetwork(
 	// answers from the canonical fallback.
 	declaredStakers := 0
 
+	// declaredIDs are those validators' NodeIDs, whether or not their keys
+	// proved out: the set a grandfathering roster is allowed to name.
+	declaredIDs := set.NewSet[ids.NodeID](0)
+
 	// First, try to parse actual genesis bytes from node config using P-chain codec
 	if len(config.GenesisBytes) > 0 {
 		parsedGenesis, err := genesis.Parse(config.GenesisBytes)
@@ -350,6 +354,7 @@ func NewNetwork(
 				case *txs.AddPermissionlessValidatorTx:
 					validator := tx.Validator()
 					nodeID := validator.NodeID
+					declaredIDs.Add(nodeID)
 					weight := validator.Wght
 					if weight == 0 {
 						weight = 1
@@ -380,6 +385,7 @@ func NewNetwork(
 				case *txs.AddValidatorTx:
 					validator := tx.Validator()
 					nodeID := validator.NodeID
+					declaredIDs.Add(nodeID)
 					weight := validator.Wght
 					if weight == 0 {
 						weight = 1
@@ -435,6 +441,9 @@ func NewNetwork(
 		}
 		if err == nil && len(genesisConfig.InitialStakers) > 0 {
 			canonicalStakerCount = len(genesisConfig.InitialStakers)
+			for _, s := range genesisConfig.InitialStakers {
+				declaredIDs.Add(s.NodeID)
+			}
 			log.Info("using canonical genesis config for initial stakers",
 				zap.Int("count", canonicalStakerCount),
 			)
@@ -472,6 +481,25 @@ func NewNetwork(
 		log.Error(emptyValidatorSetReason(declaredStakers, canonicalStakerCount),
 			zap.Int("declared", declaredStakers),
 			zap.Int("canonicalDeclared", canonicalStakerCount),
+		)
+	}
+
+	// Grandfathering is for genesis stakers only, and only while a profile that
+	// needs it is on. A roster that names anyone else, or that is configured on
+	// a profile that never consults it, is a mistake to refuse now, not a
+	// binding to carry silently.
+	if config.Grandfather.Len() > 0 {
+		if !profileRequiresPQHandshake(config.SecurityProfile) {
+			return nil, fmt.Errorf("%d staker bindings are configured but this network's security profile does not use ML-DSA identities", config.Grandfather.Len())
+		}
+		if err := config.Grandfather.Restrict(declaredIDs); err != nil {
+			return nil, err
+		}
+		if bound, ok := config.Grandfather.Bound(config.StakingMLDSAPub); ok && bound != config.MyNodeID {
+			return nil, fmt.Errorf("this node's ML-DSA key is bound to %s but its NodeID is %s", bound, config.MyNodeID)
+		}
+		log.Warn("strict-PQ identities grandfathered onto genesis NodeIDs",
+			zap.Int("bindings", config.Grandfather.Len()),
 		)
 	}
 
@@ -604,6 +632,7 @@ func NewNetwork(
 			Profile:            peer.ProfileStrictPQ,
 			KEMScheme:          kemSessionScheme(config.SecurityProfile),
 			ForbidClassicalKEM: true,
+			Roster:             config.Grandfather,
 		}
 		peerConfig.PQLocalIdentity = pqIdent
 		// Loud on purpose. This is the line that explains a peer count
@@ -1882,6 +1911,7 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 			n.peerConfig.PQLocalIdentity,
 			isIngress,
 			n.peerConfig.MaxClockDifference,
+			nodeID,
 		)
 		if herr != nil {
 			_ = tlsConn.Close()
