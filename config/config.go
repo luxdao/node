@@ -740,11 +740,7 @@ func getStakingTLSCert(v *viper.Viper) (tls.Certificate, error) {
 	case v.IsSet(StakingTLSKeyContentKey) && v.IsSet(StakingCertContentKey):
 		return getStakingTLSCertFromFlag(v)
 	case v.IsSet(StakingKMSEndpointKey):
-		keys, err := staking.FetchFromKMS(staking.KMSConfig{
-			Endpoint:   v.GetString(StakingKMSEndpointKey),
-			SecretPath: v.GetString(StakingKMSSecretPathKey),
-			AuthToken:  v.GetString(StakingKMSTokenKey),
-		})
+		keys, err := fetchStakingKeys(v)
 		if err != nil {
 			return tls.Certificate{}, fmt.Errorf("fetching staking keys from KMS: %w", err)
 		}
@@ -764,6 +760,21 @@ func getStakingTLSCert(v *viper.Viper) (tls.Certificate, error) {
 		}
 		return cert, nil
 	}
+}
+
+// fetchStakingKeys reads the staking secret from Hanzo KMS.
+func fetchStakingKeys(v *viper.Viper) (*staking.KMSStakingKeys, error) {
+	k, err := staking.NewKMS(staking.KMSConfig{
+		Endpoint:        v.GetString(StakingKMSEndpointKey),
+		IAMEndpoint:     v.GetString(StakingKMSIAMEndpointKey),
+		CredentialsFile: getExpandedArg(v, StakingKMSCredentialsFileKey),
+		SecretPath:      v.GetString(StakingKMSSecretPathKey),
+		Env:             v.GetString(StakingKMSEnvKey),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return k.Fetch()
 }
 
 func getStakingSigner(v *viper.Viper) (bls.Signer, error) {
@@ -789,11 +800,7 @@ func getStakingSigner(v *viper.Viper) (bls.Signer, error) {
 	}
 
 	if v.IsSet(StakingKMSEndpointKey) {
-		keys, err := staking.FetchFromKMS(staking.KMSConfig{
-			Endpoint:   v.GetString(StakingKMSEndpointKey),
-			SecretPath: v.GetString(StakingKMSSecretPathKey),
-			AuthToken:  v.GetString(StakingKMSTokenKey),
-		})
+		keys, err := fetchStakingKeys(v)
 		if err != nil {
 			return nil, fmt.Errorf("fetching signer key from KMS: %w", err)
 		}

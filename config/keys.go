@@ -97,7 +97,9 @@ const (
 	StakingSignerKeyContentKey       = "staking-signer-key-file-content"
 	StakingKMSEndpointKey            = "staking-kms-endpoint"
 	StakingKMSSecretPathKey          = "staking-kms-secret-path"
-	StakingKMSTokenKey               = "staking-kms-token"
+	StakingKMSEnvKey                 = "staking-kms-env"
+	StakingKMSIAMEndpointKey         = "staking-kms-iam-endpoint"
+	StakingKMSCredentialsFileKey     = "staking-kms-credentials-file"
 	// Strict-PQ staking identity (FIPS 204 ML-DSA-65). When set, the node
 	// uses the ML-DSA-65 public key as the NodeID source via
 	// ids.NodeIDSchemeMLDSA65.DeriveMLDSA(chainID, pubKey), replacing the
