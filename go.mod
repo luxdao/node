@@ -49,7 +49,7 @@ require (
 	github.com/luxfi/container v0.2.2
 	github.com/luxfi/crypto v1.20.9
 	github.com/luxfi/database v1.21.5
-	github.com/luxfi/evm v1.104.69
+	github.com/luxfi/evm v1.104.71
 	github.com/luxfi/filesystem v0.0.1
 	github.com/luxfi/formatting v1.1.3
 	github.com/luxfi/genesis v1.16.25
@@ -67,7 +67,7 @@ require (
 	github.com/luxfi/mock v0.1.1
 	github.com/luxfi/net v0.1.1
 	github.com/luxfi/p2p v1.22.1
-	github.com/luxfi/precompile v0.19.31
+	github.com/luxfi/precompile v0.19.34
 	github.com/luxfi/proto v1.4.10
 	github.com/luxfi/resource v0.1.1
 	github.com/luxfi/rpc v1.1.0
