@@ -926,3 +926,26 @@ func (vm *VM) LockedHeight(ctx context.Context) (uint64, error) {
 	defer vm.lock.Unlock()
 	return vm.State.GetCurrentHeight(ctx)
 }
+
+// LockedTime is the P-chain's timestamp under the VM lock.
+func (vm *VM) LockedTime(context.Context) (time.Time, error) {
+	vm.lock.Lock()
+	defer vm.lock.Unlock()
+	return vm.state.GetTimestamp(), nil
+}
+
+// LockedStake is every primary-network validator's weight at height, under the
+// VM lock.
+func (vm *VM) LockedStake(ctx context.Context, height uint64) (map[ids.NodeID]uint64, error) {
+	vm.lock.Lock()
+	defer vm.lock.Unlock()
+	set, err := vm.State.GetValidatorSet(ctx, height, constants.PrimaryNetworkID)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[ids.NodeID]uint64, len(set))
+	for id, v := range set {
+		out[id] = v.Weight
+	}
+	return out, nil
+}

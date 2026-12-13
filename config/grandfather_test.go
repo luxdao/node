@@ -38,7 +38,7 @@ func TestLoadGrandfather(t *testing.T) {
 	require.NoError(t, err)
 	pub := key.PublicKey.Bytes()
 
-	b, err := binding.Sign(netID, staker.PrivateKey.(crypto.Signer), staker.Leaf.Raw, pub, 1000)
+	b, err := binding.Sign(netID, [32]byte{}, staker.PrivateKey.(crypto.Signer), staker.Leaf.Raw, pub, 1000)
 	require.NoError(t, err)
 	raw, err := json.Marshal([]binding.Binding{*b})
 	require.NoError(t, err)
@@ -136,7 +136,7 @@ func TestDeriveNodeID_Grandfathered(t *testing.T) {
 	key, err := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
 	require.NoError(t, err)
 	pub := key.PublicKey.Bytes()
-	b, err := binding.Sign(1, staker.PrivateKey.(crypto.Signer), staker.Leaf.Raw, pub, 1000)
+	b, err := binding.Sign(1, [32]byte{}, staker.PrivateKey.(crypto.Signer), staker.Leaf.Raw, pub, 1000)
 	require.NoError(t, err)
 	roster, err := binding.NewRoster(1, []binding.Binding{*b})
 	require.NoError(t, err)

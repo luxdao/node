@@ -2231,34 +2231,45 @@ const (
 	// bindingCheckFreq is how often connections made under a binding are
 	// measured against its sunset.
 	bindingCheckFreq = time.Minute
-	// bindingWarnWindow is how many P-chain blocks before a sunset the node
-	// starts saying so, every check, until it passes.
-	bindingWarnWindow = 1 << 17
+	// bindingWarnWindow is how long before a sunset the node starts saying so,
+	// every check, until it passes.
+	bindingWarnWindow = 90 * 24 * time.Hour
 )
 
-// checkBindings closes the connection of every peer whose binding has passed
-// its sunset, so that it must handshake again and is resolved as what it now
-// is, and warns while a sunset approaches. A validator that is still bound at
-// its sunset leaves the network, and with it its stake's weight.
+// checkBindings warns as a sunset approaches and, once it has passed, closes the
+// connection of every peer whose binding has ended so that it must handshake
+// again and is resolved as what it now is. While a third of the stake is still
+// bound the sunset does not take effect: it says so loudly, every check, and
+// closes nothing.
 func (n *mesh) checkBindings() {
-	height, attached, err := n.config.Grandfather.Height(n.onCloseCtx)
+	now, height, attached, err := n.config.Grandfather.Now(n.onCloseCtx)
 	if !attached || err != nil {
 		return
 	}
+	var held bool
+	var perMille int
 	for id, sunset := range n.config.Grandfather.Sunsets() {
 		switch {
-		case height >= sunset:
+		case !now.Before(sunset):
+			if held, perMille, err = n.config.Grandfather.Held(n.onCloseCtx, height); err != nil {
+				return
+			}
+			if held {
+				n.peerConfig.Log.Error("grandfathered binding is past its sunset but is KEPT: bound stake is at least a third of the total; migrate validators to their own ML-DSA NodeIDs",
+					zap.Stringer("nodeID", id), zap.Time("sunset", sunset), zap.Int("boundStakePerMille", perMille))
+				continue
+			}
 			n.peersLock.RLock()
 			p, ok := n.connectedPeers.GetByID(id)
 			n.peersLock.RUnlock()
 			if ok {
 				n.peerConfig.Log.Warn("grandfathered binding has ended; closing the connection",
-					zap.Stringer("nodeID", id), zap.Uint64("sunset", sunset), zap.Uint64("height", height))
+					zap.Stringer("nodeID", id), zap.Time("sunset", sunset))
 				p.StartClose()
 			}
-		case sunset-height <= bindingWarnWindow:
+		case sunset.Sub(now) <= bindingWarnWindow:
 			n.peerConfig.Log.Warn("grandfathered binding is about to end",
-				zap.Stringer("nodeID", id), zap.Uint64("sunset", sunset), zap.Uint64("blocksLeft", sunset-height))
+				zap.Stringer("nodeID", id), zap.Time("sunset", sunset), zap.Duration("timeLeft", sunset.Sub(now)))
 		}
 	}
 }

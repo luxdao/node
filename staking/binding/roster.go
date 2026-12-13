@@ -10,7 +10,9 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/luxfi/ids"
 	"github.com/luxfi/math/set"
@@ -20,27 +22,45 @@ var (
 	ErrDuplicateNodeID = errors.New("binding: two ML-DSA keys bound to one NodeID")
 	ErrDuplicateKey    = errors.New("binding: one ML-DSA key bound to two NodeIDs")
 	ErrNotAStaker      = errors.New("binding: NodeID is not a genesis staker")
+	ErrUnpinned        = errors.New("binding: roster has not been checked against this node's genesis")
 )
+
+// Chain is what the roster needs from the P-chain it is attached to. Each call
+// is made under the P-chain's own lock.
+type Chain struct {
+	// Time is the P-chain's current timestamp.
+	Time func(context.Context) (time.Time, error)
+	// Height is the P-chain's current height.
+	Height func(context.Context) (uint64, error)
+	// Stake is every primary-network validator's weight at a height.
+	Stake func(ctx context.Context, height uint64) (map[ids.NodeID]uint64, error)
+}
 
 // Roster is the full set of bindings a node trusts. Every node holds every
 // binding, so a peer's key resolves with no wire change and no per-peer proof.
 // A nil *Roster binds nothing.
 //
-// A binding ends at its sunset height and at nothing else. Staking a NodeID
-// proves nothing about its key (anyone may stake under any NodeID), so no chain
-// state may end a binding or the stake that ends it would be a weapon. A
-// validator that moves to its own ML-DSA NodeID does so with a NEW key and a new
-// node; the bound key keeps speaking for the certificate NodeID until sunset.
+// A binding ends at its sunset time, on the P-chain's clock so a halted chain
+// cannot expire it, and not while a third of the stake is still bound: the
+// sunset must not be able to halt the network it was meant to migrate. Staking
+// a NodeID proves nothing about its key, so no other chain state ends a binding.
 type Roster struct {
 	networkID uint32
+	genesis   atomic.Pointer[[32]byte]
 	byKey     map[string]*Binding
 	byNode    map[ids.NodeID]*Binding
-	height    atomic.Pointer[func(context.Context) (uint64, error)]
+	chain     atomic.Pointer[Chain]
 	digest    [32]byte
+
+	heldMu     sync.Mutex
+	heldHeight uint64
+	held       bool
+	heldOK     bool
 }
 
-// NewRoster verifies every binding for networkID and refuses a roster in which
-// one NodeID has two keys or one key has two NodeIDs.
+// NewRoster refuses a roster in which one NodeID has two keys or one key has two
+// NodeIDs. It cannot check signatures: those commit to the genesis, which a node
+// has only after it loads it. Pin does that, and a roster is unusable before it.
 func NewRoster(networkID uint32, bs []Binding) (*Roster, error) {
 	r := &Roster{
 		networkID: networkID,
@@ -49,8 +69,11 @@ func NewRoster(networkID uint32, bs []Binding) (*Roster, error) {
 	}
 	for i := range bs {
 		b := &bs[i]
-		if err := b.Verify(networkID); err != nil {
-			return nil, fmt.Errorf("binding %s: %w", b.NodeID, err)
+		if b.NetworkID != networkID {
+			return nil, fmt.Errorf("binding %s: signed for network %d, this is %d", b.NodeID, b.NetworkID, networkID)
+		}
+		if len(b.MLDSA) != PublicKeySize {
+			return nil, fmt.Errorf("binding %s: %w: %d bytes", b.NodeID, ErrBadKey, len(b.MLDSA))
 		}
 		if _, dup := r.byNode[b.NodeID]; dup {
 			return nil, fmt.Errorf("%w: %s", ErrDuplicateNodeID, b.NodeID)
@@ -63,6 +86,21 @@ func NewRoster(networkID uint32, bs []Binding) (*Roster, error) {
 	}
 	r.digest = digest(bs)
 	return r, nil
+}
+
+// Pin verifies every binding against the genesis this node runs and arms the
+// roster. A binding signed for any other genesis refuses the node.
+func (r *Roster) Pin(genesis [32]byte) error {
+	if r == nil {
+		return nil
+	}
+	for _, b := range r.byNode {
+		if err := b.Verify(r.networkID, genesis); err != nil {
+			return fmt.Errorf("binding %s: %w", b.NodeID, err)
+		}
+	}
+	r.genesis.Store(&genesis)
+	return nil
 }
 
 // Digest commits to every binding in the roster, in NodeID order. Two nodes
@@ -103,37 +141,79 @@ func (r *Roster) Restrict(stakers set.Set[ids.NodeID]) error {
 	return nil
 }
 
-// Attach gives the roster the P-chain's height. Until then a binding is live;
-// the P-chain is not running to say otherwise, and nothing that finalizes a
-// block runs before it.
-func (r *Roster) Attach(height func(context.Context) (uint64, error)) {
+// Attach gives the roster the P-chain. Until then a binding is live; the
+// P-chain is not running to say otherwise, and nothing that finalizes a block
+// runs before it.
+func (r *Roster) Attach(c Chain) {
 	if r != nil {
-		r.height.Store(&height)
+		r.chain.Store(&c)
 	}
 }
 
-// Height is the P-chain height once attached.
-func (r *Roster) Height(ctx context.Context) (uint64, bool, error) {
+// Now is the P-chain's time and height once attached.
+func (r *Roster) Now(ctx context.Context) (t time.Time, height uint64, attached bool, err error) {
 	if r == nil {
-		return 0, false, nil
+		return time.Time{}, 0, false, nil
 	}
-	f := r.height.Load()
-	if f == nil {
-		return 0, false, nil
+	c := r.chain.Load()
+	if c == nil {
+		return time.Time{}, 0, false, nil
 	}
-	h, err := (*f)(ctx)
-	return h, true, err
+	if t, err = c.Time(ctx); err != nil {
+		return t, 0, true, fmt.Errorf("binding: P-chain time: %w", err)
+	}
+	if height, err = c.Height(ctx); err != nil {
+		return t, 0, true, fmt.Errorf("binding: P-chain height: %w", err)
+	}
+	return t, height, true, nil
 }
 
-// Sunsets lists every binding's NodeID and sunset height.
-func (r *Roster) Sunsets() map[ids.NodeID]uint64 {
-	out := make(map[ids.NodeID]uint64, r.Len())
+// Sunsets lists every binding's NodeID and sunset time.
+func (r *Roster) Sunsets() map[ids.NodeID]time.Time {
+	out := make(map[ids.NodeID]time.Time, r.Len())
 	if r != nil {
 		for id, b := range r.byNode {
-			out[id] = b.Sunset
+			out[id] = time.Unix(b.Sunset, 0).UTC()
 		}
 	}
 	return out
+}
+
+// Held reports whether the bound stake at height is at least a third of the
+// total, in which case no sunset takes effect, with that fraction in parts per
+// thousand of the total. The answer is a function of the chain at height alone,
+// so every node gives a block the same one.
+func (r *Roster) Held(ctx context.Context, height uint64) (held bool, boundPerMille int, err error) {
+	if r == nil {
+		return false, 0, nil
+	}
+	c := r.chain.Load()
+	if c == nil {
+		return true, 1000, nil
+	}
+	r.heldMu.Lock()
+	defer r.heldMu.Unlock()
+	if r.heldOK && r.heldHeight == height {
+		return r.held, 0, nil
+	}
+	stake, err := c.Stake(ctx, height)
+	if err != nil {
+		return false, 0, fmt.Errorf("binding: validator stake at %d: %w", height, err)
+	}
+	var total, bound uint64
+	for id, w := range stake {
+		total += w
+		if _, ok := r.byNode[id]; ok {
+			bound += w
+		}
+	}
+	// bound*3 >= total, without overflow.
+	held = total > 0 && bound >= (total+2)/3
+	if total > 0 {
+		boundPerMille = int(bound * 1000 / total)
+	}
+	r.heldHeight, r.held, r.heldOK = height, held, true
+	return held, boundPerMille, nil
 }
 
 // Key is the ML-DSA key bound to a NodeID.
@@ -172,21 +252,25 @@ func (r *Roster) Bound(mldsa []byte) (ids.NodeID, bool) {
 // roster names: any other peer resolves without touching it.
 func (r *Roster) Resolve(ctx context.Context, mldsa []byte) (ids.NodeID, bool, error) {
 	if r == nil || r.byKey[string(mldsa)] == nil {
-		return r.ResolveAt(ctx, mldsa, 0)
+		return r.ResolveAt(ctx, mldsa, time.Time{}, 0)
 	}
-	height, _, err := r.Height(ctx)
+	now, height, attached, err := r.Now(ctx)
 	if err != nil {
-		return ids.EmptyNodeID, false, fmt.Errorf("binding: P-chain height: %w", err)
+		return ids.EmptyNodeID, false, err
 	}
-	return r.ResolveAt(ctx, mldsa, height)
+	if !attached {
+		return r.ResolveAt(ctx, mldsa, time.Time{}, 0)
+	}
+	return r.ResolveAt(ctx, mldsa, now, height)
 }
 
-// ResolveAt is Resolve at a given P-chain height; a block resolves its proposer
-// at the height its proposer was elected from, so every node answers alike. A
-// key resolves to its own ML-DSA NodeID unless a binding names it and height is
-// below the binding's sunset, and then to the bound NodeID. Height 0 is "no
-// chain yet": the binding stands.
-func (r *Roster) ResolveAt(_ context.Context, mldsa []byte, height uint64) (ids.NodeID, bool, error) {
+// ResolveAt is Resolve at a given P-chain time and height; a block resolves its
+// proposer at its own timestamp and the height its proposer was elected from, so
+// every node answers alike. A key resolves to its own ML-DSA NodeID unless a
+// binding names it, and then to the bound NodeID until the sunset, and past it
+// for as long as a third of the stake is still bound. A zero time is "no chain
+// yet": the binding stands. An unpinned roster resolves nothing.
+func (r *Roster) ResolveAt(ctx context.Context, mldsa []byte, at time.Time, height uint64) (ids.NodeID, bool, error) {
 	own, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, mldsa)
 	if err != nil {
 		return ids.EmptyNodeID, false, err
@@ -195,8 +279,21 @@ func (r *Roster) ResolveAt(_ context.Context, mldsa []byte, height uint64) (ids.
 		return own, false, nil
 	}
 	b, ok := r.byKey[string(mldsa)]
-	if !ok || (height != 0 && height >= b.Sunset) {
+	if !ok {
 		return own, false, nil
 	}
-	return b.NodeID, true, nil
+	if r.genesis.Load() == nil {
+		return ids.EmptyNodeID, false, ErrUnpinned
+	}
+	if at.IsZero() || at.Before(time.Unix(b.Sunset, 0)) {
+		return b.NodeID, true, nil
+	}
+	held, _, err := r.Held(ctx, height)
+	if err != nil {
+		return ids.EmptyNodeID, false, err
+	}
+	if held {
+		return b.NodeID, true, nil
+	}
+	return own, false, nil
 }

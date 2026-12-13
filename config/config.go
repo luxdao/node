@@ -2100,6 +2100,10 @@ func GetNodeConfig(v *viper.Viper) (node.Config, error) {
 	if err != nil {
 		return node.Config{}, fmt.Errorf("unable to load genesis file: %w", err)
 	}
+	// The bindings commit to this genesis; a roster for any other refuses the node.
+	if err := nodeConfig.StakingConfig.Grandfather.Pin(sha256.Sum256(nodeConfig.GenesisBytes)); err != nil {
+		return node.Config{}, fmt.Errorf("staker bindings do not belong to this genesis: %w", err)
+	}
 
 	// StateSync Configs
 	nodeConfig.StateSyncConfig, err = getStateSyncConfig(v)

@@ -1504,13 +1504,13 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 			if vdrState, ok := vmImpl.(validators.State); ok {
 				m.validatorState = vdrState
 				// The roster now has the P-chain's height to read a sunset against.
-				height := vdrState.GetCurrentHeight
-				if locked, ok := vmImpl.(interface {
+				if pv, ok := vmImpl.(interface {
 					LockedHeight(context.Context) (uint64, error)
+					LockedTime(context.Context) (time.Time, error)
+					LockedStake(context.Context, uint64) (map[ids.NodeID]uint64, error)
 				}); ok {
-					height = locked.LockedHeight // the network layer must not race block acceptance
+					m.Grandfather.Attach(binding.Chain{Time: pv.LockedTime, Height: pv.LockedHeight, Stake: pv.LockedStake})
 				}
-				m.Grandfather.Attach(height)
 				chainLog.Info("published P-Chain height-indexed validator state to chain manager",
 					log.Stringer("chainID", chainParams.ID))
 			} else {

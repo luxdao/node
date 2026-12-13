@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto"
 	"crypto/rand"
+	"github.com/luxfi/node/staking/binding/bindingtest"
 	"testing"
 	"time"
 
@@ -29,35 +30,46 @@ func TestProposerOf_Grandfathered(t *testing.T) {
 	key, err := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
 	require.NoError(t, err)
 	pub := key.PublicKey.Bytes()
-	b, err := binding.Sign(1, cert.PrivateKey.(crypto.Signer), cert.Leaf.Raw, pub, 100)
+	b, err := binding.Sign(1, bindingtest.Genesis, cert.PrivateKey.(crypto.Signer), cert.Leaf.Raw, pub, 100)
 	require.NoError(t, err)
 	roster, err := binding.NewRoster(1, []binding.Binding{*b})
 	require.NoError(t, err)
+	require.NoError(t, roster.Pin(bindingtest.Genesis))
+	held := false
+	roster.Attach(bindingtest.Chain(roster, func() time.Time { return bindingtest.Unix(0) }, func() bool { return held }))
 	own, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, pub)
 	require.NoError(t, err)
 
-	blk, err := statelessblock.BuildMLDSA(ids.GenerateTestID(), time.Unix(1, 0), 7, statelessblock.Epoch{}, pub, []byte("inner"), ids.GenerateTestID(), key)
-	require.NoError(t, err)
-	require.Equal(t, own, blk.Proposer(), "the block itself only knows the key's NodeID")
+	build := func(at int64) statelessblock.SignedBlock {
+		blk, err := statelessblock.BuildMLDSA(ids.GenerateTestID(), time.Unix(at, 0), 7, statelessblock.Epoch{}, pub, []byte("inner"), ids.GenerateTestID(), key)
+		require.NoError(t, err)
+		return blk
+	}
+	early, late := build(99), build(100)
+	require.Equal(t, own, early.Proposer(), "the block itself only knows the key's NodeID")
 
 	vm := &VM{Config: Config{Grandfather: roster}}
 
-	got, err := vm.proposerOf(ctx, blk, 99)
+	// A block is read at its own timestamp, whatever the node's clock says.
+	got, err := vm.proposerOf(ctx, early, 5)
 	require.NoError(t, err)
 	require.Equal(t, b.NodeID, got, "bound, in force")
 
-	got, err = vm.proposerOf(ctx, blk, 100)
+	got, err = vm.proposerOf(ctx, late, 5)
 	require.NoError(t, err)
-	require.Equal(t, own, got, "sunset")
+	require.Equal(t, own, got, "sunset, bound stake under a third")
 
-	// Staking under the key's own NodeID proves nothing about the key and
-	// changes nothing here: the vm has no validator set to ask.
-	got, err = vm.proposerOf(ctx, blk, 5)
+	held = true
+	r2, _ := binding.NewRoster(1, []binding.Binding{*b})
+	require.NoError(t, r2.Pin(bindingtest.Genesis))
+	r2.Attach(bindingtest.Chain(r2, func() time.Time { return bindingtest.Unix(0) }, func() bool { return held }))
+	vm.Grandfather = r2
+	got, err = vm.proposerOf(ctx, late, 6)
 	require.NoError(t, err)
-	require.Equal(t, b.NodeID, got)
+	require.Equal(t, b.NodeID, got, "past the sunset but a third of the stake is still bound")
 
 	vm.Grandfather = nil
-	got, err = vm.proposerOf(ctx, blk, 5)
+	got, err = vm.proposerOf(ctx, early, 5)
 	require.NoError(t, err)
 	require.Equal(t, own, got, "no roster, no grandfathering")
 }
