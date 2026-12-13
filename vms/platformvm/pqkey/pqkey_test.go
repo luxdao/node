@@ -161,3 +161,54 @@ func TestMergeAppliesTheBindingSunset(t *testing.T) {
 	_, ok = mk(true, nil, nil).PQKeyOf(n, 1)
 	require.False(ok, "no clock fails closed")
 }
+
+func TestDerivedRegistrationClauses(t *testing.T) {
+	c, err := staking.NewTLSCert()
+	require.NoError(t, err)
+	sk := mustKey(t)
+
+	d, err := Derive(7, sk)
+	require.NoError(t, err)
+	require.True(t, d.Derived())
+	require.NoError(t, d.Verify())
+
+	cp := func() *Registration {
+		r := *d
+		r.Key, r.PoP = append([]byte(nil), d.Key...), append([]byte(nil), d.PoP...)
+		return &r
+	}
+
+	mixed := cp()
+	mixed.Cert, mixed.CertSig = c.Leaf.Raw, []byte{1}
+	require.ErrorIs(t, mixed.Verify(), ErrMixedBinding, "cert fields on the derived path")
+
+	other := cp()
+	other.NodeID = ids.GenerateTestNodeID()
+	other.PoP, err = Prove(sk, other)
+	require.NoError(t, err)
+	require.ErrorIs(t, other.Verify(), ErrNotDerived, "a NodeID the key does not derive, with no certificate")
+
+	replay := cp()
+	replay.NetworkID = 8
+	require.ErrorIs(t, replay.Verify(), ErrBadPoP, "the proof is bound to its network")
+
+	// A classical staker cannot claim a derived identity through the cert path:
+	// its certificate hashes to a different NodeID than the key derives.
+	signer := c.PrivateKey.(crypto.Signer)
+	cls, err := Sign(7, signer, c.Leaf.Raw, sk)
+	require.NoError(t, err)
+	require.False(t, cls.Derived())
+	steal := *cls
+	steal.NodeID = d.NodeID
+	steal.PoP, err = Prove(sk, &steal)
+	require.NoError(t, err)
+	require.ErrorIs(t, steal.Verify(), ErrMixedBinding, "a derived NodeID is never claimable through a certificate")
+
+	// And a derived staker cannot be taken over with a cert-path registration.
+	foreign := mustKey(t)
+	takeover := &Registration{NetworkID: 7, NodeID: d.NodeID, Key: foreign.PublicKey.Bytes(), Cert: c.Leaf.Raw}
+	takeover.PoP, err = Prove(foreign, takeover)
+	require.NoError(t, err)
+	takeover.CertSig = []byte{1}
+	require.ErrorIs(t, takeover.Verify(), ErrNodeIDMismatch)
+}

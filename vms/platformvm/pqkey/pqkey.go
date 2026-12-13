@@ -39,6 +39,8 @@ var (
 	ErrBadPoP         = errors.New("pqkey: key did not sign its own registration")
 	ErrNodeIDMismatch = errors.New("pqkey: NodeID is not the hash of the certificate")
 	ErrBadCertSig     = errors.New("pqkey: staking certificate key did not sign this registration")
+	ErrMixedBinding   = errors.New("pqkey: NodeID is derived from the key, so certificate fields must be empty")
+	ErrNotDerived     = errors.New("pqkey: no certificate and NodeID is not derived from the key")
 )
 
 // Source is the merged view of NodeID to ML-DSA key.
@@ -112,15 +114,18 @@ func (m merged) PQKeyOf(nodeID ids.NodeID, height uint64) ([]byte, bool) {
 	return nil, false
 }
 
-// Registration is what a staker signs twice, once with the key it registers
-// and once with its staking certificate key, to bind the key to its NodeID.
+// Registration binds a key to a NodeID by exactly one of two paths. A classical
+// NodeID is the hash of the staking certificate, and the certificate key signs
+// the registration too (Cert, CertSig). A native post-quantum NodeID is derived
+// from the key itself, so the key's proof of possession is the whole binding and
+// Cert and CertSig must be empty.
 type Registration struct {
 	NetworkID uint32
 	NodeID    ids.NodeID
 	Key       []byte // ML-DSA-65 public key
 	PoP       []byte // Key's signature over Message, context popCtx
-	Cert      []byte // DER staking certificate; NodeID = hash(Cert)
-	CertSig   []byte // certificate key's signature over Message
+	Cert      []byte // DER staking certificate; NodeID = hash(Cert); empty on the derived path
+	CertSig   []byte // certificate key's signature over Message; empty on the derived path
 }
 
 // Message is the signed byte string; every field is fixed-width.
@@ -132,9 +137,15 @@ func (r *Registration) Message() []byte {
 	return append(m, r.Key...)
 }
 
+// Derived reports whether NodeID is the ML-DSA-derived identity of Key.
+func (r *Registration) Derived() bool {
+	own, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, r.Key)
+	return err == nil && own == r.NodeID
+}
+
 // Verify checks the registration stands on its own: the key is a key, it signed
-// the registration, and the NodeID's certificate key signed it too. It reads no
-// chain state.
+// the registration, and exactly one binding path ties it to the NodeID. It reads
+// no chain state.
 func (r *Registration) Verify() error {
 	if len(r.Key) != KeyLen {
 		return fmt.Errorf("%w: %d bytes", ErrBadKey, len(r.Key))
@@ -147,6 +158,16 @@ func (r *Registration) Verify() error {
 	if len(r.PoP) != PoPLen || !pub.VerifySignatureCtx(msg, r.PoP, popCtx) {
 		return ErrBadPoP
 	}
+	hasCert := len(r.Cert) != 0 || len(r.CertSig) != 0
+	if r.Derived() {
+		if hasCert {
+			return ErrMixedBinding
+		}
+		return nil
+	}
+	if !hasCert {
+		return ErrNotDerived
+	}
 	cert, err := staking.ParseCertificate(r.Cert)
 	if err != nil {
 		return fmt.Errorf("pqkey: parse certificate: %w", err)
@@ -158,6 +179,20 @@ func (r *Registration) Verify() error {
 		return fmt.Errorf("%w: %v", ErrBadCertSig, err)
 	}
 	return nil
+}
+
+// Derive builds the registration of sk's public key under its own derived
+// NodeID: no certificate involved.
+func Derive(networkID uint32, sk *mldsa.PrivateKey) (*Registration, error) {
+	own, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, sk.PublicKey.Bytes())
+	if err != nil {
+		return nil, fmt.Errorf("pqkey: derive: %w", err)
+	}
+	r := &Registration{NetworkID: networkID, NodeID: own, Key: sk.PublicKey.Bytes()}
+	if r.PoP, err = Prove(sk, r); err != nil {
+		return nil, fmt.Errorf("pqkey: prove: %w", err)
+	}
+	return r, r.Verify()
 }
 
 // Sign builds the registration of sk's public key under the NodeID of cert.

@@ -17,15 +17,15 @@ import (
 var (
 	_ UnsignedTx = (*RegisterPQKeyTx)(nil)
 
-	ErrBadPQKeyLength = errors.New("pq key must be an ML-DSA-65 public key")
-	ErrBadPQPoPLength = errors.New("pq proof of possession must be an ML-DSA-65 signature")
-	ErrNoCertificate  = errors.New("pq key registration needs the staking certificate and its signature")
+	ErrBadPQKeyLength     = errors.New("pq key must be an ML-DSA-65 public key")
+	ErrBadPQPoPLength     = errors.New("pq proof of possession must be an ML-DSA-65 signature")
+	ErrPartialCertificate = errors.New("pq key registration: certificate and its signature are both set or both empty")
 )
 
 // RegisterPQKeyTx binds an ML-DSA-65 key to a staker NodeID. It is a spending
 // tx (the envelope pays the fee); the delta fields are the key, its proof of
-// possession, and the staking certificate key's signature, checked by
-// pqkey.Registration.
+// possession, and either the staking certificate with its key's signature or,
+// for a NodeID derived from the key, neither; pqkey.Registration checks which.
 //
 // Wire: zap header + object{ envelope@0..76, NodeID:20B@77, Key:ptr@97,
 // PoP:ptr@105, Cert:ptr@113, CertSig:ptr@121 } (kind=kindRegisterPQKey).
@@ -94,8 +94,8 @@ func (tx *RegisterPQKeyTx) SyntacticVerify(rt *runtime.Runtime) error {
 		return fmt.Errorf("%w: %d bytes", ErrBadPQKeyLength, len(tx.root().Bytes(offRegKey)))
 	case len(tx.root().Bytes(offRegPoP)) != mldsafx.MLDSA65SigLen:
 		return fmt.Errorf("%w: %d bytes", ErrBadPQPoPLength, len(tx.root().Bytes(offRegPoP)))
-	case len(tx.root().Bytes(offRegCert)) == 0 || len(tx.root().Bytes(offRegCertSig)) == 0:
-		return ErrNoCertificate
+	case (len(tx.root().Bytes(offRegCert)) == 0) != (len(tx.root().Bytes(offRegCertSig)) == 0):
+		return ErrPartialCertificate
 	}
 	return verifyBaseTx(tx.baseTx(), rt)
 }

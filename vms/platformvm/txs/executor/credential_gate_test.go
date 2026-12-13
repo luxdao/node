@@ -275,3 +275,30 @@ func TestRegisterPQKeyNamesTheClause(t *testing.T) {
 		require.ErrorIs(t, h.run(btx, h.diff(midway, []*state.Staker{staker}, nil)), pqkey.ErrBadPoP)
 	})
 }
+
+func TestRegisterDerivedNodeIDNamesTheClause(t *testing.T) {
+	h := newHarness(t, nil)
+	sk, err := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
+	require.NoError(t, err)
+	reg, err := pqkey.Derive(testNetwork, sk)
+	require.NoError(t, err)
+	build := func(cert, certSig []byte) *txs.Tx {
+		u, err := txs.NewRegisterPQKeyTx(&lux.BaseTx{NetworkID: testNetwork, BlockchainID: h.chain, Ins: []*lux.TransferableInput{h.in()}, Outs: []*lux.TransferableOutput{h.classicalOut()}},
+			reg.NodeID, reg.Key, reg.PoP, cert, certSig)
+		require.NoError(t, err)
+		tx := &txs.Tx{Unsigned: u, Creds: []verify.Verifiable{classicalCred()}}
+		require.NoError(t, tx.Initialize())
+		return tx
+	}
+	staker := &state.Staker{NodeID: reg.NodeID, ChainID: constants.PrimaryNetworkID, Weight: 1}
+
+	d := h.diff(midway, []*state.Staker{staker}, nil)
+	d.EXPECT().GetCurrentValidator(constants.PrimaryNetworkID, reg.NodeID).Return(staker, nil)
+	d.EXPECT().PutPQKey(reg.NodeID, reg.Key)
+	require.NoError(t, h.run(build(nil, nil), d), "a derived staker registers with the proof alone")
+
+	c, err := staking.NewTLSCert()
+	require.NoError(t, err)
+	require.ErrorIs(t, h.run(build(c.Leaf.Raw, []byte{1}), h.diff(midway, []*state.Staker{staker}, nil)), pqkey.ErrMixedBinding)
+	require.ErrorIs(t, h.run(build(c.Leaf.Raw, nil), h.diff(midway, []*state.Staker{staker}, nil)), txs.ErrPartialCertificate)
+}
