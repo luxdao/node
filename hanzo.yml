@@ -1,14 +1,15 @@
 # Hanzo CI/CD for luxfi/node: .github/workflows/cicd.yml imports hanzoai/ci,
 # which reads this file. The build door builds the image, one BuildKit Job per
 # platform (native amd64 + arm64), and joins them under one manifest index.
-# A v* tag publishes ghcr.io/luxfi/node:<tag>; no branch tag. (hanzoai/ci's imgtags
-# also writes :latest on a release; deploy pins stay semver.)
+# A v* tag publishes ghcr.io/luxfi/node with four tags: :<tag>, :<semver without
+# v>, :sha-<short7> and :latest (hanzoai/ci's imgtags writes :latest on every
+# release; deploy pins stay semver). No branch tag.
 #
 # No `args:`: GO_VERSION, ACCEL_VERSION, CEVM_VERSION, DEX_REF are the
 # Dockerfile's own pinned defaults, so the tagged tree is the whole input.
 # The Dockerfile keeps its optional `ghtok` BuildKit secret mount. luxfi
-# repositories are NOT readable anonymously (github.com answers 404 without a
-# credential), and luxd's module graph, the dex clone and the lux-accel and
+# repositories are NOT readable anonymously (git against github.com/luxfi answers
+# 401; the web and API answer 404), and luxd's module graph, the dex clone and the lux-accel and
 # cevm releases all live there or in private orgs. A build therefore needs a
 # read credential for github.com/luxfi mounted as `ghtok`. The build door
 # carries no such secret today, so a delegated build of this image is expected
