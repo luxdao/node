@@ -40,7 +40,7 @@ require (
 	github.com/luxfi/address v1.1.1
 	github.com/luxfi/api v1.1.14
 	github.com/luxfi/atomic v1.0.0
-	github.com/luxfi/chains v1.7.60
+	github.com/luxfi/chains v1.7.61
 	github.com/luxfi/codec v1.2.1
 	github.com/luxfi/compress v0.1.1
 	github.com/luxfi/concurrent v0.1.1
