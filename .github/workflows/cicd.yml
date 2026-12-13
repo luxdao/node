@@ -5,8 +5,10 @@ name: CI/CD
 # build door, one BuildKit Job per platform, so amd64 and arm64 both build
 # natively. The gate (build, vet, tests) runs on linux-amd64 in both modes.
 #
-# Only a v* tag publishes. A pull request runs the gate and builds nothing a
-# registry sees; a branch push runs nothing, so no branch name becomes an image.
+# Only a v* tag publishes. A pull request runs the gate and publishes nothing; a
+# branch push runs nothing. There is no manual dispatch: a dispatch from any
+# branch would publish the next patch semver from unreleased code, and one on an
+# existing tag would rebuild and overwrite it.
 #
 # The pin below is a commit (v2.1.30), not the moving v2: build.yml reads the
 # pin from this uses: line and fetches its own tools at that same ref, so the
@@ -24,7 +26,6 @@ on:
   push:
     tags: ['v*']
   pull_request:
-  workflow_dispatch:
 
 concurrency:
   group: cicd-${{ github.ref }}

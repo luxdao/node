@@ -225,15 +225,18 @@ RUN . ./build_env.sh && \
         -o /build/build/luxd ./cmd/luxd && \
     /build/build/luxd --version
 
-# ============= C-Chain repair tool ================
-# The C-Chain runs in-process: node/vms.go registers evm.Factory, and
-# vms/registry Reload skips every plugin file whose VM ID already has a
-# factory, so a plugin binary at the EVM ID would never be loaded. No EVM
-# plugin is built. repair-cchain, the fail-closed offline tool that reconciles
-# a legacy pre-certification accepted tip, is built from the module graph luxd
-# itself links (go.mod's luxfi/evm pin), so tool and chain cannot drift apart.
-# It is inert during normal startup; run it from an init container while luxd
-# is stopped.
+# ============= EVM plugin + C-Chain repair tool ================
+# The C-Chain itself runs in-process: node/vms.go registers evm.Factory, and
+# vms/registry Reload skips a plugin file whose VM ID already has a factory, so
+# THIS file is never loaded as the C-Chain. It is baked because app chains use
+# an EVM VM that is not registered in-process (VM ID ag3GReYP..., hanzo, zoo,
+# pars, spc, osage): the deploy's startup copies this file to that ID in the
+# plugin directory. It is built from the luxfi/evm pin luxd links, so plugin and
+# node share one vm/api line.
+#
+# repair-cchain, the fail-closed offline tool that reconciles a legacy
+# pre-certification accepted tip, builds from the same pin. It is inert during
+# normal startup; run it from an init container while luxd is stopped.
 #
 # Seam pin assertion: atomiczap.Apply refuses a database batch across the
 # process boundary (ErrBatchUnsupported), so the evm source this image links
@@ -242,120 +245,16 @@ RUN . ./build_env.sh && \
 # engine. Its D-Chain twin sits at the dex build.
 RUN --mount=type=cache,target=/root/.cache/go-build \
     . /build/build_env.sh && \
-    GOARCH=$(echo ${TARGETPLATFORM} | cut -d / -f2) \
-    CGO_ENABLED=0 GOFLAGS=-mod=mod GOWORK=off \
+    mkdir -p /luxd/build/plugins && \
+    export GOARCH=$(echo ${TARGETPLATFORM} | cut -d / -f2) CGO_ENABLED=0 GOFLAGS=-mod=mod GOWORK=off && \
+    go build -trimpath -ldflags="-s -w" -o /luxd/build/plugins/mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6 github.com/luxfi/evm/plugin && \
     go build -trimpath -ldflags="-s -w" -o /luxd/build/repair-cchain github.com/luxfi/evm/cmd/repair-cchain && \
-    chmod +x /luxd/build/repair-cchain && \
-    EVM_DIR="$(GOFLAGS=-mod=mod GOWORK=off go list -m -f '{{.Dir}}' github.com/luxfi/evm)" && \
+    chmod +x /luxd/build/plugins/mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6 /luxd/build/repair-cchain && \
+    EVM_DIR="$(go list -m -f '{{.Dir}}' github.com/luxfi/evm)" && \
     grep -qE 'atomicSM\.Apply\(atomicReqs\)' "${EVM_DIR}/plugin/evm/block.go" \
         || { echo "FATAL: linked luxfi/evm has no batch-less 'atomicSM.Apply(atomicReqs)' in plugin/evm/block.go. A pin below the fix halts the chain on the first atomic op."; exit 1; } && \
     ! grep -nE '\.Apply\([^)]+,' "${EVM_DIR}/plugin/evm/block.go" \
         || { echo "FATAL: linked luxfi/evm passes a second argument to Apply; atomiczap refuses a batch across the process boundary (ErrBatchUnsupported)."; exit 1; }
-
-
-# ============= Chain VM Plugin Stage ================
-# Build the 10 chain VM plugins that github.com/luxfi/chains implements.
-#
-# The D-Chain is NOT among them. Its slot is filled by luxfi/dex cmd/dexd in the
-# next stage, so dexvm is absent from both the table and the build list below. A
-# slot holds one binary: adding a D build here would not add a fallback, it would
-# race the matcher and win or lose by ordering.
-#
-# VM ID table (CB58-encoded ids.ID byte arrays from each factory.go):
-#   aivm         -> juFxSrbCM4wszxddKepj1GWwmrn9YgN1g4n3VUWPpRo9JjERA
-#   bridgevm     -> kMhHABHM8j4bH94MCc4rsTNdo5E9En37MMyiujk4WdNxgXFsY
-#   graphvm      -> nZQm4Dmg1rjX18rb8maL9gamYyXPf1xCvF7ymWzxp6a1nSQTt
-#   identityvm   -> oR6tnZHezwogyf9fRnomNXC9ojwCEBAU6jdUzpgy2PB1tD7fM
-#   keyvm        -> pJJCSV7hHYVY6TUZwR8qUPAfuhX8JLb2C1AzNSezrYNbgau8M
-#   oraclevm     -> r5m1ujrmXxVcQetG3CQfuDLHp2RHKh6vCDaFgBRQfUcTZh7eS
-#   quantumvm    -> ry9Sg8rZdT26iEKvJDmC2wkESs4SDKgZEhk5BgLSwg1EpcNug
-#   relayvm      -> sP6dLqrrBR9w3soP18fbJ3YzZecZdD7DDdfH2cFhhLq7Hy9bz
-#   mpcvm        -> qCURact1n41FcoNBch8iMVBwc9AWie48D118ZNJ5tBdWrvryS
-#   zkvm         -> vv3qPfyTVXZ5ArRZA9Jh4hbYDTBe43f7sgQg4CHfNg1rnnvX9
-
-# This ref MUST equal node's go.mod luxfi/chains pin. go.mod is the authority;
-# naming the release's contents here is what let the two drift apart unnoticed.
-#
-# The plugins are baked into the image and nothing else delivers them, so a ref
-# behind go.mod ships VMs the host node was not built against and no operator
-# action can correct it short of a new image. It reached eleven tags behind: the
-# mpcvm plugin was built from v1.7.6, which predates M-Chain's state and custody
-# implementations entirely and still declared the retired `thresholdvm` VMID.
-# That last part stayed harmless only because the node resolves a plugin by its
-# FILENAME (vms/registry/registry.go), never by the ID the binary declares.
-# READ from go.mod rather than restate it. The comment above already said go.mod
-# was the authority and that naming the ref here is what let them drift — and it
-# drifted anyway, to eleven tags at the worst and to five security commits at the
-# time this was replaced. A rule written in a comment beside the value it governs
-# is not a rule; deriving the value is.
-RUN --mount=type=cache,target=/root/.cache/go-build \
-    CHAINS_REF="$(awk '$1=="github.com/luxfi/chains"{print $2; exit}' /build/go.mod)" && \
-    if [ -z "${CHAINS_REF}" ]; then echo "go.mod names no luxfi/chains version" >&2; exit 1; fi && \
-    echo "building chain VM plugins from go.mod pin ${CHAINS_REF}" && \
-    git clone --depth 1 --branch ${CHAINS_REF} https://github.com/luxfi/chains.git /tmp/chains && \
-    find /tmp/chains -name go.sum -exec sed -i -E '/^github.com\/(luxfi|hanzoai)\//d' {} +
-
-# F-Chain ships as the SAME mpcvm binary under a second filename. mpcvm backs
-# both surfaces -- M-Chain's MPC signing and F-Chain's FHE compute (mpcvm
-# service.go: "the one VM backs all three surfaces"; LP-8200: "F-Chain runs on
-# the shared mpcvm substrate"). The node resolves a plugin by FILENAME, never by
-# the id the binary declares, so installing it under M's id alone is what made
-# F-Chain report "VM plugin not loaded" and opt out on every node of every
-# network. It is copied rather than built twice so the two names stay
-# byte-identical: one implementation, two ids, not two builds that can drift.
-#
-# Each VM is an independent Go module under /tmp/chains/<vm>/.
-# Build each plugin binary and place it at /luxd/build/plugins/<cb58-vm-id>.
-#
-# The recursive go.sum strip above lets -mod=mod re-record current content hashes
-# for re-published first-party modules at their pinned versions (integrity repair).
-# At a tagged CHAINS_REF (v1.3.11) the sibling go.mod replace directives that
-# affect `main` are absent, so every VM module builds in isolation. The bridgevm
-# plugin (B-Chain) MUST build — it blank-imports crypto/threshold/bls to register
-# the BLS threshold scheme; a miss reintroduces the v1.30.16 B-Chain init failure.
-RUN --mount=type=cache,target=/root/.cache/go-build \
-    . /build/build_env.sh && \
-    export GOARCH=$(echo ${TARGETPLATFORM} | cut -d / -f2) && \
-    mkdir -p /luxd/build/plugins && \
-    ( cd /tmp/chains/aivm && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -ldflags="-s -w" \
-        -o /luxd/build/plugins/juFxSrbCM4wszxddKepj1GWwmrn9YgN1g4n3VUWPpRo9JjERA ./cmd/plugin ) || echo "WARN: aivm plugin build skipped" ; \
-    ( cd /tmp/chains/bridgevm && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -ldflags="-s -w" \
-        -o /luxd/build/plugins/kMhHABHM8j4bH94MCc4rsTNdo5E9En37MMyiujk4WdNxgXFsY ./cmd/plugin ) ; \
-    ( cd /tmp/chains/graphvm && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -ldflags="-s -w" \
-        -o /luxd/build/plugins/nZQm4Dmg1rjX18rb8maL9gamYyXPf1xCvF7ymWzxp6a1nSQTt ./cmd/plugin ) || echo "WARN: graphvm plugin build skipped" ; \
-    ( cd /tmp/chains/identityvm && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -ldflags="-s -w" \
-        -o /luxd/build/plugins/oR6tnZHezwogyf9fRnomNXC9ojwCEBAU6jdUzpgy2PB1tD7fM ./cmd/plugin ) || echo "WARN: identityvm plugin build skipped" ; \
-    ( cd /tmp/chains/keyvm && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -ldflags="-s -w" \
-        -o /luxd/build/plugins/pJJCSV7hHYVY6TUZwR8qUPAfuhX8JLb2C1AzNSezrYNbgau8M ./cmd/plugin ) || echo "WARN: keyvm plugin build skipped" ; \
-    ( cd /tmp/chains/oraclevm && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -ldflags="-s -w" \
-        -o /luxd/build/plugins/r5m1ujrmXxVcQetG3CQfuDLHp2RHKh6vCDaFgBRQfUcTZh7eS ./cmd/plugin ) || echo "WARN: oraclevm plugin build skipped" ; \
-    ( cd /tmp/chains/quantumvm && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -ldflags="-s -w" \
-        -o /luxd/build/plugins/ry9Sg8rZdT26iEKvJDmC2wkESs4SDKgZEhk5BgLSwg1EpcNug ./cmd/plugin ) || echo "WARN: quantumvm plugin build skipped" ; \
-    ( cd /tmp/chains/relayvm && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -ldflags="-s -w" \
-        -o /luxd/build/plugins/sP6dLqrrBR9w3soP18fbJ3YzZecZdD7DDdfH2cFhhLq7Hy9bz ./cmd/plugin ) || echo "WARN: relayvm plugin build skipped" ; \
-    ( cd /tmp/chains/mpcvm && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -ldflags="-s -w" \
-        -o /luxd/build/plugins/qCURact1n41FcoNBch8iMVBwc9AWie48D118ZNJ5tBdWrvryS ./cmd/plugin ) || echo "WARN: mpcvm plugin build skipped" ; \
-    ( cp /luxd/build/plugins/qCURact1n41FcoNBch8iMVBwc9AWie48D118ZNJ5tBdWrvryS \
-         /luxd/build/plugins/n6sSsSfbpQBrU9sY4R29U6z8VrmnTo2CntW6da4rRS7qmnGdv ) || echo "WARN: fhevm install skipped" ; \
-    ( cd /tmp/chains/zkvm && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -ldflags="-s -w" \
-        -o /luxd/build/plugins/vv3qPfyTVXZ5ArRZA9Jh4hbYDTBe43f7sgQg4CHfNg1rnnvX9 ./cmd/plugin ) || echo "WARN: zkvm plugin build skipped" ; \
-    ( chmod +x /luxd/build/plugins/* 2>/dev/null || true ) && \
-    for p in \
-        juFxSrbCM4wszxddKepj1GWwmrn9YgN1g4n3VUWPpRo9JjERA \
-        kMhHABHM8j4bH94MCc4rsTNdo5E9En37MMyiujk4WdNxgXFsY \
-        nZQm4Dmg1rjX18rb8maL9gamYyXPf1xCvF7ymWzxp6a1nSQTt \
-        oR6tnZHezwogyf9fRnomNXC9ojwCEBAU6jdUzpgy2PB1tD7fM \
-        pJJCSV7hHYVY6TUZwR8qUPAfuhX8JLb2C1AzNSezrYNbgau8M \
-        r5m1ujrmXxVcQetG3CQfuDLHp2RHKh6vCDaFgBRQfUcTZh7eS \
-        ry9Sg8rZdT26iEKvJDmC2wkESs4SDKgZEhk5BgLSwg1EpcNug \
-        sP6dLqrrBR9w3soP18fbJ3YzZecZdD7DDdfH2cFhhLq7Hy9bz \
-        qCURact1n41FcoNBch8iMVBwc9AWie48D118ZNJ5tBdWrvryS \
-        n6sSsSfbpQBrU9sY4R29U6z8VrmnTo2CntW6da4rRS7qmnGdv \
-        vv3qPfyTVXZ5ArRZA9Jh4hbYDTBe43f7sgQg4CHfNg1rnnvX9 ; do \
-        test -s /luxd/build/plugins/$p \
-            || { echo "FATAL: required chain-VM plugin $p missing/empty — its build failed above (see the matching WARN line); the runtime-stage hard COPY would otherwise fail cryptically. Surface & fix the real Go build error, or remove the plugin from BOTH the build list and the runtime COPY."; exit 1; } ; \
-    done && \
-    rm -rf /tmp/chains
 
 # ============= Native D-Chain DEX VM Plugin Stage ================
 # The D-Chain (dexvm slot, vmID mDVT5EWMumBp3LCqvKwuyZQeY1VXr1jvjGNAt8nL4UFiXvqXr)
@@ -391,8 +290,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # log / resting book / markets, served beside the writes with ZERO consensus
 # impact. Needed to VERIFY a fill replicated identically across validators (query
 # every node, diff the trade rows + head root) and to feed markets-display (native
-# fills are trade: rows). Bump with every dex release that changes the VM, like
-# CHAINS_REF for the other 10 VMs.
+# fills are trade: rows). Bump with every dex release that changes the VM, with go.mod's pin.
 #
 # v1.5.15 -> v1.14.4 IS A LINEAGE CHANGE, NOT A PATCH. v1.5.15 is not an ancestor
 # of main (278 commits diverged) and its pkg/dchain has NO atomic.go and NO
@@ -474,8 +372,13 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # genesis.go and state.go do not differ between v1.14.25 and v1.14.31, and all
 # twelve genesis vectors including TestGenesisLiveFleets pass at v1.14.31. So the
 # founding values published for the re-foundation are unchanged by this bump.
-ARG DEX_REF=v1.14.31
+# The dex version is the one luxd's go.mod pins (the same rule the chains stage
+# used), so the D-Chain plugin and the node cannot name different dex releases.
 RUN --mount=type=cache,target=/root/.cache/go-build \
+    DEX_REF="$(awk '$1=="github.com/luxfi/dex"{print $2; exit}' /build/go.mod)" && \
+    if [ -z "${DEX_REF}" ]; then echo "go.mod names no luxfi/dex version" >&2; exit 1; fi && \
+    echo "building dexd from go.mod pin ${DEX_REF}" && \
+    mkdir -p /luxd/build/plugins && \
     git clone --depth 1 --branch ${DEX_REF} https://github.com/luxfi/dex.git /tmp/dex && \
     find /tmp/dex -name go.sum -exec sed -i -E '/^github.com\/(luxfi|hanzoai)\//d' {} + && \
     cd /tmp/dex && \
@@ -539,34 +442,30 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 
 # Image gate. The release image is these files copied out of this stage, so what
 # the image carries is decided here, and a failure stops the build before a tag
-# can publish it. Two invariants, each added after a real outage:
-#   1. every plugin id the runtime stage COPYs below exists and is non-empty;
-#   2. luxd and each baked chain-VM plugin were built against the same luxfi/vm, read
-#      from the Go build info (`go version -m`). A plugin on another vm than
-#      the node that talks to it decodes the node's frames wrongly.
-# dexd is reported, not compared: luxfi/dex pins its own vm line. Not covered:
-# the final image's layout (the COPY lines put these files there)
-# and executing the plugins, which needs the target architecture.
-RUN want=$(grep -ohE '/luxd/build/plugins/[A-Za-z0-9]{40,}' Dockerfile | sed 's|.*/||' | sort -u) && \
-    [ "$(echo "$want" | grep -c .)" -ge 10 ] \
-        || { echo "FATAL: extracted fewer than 10 plugin ids from the Dockerfile; the gate would check nothing"; exit 1; } && \
-    for id in $want; do \
-        test -s "/luxd/build/plugins/$id" || { echo "FATAL: the Dockerfile names plugin $id and the builder did not produce it"; exit 1; }; \
-    done && \
+# can publish it. It covers the two plugins that actually load: the EVM plugin
+# (app chains) and dexd (D-Chain). The other chain VMs are linked into luxd and
+# are covered by luxd's own build.
+#   1. both plugin files exist and are non-empty;
+#   2. each carries Go build info (a binary without it fails the gate);
+#   3. the EVM plugin was built against the same luxfi/vm as luxd, so it speaks
+#      luxd's api/vm line.
+# dexd's luxfi/vm is printed, not compared: luxfi/dex carries its own vm line
+# and the node talks to it over the versioned plugin protocol. Not covered: the
+# final image's layout (the COPY lines put these files there) and executing
+# the plugins, which needs the target architecture.
+RUN DEX_REF="$(awk '$1=="github.com/luxfi/dex"{print $2; exit}' /build/go.mod)" && \
     vm_of() { go version -m "$1" 2>/dev/null | awk '$1=="dep" && $2=="github.com/luxfi/vm"{print $3; exit}'; } && \
     node_vm="$(vm_of /build/build/luxd)" && \
     [ -n "$node_vm" ] || { echo "FATAL: luxd carries no luxfi/vm build info"; exit 1; } && \
-    echo "luxd luxfi/vm ${node_vm}; plugins named $(echo "$want" | wc -l)" && \
-    skew=0 && \
-    for id in $want; do \
-        pv="$(vm_of "/luxd/build/plugins/$id")"; \
-        [ -z "$pv" ] && continue; \
-        if [ "$id" = mDVT5EWMumBp3LCqvKwuyZQeY1VXr1jvjGNAt8nL4UFiXvqXr ]; then \
-            echo "dexd (D-Chain) luxfi/vm ${pv}: pinned by luxfi/dex ${DEX_REF}, reported not gated"; continue; \
-        fi; \
-        [ "$pv" = "$node_vm" ] || { echo "FATAL: plugin $id has luxfi/vm $pv, luxd has $node_vm"; skew=1; }; \
+    evm=/luxd/build/plugins/mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6 && \
+    dex=/luxd/build/plugins/mDVT5EWMumBp3LCqvKwuyZQeY1VXr1jvjGNAt8nL4UFiXvqXr && \
+    for p in "$evm" "$dex"; do \
+        test -s "$p" || { echo "FATAL: plugin $p missing or empty"; exit 1; }; \
+        [ -n "$(vm_of "$p")" ] || { echo "FATAL: plugin $p carries no luxfi/vm build info"; exit 1; }; \
     done && \
-    [ "$skew" -eq 0 ]
+    [ "$(vm_of "$evm")" = "$node_vm" ] \
+        || { echo "FATAL: EVM plugin has luxfi/vm $(vm_of "$evm"), luxd has $node_vm"; exit 1; } && \
+    echo "luxd and the EVM plugin: luxfi/vm ${node_vm}; dexd ${DEX_REF}: luxfi/vm $(vm_of "$dex")"
 
 # Create this directory in the builder to avoid requiring anything to be executed in the
 # potentially emulated execution container.
@@ -586,39 +485,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Pure Go fallbacks are used when the library is absent.
 RUN ldconfig 2>/dev/null || true
 
-# Maintain compatibility with previous images.
-# In the builder stage /luxd/build contains ONLY plugins/ (the luxd + lpm binaries
-# live at /build/build and are COPYed separately below). The plugin set (~192MB of
-# 12 VM plugins) is split across several COPY layers so each blob stays well under
-# ~100MB: a single monolithic plugins layer cannot reliably complete its registry
-# blob upload over a contended uplink, whereas sub-100MB layers push reliably (and
-# resume independently by digest).
-# plugin group 1
+# The two plugins that load: the EVM plugin (app chains) and dexd (D-Chain).
 COPY --from=builder \
-    /luxd/build/plugins/juFxSrbCM4wszxddKepj1GWwmrn9YgN1g4n3VUWPpRo9JjERA \
-    /luxd/build/plugins/kMhHABHM8j4bH94MCc4rsTNdo5E9En37MMyiujk4WdNxgXFsY \
-    /luxd/build/plugins/
-# plugin group 2
-COPY --from=builder \
+    /luxd/build/plugins/mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6 \
     /luxd/build/plugins/mDVT5EWMumBp3LCqvKwuyZQeY1VXr1jvjGNAt8nL4UFiXvqXr \
-    /luxd/build/plugins/nZQm4Dmg1rjX18rb8maL9gamYyXPf1xCvF7ymWzxp6a1nSQTt \
-    /luxd/build/plugins/oR6tnZHezwogyf9fRnomNXC9ojwCEBAU6jdUzpgy2PB1tD7fM \
-    /luxd/build/plugins/pJJCSV7hHYVY6TUZwR8qUPAfuhX8JLb2C1AzNSezrYNbgau8M \
-    /luxd/build/plugins/
-# plugin group 3
-COPY --from=builder \
-    /luxd/build/plugins/r5m1ujrmXxVcQetG3CQfuDLHp2RHKh6vCDaFgBRQfUcTZh7eS \
-    /luxd/build/plugins/ry9Sg8rZdT26iEKvJDmC2wkESs4SDKgZEhk5BgLSwg1EpcNug \
-    /luxd/build/plugins/sP6dLqrrBR9w3soP18fbJ3YzZecZdD7DDdfH2cFhhLq7Hy9bz \
-    /luxd/build/plugins/qCURact1n41FcoNBch8iMVBwc9AWie48D118ZNJ5tBdWrvryS \
-    /luxd/build/plugins/vv3qPfyTVXZ5ArRZA9Jh4hbYDTBe43f7sgQg4CHfNg1rnnvX9 \
-    /luxd/build/plugins/
-# plugin group 4 — F-Chain. Same bytes as mpcvm in group 3, under F's id,
-# because one binary serves both surfaces and the registry resolves by filename.
-# It needs its own COPY: the builder stage writes it, but only files named here
-# reach the final image, which is why building it was not enough to ship it.
-COPY --from=builder \
-    /luxd/build/plugins/n6sSsSfbpQBrU9sY4R29U6z8VrmnTo2CntW6da4rRS7qmnGdv \
     /luxd/build/plugins/
 WORKDIR /luxd/build
 
