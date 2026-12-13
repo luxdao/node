@@ -81,7 +81,7 @@ type fakeRoster map[ids.NodeID][]byte
 
 func (f fakeRoster) Key(n ids.NodeID) ([]byte, bool) { k, ok := f[n]; return k, ok }
 
-func TestMergeRegistryFirstThenRoster(t *testing.T) {
+func TestMergeRosterFirstThenRegistry(t *testing.T) {
 	require := require.New(t)
 	reg, ros, both := ids.GenerateTestNodeID(), ids.GenerateTestNodeID(), ids.GenerateTestNodeID()
 	src := Merge(
@@ -102,10 +102,10 @@ func TestMergeRegistryFirstThenRoster(t *testing.T) {
 	require.True(ok)
 	require.Equal([]byte("ros"), k)
 
-	k, _ = src.PQKeyOf(both, 9)
-	require.Equal([]byte("old"), k, "before the registration the genesis binding speaks")
-	k, _ = src.PQKeyOf(both, 10)
-	require.Equal([]byte("new"), k, "after it, the registration does")
+	for _, h := range []uint64{0, 9, 10, 1000} {
+		k, _ = src.PQKeyOf(both, h)
+		require.Equal([]byte("old"), k, "the roster key wins at every height; the registry cannot shadow it")
+	}
 
 	_, ok = src.PQKeyOf(ids.GenerateTestNodeID(), 100)
 	require.False(ok)

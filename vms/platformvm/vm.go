@@ -25,6 +25,7 @@ import (
 	"github.com/luxfi/node/vms/platformvm/config"
 	"github.com/luxfi/node/vms/platformvm/fx"
 	"github.com/luxfi/node/vms/platformvm/network"
+	"github.com/luxfi/node/vms/platformvm/pqkey"
 	"github.com/luxfi/node/vms/platformvm/reward"
 	"github.com/luxfi/node/vms/platformvm/state"
 	"github.com/luxfi/node/vms/platformvm/txs"
@@ -942,4 +943,32 @@ func (vm *VM) LockedStake(ctx context.Context, height uint64) (map[ids.NodeID]ui
 		out[id] = v.Weight
 	}
 	return out, nil
+}
+
+// LockedTimeAt is the P-chain time at height: the timestamp of the block at
+// that height. It reads accepted blocks only, so every node answers alike.
+func (vm *VM) LockedTimeAt(_ context.Context, height uint64) (time.Time, error) {
+	vm.stateLock.Lock()
+	defer vm.stateLock.Unlock()
+	id, err := vm.state.GetBlockIDAtHeight(height)
+	if err != nil {
+		return time.Time{}, err
+	}
+	blk, err := vm.state.GetStatelessBlock(id)
+	if err != nil {
+		return time.Time{}, err
+	}
+	tb, ok := blk.(block.TimestampedBlock)
+	if !ok {
+		return time.Time{}, fmt.Errorf("block %s at height %d carries no timestamp", id, height)
+	}
+	return tb.Timestamp(), nil
+}
+
+// PQKeyOf is the ML-DSA key that speaks for nodeID at height: the genesis
+// roster's binding, else the key a RegisterPQKeyTx recorded.
+func (vm *VM) PQKeyOf(nodeID ids.NodeID, height uint64) ([]byte, bool) {
+	vm.stateLock.Lock()
+	defer vm.stateLock.Unlock()
+	return pqkey.Merge(vm.state, vm.Internal.Grandfather).PQKeyOf(nodeID, height)
 }

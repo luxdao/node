@@ -63,20 +63,22 @@ type merged struct {
 	roster   Granted
 }
 
-// Merge answers from the registry first and from the roster otherwise: a
-// registration is the staker's later, explicit act. Either may be nil.
+// Merge answers from the roster first and from the registry otherwise: a
+// NodeID the genesis roster names keeps its bound key, and the registry can
+// neither replace nor shadow it; the registry serves only NodeIDs the roster
+// does not name. Either may be nil.
 func Merge(registry Registered, roster Granted) Source {
 	return merged{registry: registry, roster: roster}
 }
 
 func (m merged) PQKeyOf(nodeID ids.NodeID, height uint64) ([]byte, bool) {
-	if m.registry != nil {
-		if k, ok := m.registry.PQKeyAt(nodeID, height); ok {
+	if m.roster != nil {
+		if k, ok := m.roster.Key(nodeID); ok {
 			return append([]byte(nil), k...), true
 		}
 	}
-	if m.roster != nil {
-		if k, ok := m.roster.Key(nodeID); ok {
+	if m.registry != nil {
+		if k, ok := m.registry.PQKeyAt(nodeID, height); ok {
 			return append([]byte(nil), k...), true
 		}
 	}

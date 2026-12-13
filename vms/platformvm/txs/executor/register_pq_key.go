@@ -61,6 +61,11 @@ func (e *standardTxExecutor) RegisterPQKeyTx(tx *txs.RegisterPQKeyTx) error {
 	if _, err := e.state.GetCurrentValidator(constants.PrimaryNetworkID, reg.NodeID); err != nil {
 		return fmt.Errorf("%w: %s", ErrPQKeyNotAStaker, reg.NodeID)
 	}
+	if e.backend.Config.Grandfather != nil {
+		if _, bound := e.backend.Config.Grandfather.Key(reg.NodeID); bound {
+			return fmt.Errorf("%w: %s is bound by the genesis roster", ErrPQKeyAlreadyHeld, reg.NodeID)
+		}
+	}
 	if _, held := e.state.GetPQKey(reg.NodeID); held {
 		return fmt.Errorf("%w: %s", ErrPQKeyAlreadyHeld, reg.NodeID)
 	}
