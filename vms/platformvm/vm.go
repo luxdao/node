@@ -950,6 +950,10 @@ func (vm *VM) LockedStake(ctx context.Context, height uint64) (map[ids.NodeID]ui
 func (vm *VM) LockedTimeAt(_ context.Context, height uint64) (time.Time, error) {
 	vm.stateLock.Lock()
 	defer vm.stateLock.Unlock()
+	return vm.timeAtLocked(height)
+}
+
+func (vm *VM) timeAtLocked(height uint64) (time.Time, error) {
 	id, err := vm.state.GetBlockIDAtHeight(height)
 	if err != nil {
 		return time.Time{}, err
@@ -970,5 +974,6 @@ func (vm *VM) LockedTimeAt(_ context.Context, height uint64) (time.Time, error) 
 func (vm *VM) PQKeyOf(nodeID ids.NodeID, height uint64) ([]byte, bool) {
 	vm.stateLock.Lock()
 	defer vm.stateLock.Unlock()
-	return pqkey.Merge(vm.state, vm.Internal.Grandfather).PQKeyOf(nodeID, height)
+	timeAt := func(h uint64) (time.Time, error) { return vm.timeAtLocked(h) }
+	return pqkey.Merge(vm.state, vm.Internal.Grandfather, timeAt).PQKeyOf(nodeID, height)
 }

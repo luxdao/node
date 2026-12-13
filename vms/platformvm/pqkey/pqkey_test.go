@@ -4,9 +4,12 @@
 package pqkey
 
 import (
+	"context"
 	"crypto"
 	"crypto/rand"
+	"errors"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -90,6 +93,7 @@ func TestMergeRosterFirstThenRegistry(t *testing.T) {
 			both: {[]byte("new"), 10},
 		},
 		fakeRoster{ros: []byte("ros"), both: []byte("old")},
+		nil,
 	)
 
 	_, ok := src.PQKeyOf(reg, 9)
@@ -116,6 +120,44 @@ func TestMergeRosterFirstThenRegistry(t *testing.T) {
 	k2, _ := src.PQKeyOf(ros, 0)
 	require.Equal([]byte("ros"), k2)
 
-	_, ok = Merge(nil, nil).PQKeyOf(reg, 1)
+	_, ok = Merge(nil, nil, nil).PQKeyOf(reg, 1)
 	require.False(ok)
+}
+
+type lapsingRoster struct {
+	fakeRoster
+	sunset time.Time
+	held   bool
+	err    error
+}
+
+func (l lapsingRoster) ResolveAt(_ context.Context, _ []byte, at time.Time, _ uint64) (ids.NodeID, bool, error) {
+	return ids.EmptyNodeID, l.err == nil && (at.Before(l.sunset) || l.held), l.err
+}
+
+func TestMergeAppliesTheBindingSunset(t *testing.T) {
+	require := require.New(t)
+	n := ids.GenerateTestNodeID()
+	sunset := time.Unix(1000, 0)
+	reg := fakeRegistry{n: {[]byte("shadow"), 0}}
+	at := func(h uint64) (time.Time, error) { return time.Unix(int64(h), 0), nil }
+	mk := func(held bool, err error, ta TimeAt) Source {
+		return Merge(reg, lapsingRoster{fakeRoster{n: []byte("ros")}, sunset, held, err}, ta)
+	}
+
+	k, ok := mk(false, nil, at).PQKeyOf(n, 999)
+	require.True(ok, "before the sunset the binding stands")
+	require.Equal([]byte("ros"), k)
+
+	_, ok = mk(false, nil, at).PQKeyOf(n, 1000)
+	require.False(ok, "past the sunset and not held: no key from either arm, the registry cannot shadow")
+
+	k, ok = mk(true, nil, at).PQKeyOf(n, 1000)
+	require.True(ok, "held keeps the binding")
+	require.Equal([]byte("ros"), k)
+
+	_, ok = mk(true, errors.New("no snapshot"), at).PQKeyOf(n, 1000)
+	require.False(ok, "an unanswerable hold fails closed")
+	_, ok = mk(true, nil, nil).PQKeyOf(n, 1)
+	require.False(ok, "no clock fails closed")
 }

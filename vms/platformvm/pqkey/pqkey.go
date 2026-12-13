@@ -8,11 +8,13 @@
 package pqkey
 
 import (
+	"context"
 	"crypto"
 	"crypto/rand"
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/luxfi/crypto/mldsa"
 	"github.com/luxfi/ids"
@@ -58,22 +60,47 @@ type Granted interface {
 	Key(nodeID ids.NodeID) ([]byte, bool)
 }
 
+// Binder is a roster that also knows when a binding lapses
+// (binding.Roster.ResolveAt): bound is false once the binding has sunset
+// without the grandfather hold.
+type Binder interface {
+	Granted
+	ResolveAt(ctx context.Context, mldsa []byte, at time.Time, height uint64) (ids.NodeID, bool, error)
+}
+
+// TimeAt is the P-chain block time at a height, the same on every node.
+type TimeAt func(height uint64) (time.Time, error)
+
 type merged struct {
 	registry Registered
 	roster   Granted
+	timeAt   TimeAt
 }
 
 // Merge answers from the roster first and from the registry otherwise: a
 // NodeID the genesis roster names keeps its bound key, and the registry can
-// neither replace nor shadow it; the registry serves only NodeIDs the roster
-// does not name. Either may be nil.
-func Merge(registry Registered, roster Granted) Source {
-	return merged{registry: registry, roster: roster}
+// neither replace nor shadow it. A Binder roster is asked whether the binding
+// still stands at that height's block time; if not, or if that cannot be
+// told, no key is served from either arm. Either source may be nil.
+func Merge(registry Registered, roster Granted, timeAt TimeAt) Source {
+	return merged{registry: registry, roster: roster, timeAt: timeAt}
 }
 
 func (m merged) PQKeyOf(nodeID ids.NodeID, height uint64) ([]byte, bool) {
 	if m.roster != nil {
 		if k, ok := m.roster.Key(nodeID); ok {
+			if b, isBinder := m.roster.(Binder); isBinder {
+				if m.timeAt == nil {
+					return nil, false
+				}
+				at, err := m.timeAt(height)
+				if err != nil {
+					return nil, false
+				}
+				if _, live, err := b.ResolveAt(context.Background(), k, at, height); err != nil || !live {
+					return nil, false
+				}
+			}
 			return append([]byte(nil), k...), true
 		}
 	}
