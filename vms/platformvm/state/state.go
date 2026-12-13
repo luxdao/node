@@ -78,6 +78,8 @@ var (
 	NetToL1ConversionPrefix       = []byte("chainToL1Conversion")
 	TransformedNetPrefix          = []byte("transformedNet")
 	SupplyPrefix                  = []byte("supply")
+	PQKeysPrefix                  = []byte("pqKeys")
+	PQKeyOwnersPrefix             = []byte("pqKeyOwners")
 	ChainPrefix                   = []byte("chain")
 	ChainNamePrefix               = []byte("chainName") // maps lowercase chain name -> chainID
 	ExpiryReplayProtectionPrefix  = []byte("expiryReplayProtection")
@@ -105,6 +107,7 @@ var (
 // execution.
 type Chain interface {
 	Expiry
+	PQKeys
 	L1Validators
 	Stakers
 	L1Validators
@@ -212,6 +215,9 @@ type State interface {
 	) error
 
 	SetHeight(height uint64)
+
+	// PQKeyAt is the ML-DSA key registered for nodeID at or before height.
+	PQKeyAt(nodeID ids.NodeID, height uint64) ([]byte, bool)
 
 	// GetCurrentValidators returns chain and L1 validators for the given
 	// chainID along with the current P-chain height.
@@ -401,6 +407,9 @@ type state struct {
 	rewardUTXOsCache cache.Cacher[ids.ID, []*lux.UTXO] // txID -> []*UTXO
 	rewardUTXODB     database.Database
 
+	addedPQKeys   map[ids.NodeID][]byte
+	pqKeysDB      database.Database
+	pqKeyOwnersDB database.Database
 	modifiedUTXOs map[ids.ID]*lux.UTXO // map of modified UTXOID -> *UTXO; if the UTXO is nil, it has been removed
 	utxoDB        database.Database
 	utxoState     lux.UTXOState
@@ -801,6 +810,9 @@ func New(
 		rewardUTXOsCache: rewardUTXOsCache,
 
 		modifiedUTXOs: make(map[ids.ID]*lux.UTXO),
+		addedPQKeys:   make(map[ids.NodeID][]byte),
+		pqKeysDB:      prefixdb.New(PQKeysPrefix, baseDB),
+		pqKeyOwnersDB: prefixdb.New(PQKeyOwnersPrefix, baseDB),
 		utxoDB:        utxoDB,
 		utxoState:     utxoState,
 

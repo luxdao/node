@@ -1070,3 +1070,60 @@ func (mr *MockStateMockRecorder) WeightOfL1Validators(chainID any) *gomock.Call 
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WeightOfL1Validators", reflect.TypeOf((*MockState)(nil).WeightOfL1Validators), chainID)
 }
+
+// GetPQKey mocks base method.
+func (m *MockState) GetPQKey(nodeID ids.NodeID) ([]byte, bool) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetPQKey", nodeID)
+	ret0, _ := ret[0].([]byte)
+	ret1, _ := ret[1].(bool)
+	return ret0, ret1
+}
+
+// GetPQKey indicates an expected call of GetPQKey.
+func (mr *MockStateMockRecorder) GetPQKey(nodeID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetPQKey", reflect.TypeOf((*MockState)(nil).GetPQKey), nodeID)
+}
+
+// PQKeyNode mocks base method.
+func (m *MockState) PQKeyNode(key []byte) (ids.NodeID, bool) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "PQKeyNode", key)
+	ret0, _ := ret[0].(ids.NodeID)
+	ret1, _ := ret[1].(bool)
+	return ret0, ret1
+}
+
+// PQKeyNode indicates an expected call of PQKeyNode.
+func (mr *MockStateMockRecorder) PQKeyNode(key any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PQKeyNode", reflect.TypeOf((*MockState)(nil).PQKeyNode), key)
+}
+
+// PutPQKey mocks base method.
+func (m *MockState) PutPQKey(nodeID ids.NodeID, key []byte) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "PutPQKey", nodeID, key)
+}
+
+// PutPQKey indicates an expected call of PutPQKey.
+func (mr *MockStateMockRecorder) PutPQKey(nodeID, key any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PutPQKey", reflect.TypeOf((*MockState)(nil).PutPQKey), nodeID, key)
+}
+
+// PQKeyAt mocks base method.
+func (m *MockState) PQKeyAt(nodeID ids.NodeID, height uint64) ([]byte, bool) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "PQKeyAt", nodeID, height)
+	ret0, _ := ret[0].([]byte)
+	ret1, _ := ret[1].(bool)
+	return ret0, ret1
+}
+
+// PQKeyAt indicates an expected call of PQKeyAt.
+func (mr *MockStateMockRecorder) PQKeyAt(nodeID, height any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PQKeyAt", reflect.TypeOf((*MockState)(nil).PQKeyAt), nodeID, height)
+}

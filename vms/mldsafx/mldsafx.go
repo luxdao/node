@@ -25,6 +25,7 @@
 package mldsafx
 
 import (
+	"github.com/luxfi/runtime"
 	utxomldsafx "github.com/luxfi/utxo/mldsafx"
 )
 
@@ -107,4 +108,23 @@ func NewCredential65(sigs [][]byte) (*Credential, error) {
 // NewOutputOwners constructs and verifies an output owners block.
 func NewOutputOwners(level SecurityLevel, locktime uint64, threshold uint32, addrs [][]byte) (*OutputOwners, error) {
 	return utxomldsafx.NewOutputOwners(level, locktime, threshold, addrs)
+}
+
+// Out is a TransferOutput usable as a transferable output of a tx body; the
+// wire and verification behaviour are the embedded TransferOutput's.
+type Out struct{ *TransferOutput }
+
+// InitRuntime is a no-op: ML-DSA owners carry full keys, not formatted addresses.
+func (*Out) InitRuntime(*runtime.Runtime) {}
+
+// Unwrap returns the TransferOutput of out, whether it is an Out or a bare
+// TransferOutput as read back from state.
+func Unwrap(out interface{}) (*TransferOutput, bool) {
+	switch o := out.(type) {
+	case *Out:
+		return o.TransferOutput, o.TransferOutput != nil
+	case *TransferOutput:
+		return o, o != nil
+	}
+	return nil, false
 }

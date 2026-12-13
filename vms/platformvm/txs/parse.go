@@ -43,6 +43,11 @@ func parseUnsigned(buf []byte) (UnsignedTx, error) {
 	if err != nil {
 		return nil, err
 	}
+	if k := kindOf(msg); k != kindRewardValidator {
+		if err := checkEnvelope(msg); err != nil {
+			return nil, err
+		}
+	}
 	switch k := kindOf(msg); k {
 	case kindRewardValidator:
 		return &RewardValidatorTx{msg: msg}, nil
@@ -97,9 +102,9 @@ const (
 	credEntry    = 8
 )
 
-// writeCredsBuf encodes a signed tx's credentials as a standalone zap buffer,
+// writeClassicalCreds encodes the secp256k1 credentials as a standalone zap buffer,
 // appended after the unsigned prefix. Only called when Creds is non-empty.
-func writeCredsBuf(creds []verify.Verifiable) ([]byte, error) {
+func writeClassicalCreds(creds []verify.Verifiable) ([]byte, error) {
 	b := zap.NewBuilder(zap.HeaderSize + 128 + len(creds)*credEntry)
 	var blobs [][sigLen]byte
 	clb := b.StartList(credEntry)
@@ -137,8 +142,8 @@ func writeCredsBuf(creds []verify.Verifiable) ([]byte, error) {
 	return b.Finish(), nil
 }
 
-// parseCredsBuf decodes a credential buffer produced by writeCredsBuf.
-func parseCredsBuf(b []byte) ([]verify.Verifiable, error) {
+// parseClassicalCreds decodes a buffer produced by writeClassicalCreds.
+func parseClassicalCreds(b []byte) ([]verify.Verifiable, error) {
 	msg, err := zap.Parse(b)
 	if err != nil {
 		return nil, err

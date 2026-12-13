@@ -246,7 +246,7 @@ func (vm *VM) Initialize(
 	// Since DBManager is now an interface{}, we need to handle it differently
 	// logic simplified as we now just trust init.DB or fallback to memdb if nil above
 
-	vm.fx = &secp256k1fx.Fx{}
+	vm.fx = &fx.Mux{}
 	if err := vm.fx.Initialize(vm); err != nil {
 		return fmt.Errorf("failed to initialize fx: %w", err)
 	}
