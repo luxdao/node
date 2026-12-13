@@ -250,7 +250,7 @@ func TestResolve(t *testing.T) {
 	require.False(t, gf)
 	require.Equal(t, own, got)
 
-	// Past the sunset, the binding is kept while more than a fifth of the stake is bound.
+	// Past the sunset, the binding is kept while more than a tenth of the stake is bound.
 	tc.held.Store(true)
 	r2, _ := NewRoster(testNet, []Binding{*sign(t, c, pub, 100)})
 	require.NoError(t, r2.Pin(testGenesis))
@@ -272,7 +272,7 @@ func TestResolve(t *testing.T) {
 	require.ErrorIs(t, err, tc.stakeErr)
 }
 
-// A fifth is the line: over it the sunset does not fire, at or under it it does.
+// A tenth is the line: over it the sunset does not fire, at or under it it does.
 func TestHeldThreshold(t *testing.T) {
 	ctx := context.Background()
 	var bs []Binding
@@ -287,7 +287,7 @@ func TestHeldThreshold(t *testing.T) {
 	for _, tc := range []struct {
 		boundW, otherW uint64
 		held           bool
-	}{{2, 8, false}, {3, 8, true}, {1, 3, true}, {1, 4, false}, {0, 5, false}} {
+	}{{1, 9, false}, {2, 9, true}, {1, 5, true}, {1, 8, true}, {0, 5, false}} {
 		r.Attach(Chain{
 			Time:   func(context.Context) (time.Time, error) { return time.Unix(1, 0), nil },
 			Height: func(context.Context) (uint64, error) { return 1, nil },

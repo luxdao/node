@@ -334,7 +334,7 @@ func TestGrandfather_SunsetEndsBinding(t *testing.T) {
 	}
 }
 
-// Past the sunset the binding is kept while more than a fifth of the stake is bound.
+// Past the sunset the binding is kept while more than a tenth of the stake is bound.
 func TestGrandfather_SunsetHeldByStake(t *testing.T) {
 	d, ls, nodes, roster, genesis := pqNodes(t, 2, 1_000)
 	nodes[0].strict(nodes[0].id, roster, genesis)

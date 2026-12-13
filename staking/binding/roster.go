@@ -42,7 +42,7 @@ type Chain struct {
 // A nil *Roster binds nothing.
 //
 // A binding ends at its sunset time, on the P-chain's clock so a halted chain
-// cannot expire it, and not while more than a fifth of the stake is still bound: the
+// cannot expire it, and not while more than a tenth of the stake is still bound: the
 // sunset must not be able to halt the network it was meant to migrate. Staking
 // a NodeID proves nothing about its key, so no other chain state ends a binding.
 type Roster struct {
@@ -185,9 +185,9 @@ func (r *Roster) Sunsets() map[ids.NodeID]time.Time {
 // bound stake's share in parts per thousand. A sunset takes every bound
 // validator out of consensus at once, so it may fire only when the rest of the
 // stake can finalize alone: consensus runs at up to 80% agreement, so it is held
-// while the bound stake is more than a fifth of the total. Nothing is gained by
-// moving the share: stake that dilutes it below a fifth, offline, already halts
-// the chain without any sunset. The answer is a function of the chain at height
+// while the bound stake is more than a tenth of the total, which leaves the rest a
+// margin over the 80% that consensus needs; a fifth would leave none. Moving the
+// share only chooses when the sunset fires, which migration does by design. The answer is a function of the chain at height
 // alone, so every node gives a block the same one.
 func (r *Roster) Held(ctx context.Context, height uint64) (held bool, boundPerMille int, err error) {
 	if r == nil {
@@ -213,8 +213,8 @@ func (r *Roster) Held(ctx context.Context, height uint64) (held bool, boundPerMi
 			bound += w
 		}
 	}
-	// bound*5 > total, without overflow.
-	held = total > 0 && bound > total/5
+	// bound*10 > total, without overflow.
+	held = total > 0 && bound > total/10
 	if total > 0 {
 		hi, lo := bits.Mul64(bound, 1000)
 		if hi < total {
@@ -251,6 +251,17 @@ func (r *Roster) Key(id ids.NodeID) ([]byte, bool) {
 		return b.MLDSA, true
 	}
 	return nil, false
+}
+
+// Genesis is the genesis hash the roster was pinned to; zero before Pin.
+func (r *Roster) Genesis() [32]byte {
+	if r == nil {
+		return [32]byte{}
+	}
+	if g := r.genesis.Load(); g != nil {
+		return *g
+	}
+	return [32]byte{}
 }
 
 // Len is the number of bindings.
@@ -294,7 +305,7 @@ func (r *Roster) Resolve(ctx context.Context, mldsa []byte) (ids.NodeID, bool, e
 // proposer at its own timestamp and the height its proposer was elected from, so
 // every node answers alike. A key resolves to its own ML-DSA NodeID unless a
 // binding names it, and then to the bound NodeID until the sunset, and past it
-// for as long as more than a fifth of the stake is still bound. A zero time is "no chain
+// for as long as more than a tenth of the stake is still bound. A zero time is "no chain
 // yet": the binding stands. An unpinned roster resolves nothing.
 func (r *Roster) ResolveAt(ctx context.Context, mldsa []byte, at time.Time, height uint64) (ids.NodeID, bool, error) {
 	own, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, mldsa)

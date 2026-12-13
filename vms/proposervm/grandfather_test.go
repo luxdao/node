@@ -57,7 +57,7 @@ func TestProposerOf_Grandfathered(t *testing.T) {
 
 	got, err = vm.proposerOf(ctx, late, 5)
 	require.NoError(t, err)
-	require.Equal(t, own, got, "sunset, bound stake under a fifth")
+	require.Equal(t, own, got, "sunset, bound stake under a tenth")
 
 	held = true
 	r2, _ := binding.NewRoster(1, []binding.Binding{*b})
@@ -66,7 +66,7 @@ func TestProposerOf_Grandfathered(t *testing.T) {
 	vm.Grandfather = r2
 	got, err = vm.proposerOf(ctx, late, 6)
 	require.NoError(t, err)
-	require.Equal(t, b.NodeID, got, "past the sunset but more than a fifth of the stake is still bound")
+	require.Equal(t, b.NodeID, got, "past the sunset but more than a tenth of the stake is still bound")
 
 	vm.Grandfather = nil
 	got, err = vm.proposerOf(ctx, early, 5)
