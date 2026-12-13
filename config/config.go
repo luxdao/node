@@ -1103,7 +1103,9 @@ func getStakingConfig(v *viper.Viper, networkID uint32) (node.StakingConfig, err
 	config.StakingMLDSAKeyPath = mldsaPrivPath
 	config.StakingMLDSAPubPath = mldsaPubPath
 
-	config.Grandfather, err = loadGrandfather(v, networkID, kms, config.StakingTLSCert.Leaf, mldsaPub)
+	// Parsed here, enforced (or dropped) once the profile is known: see
+	// enforceGrandfather.
+	config.Grandfather, err = parseGrandfather(v, networkID, kms)
 	if err != nil {
 		return node.StakingConfig{}, err
 	}
@@ -2100,10 +2102,6 @@ func GetNodeConfig(v *viper.Viper) (node.Config, error) {
 	if err != nil {
 		return node.Config{}, fmt.Errorf("unable to load genesis file: %w", err)
 	}
-	// The bindings commit to this genesis; a roster for any other refuses the node.
-	if err := nodeConfig.StakingConfig.Grandfather.Pin(sha256.Sum256(nodeConfig.GenesisBytes)); err != nil {
-		return node.Config{}, fmt.Errorf("staker bindings do not belong to this genesis: %w", err)
-	}
 	switch {
 	case v.IsSet(GenesisFileContentKey):
 		nodeConfig.GenesisSecurityProfile, err = builder.SecurityProfileFromFlag(v.GetString(GenesisFileContentKey))
@@ -2112,6 +2110,18 @@ func GetNodeConfig(v *viper.Viper) (node.Config, error) {
 	}
 	if err != nil {
 		return node.Config{}, fmt.Errorf("unable to read the genesis security profile: %w", err)
+	}
+	// The profile is fixed here, for the life of the process, from the
+	// network's own genesis pin. It alone decides whether bindings are enforced.
+	strict, err := nodeConfig.RequiresPQHandshake()
+	if err != nil {
+		return node.Config{}, err
+	}
+	nodeConfig.StakingConfig.ClassicalCompat = !strict
+	nodeConfig.StakingConfig.Grandfather, err = enforceGrandfather(v, nodeConfig.StakingConfig.Grandfather, strict,
+		sha256.Sum256(nodeConfig.GenesisBytes), nodeConfig.StakingConfig.StakingTLSCert.Leaf, nodeConfig.StakingConfig.StakingMLDSAPub)
+	if err != nil {
+		return node.Config{}, err
 	}
 
 	// StateSync Configs

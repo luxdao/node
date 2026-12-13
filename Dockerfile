@@ -220,7 +220,10 @@ RUN . ./build_env.sh && \
     # from — and it runs the binary once, because a build that produced
     # something that will not start is a build that failed later.
     mkdir -p /build/build && \
-    GOFLAGS="-mod=mod" GOWORK=off go build ${RACE_FLAG} -trimpath \
+    # -buildvcs=false: the go.sum strip above leaves the tree modified, and Go
+    # would stamp the module "+dirty". The commit is stamped by -ldflags and the
+    # version comes from version/version.txt, so nothing reads the VCS stamp.
+    GOFLAGS="-mod=mod" GOWORK=off go build ${RACE_FLAG} -trimpath -buildvcs=false \
         -ldflags "-X github.com/luxfi/node/version.GitCommit=${LUXD_COMMIT}" \
         -o /build/build/luxd ./cmd/luxd && \
     /build/build/luxd --version
