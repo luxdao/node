@@ -6,8 +6,10 @@ package config
 import (
 	"crypto"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -124,9 +126,16 @@ func TestNetworkProfile(t *testing.T) {
 // the staking keys and bindings the operator supplies.
 func nodeConfig(t *testing.T, networkID uint32, flags ...string) (node.Config, error) {
 	t.Helper()
-	dir := t.TempDir()
-	require.NoError(t, staking.InitNodeStakingKeyPair(filepath.Join(dir, "staker.key"), filepath.Join(dir, "staker.crt")))
-	require.NoError(t, staking.InitNodePQKeyPair(filepath.Join(dir, "mldsa.key"), filepath.Join(dir, "mldsa.pub")))
+	return nodeConfigIn(t, t.TempDir(), networkID, flags...)
+}
+
+// nodeConfigIn is nodeConfig in a data directory that keeps its keys between calls.
+func nodeConfigIn(t *testing.T, dir string, networkID uint32, flags ...string) (node.Config, error) {
+	t.Helper()
+	if _, err := os.Stat(filepath.Join(dir, "staker.key")); err != nil {
+		require.NoError(t, staking.InitNodeStakingKeyPair(filepath.Join(dir, "staker.key"), filepath.Join(dir, "staker.crt")))
+		require.NoError(t, staking.InitNodePQKeyPair(filepath.Join(dir, "mldsa.key"), filepath.Join(dir, "mldsa.pub")))
+	}
 	v, err := BuildViper(BuildFlagSet(), append([]string{
 		"--network-id=" + strconv.Itoa(int(networkID)),
 		"--data-dir=" + dir,
@@ -178,8 +187,8 @@ func TestGetNodeConfig_ClassicalCompatIsOneIdentity(t *testing.T) {
 	require.Equal(t, id, blk.Proposer())
 }
 
-// Mainnet ships a strict pin. The key stays, and an operator genesis file that
-// pins nothing cannot downgrade it.
+// Mainnet ships a strict pin: the key stays. (That an operator genesis file
+// cannot downgrade a shipped pin is TestSecurityProfilePin.)
 func TestGetNodeConfig_ShippedStrictNetworkStaysStrict(t *testing.T) {
 	cfg, err := nodeConfig(t, 1)
 	require.NoError(t, err)
@@ -206,4 +215,52 @@ func TestSecurityProfilePin(t *testing.T) {
 	strict, err = (&node.Config{NetworkID: 4242}).RequiresPQHandshake()
 	require.NoError(t, err)
 	require.False(t, strict)
+}
+
+// Network 1 is strict. A staker's bindings, signed for the real genesis and
+// pinned by digest, are enforced: the roster reaches the node, and the node
+// whose key is bound speaks as its certificate. Bindings signed for another
+// genesis are refused.
+func TestGetNodeConfig_StrictEnforcesBindings(t *testing.T) {
+	dir := t.TempDir()
+	base, err := nodeConfigIn(t, dir, 1)
+	require.NoError(t, err)
+	sc := base.StakingConfig
+	genesis := sha256.Sum256(base.GenesisBytes)
+	signer := sc.StakingTLSCert.PrivateKey.(crypto.Signer)
+
+	sign := func(g [32]byte) (content, pin string) {
+		b, err := binding.Sign(1, g, signer, sc.StakingTLSCert.Leaf.Raw, sc.StakingMLDSAPub, 1000)
+		require.NoError(t, err)
+		raw, err := json.Marshal([]binding.Binding{*b})
+		require.NoError(t, err)
+		r, err := binding.NewRoster(1, []binding.Binding{*b})
+		require.NoError(t, err)
+		d := r.Digest()
+		return "--" + StakingGrandfatherContentKey + "=" + base64.StdEncoding.EncodeToString(raw),
+			"--" + StakingGrandfatherDigestKey + "=" + hex.EncodeToString(d[:])
+	}
+
+	content, pin := sign(genesis)
+	cfg, err := nodeConfigIn(t, dir, 1, content, pin)
+	require.NoError(t, err)
+	require.NotNil(t, cfg.StakingConfig.Grandfather, "strict enforces the roster")
+	require.Equal(t, 1, cfg.StakingConfig.Grandfather.Len())
+	id, err := cfg.StakingConfig.DeriveNodeID(ids.Empty)
+	require.NoError(t, err)
+	require.Equal(t, ids.NodeIDFromCert(&ids.Certificate{Raw: sc.StakingTLSCert.Leaf.Raw, PublicKey: sc.StakingTLSCert.Leaf.PublicKey}), id)
+
+	content, pin = sign([32]byte{1})
+	_, err = nodeConfigIn(t, dir, 1, content, pin)
+	require.ErrorIs(t, err, binding.ErrWrongGenesis)
+}
+
+// Network 3 pins the Permissive profile, which does not use ML-DSA identities:
+// it runs classical, and the auto-generated ML-DSA key is dropped.
+func TestGetNodeConfig_PermissiveIsClassical(t *testing.T) {
+	cfg, err := nodeConfig(t, 3)
+	require.NoError(t, err)
+	require.Nil(t, cfg.StakingConfig.StakingMLDSA)
+	require.Empty(t, cfg.StakingConfig.StakingMLDSAPub)
+	require.False(t, cfg.StakingConfig.IsStrictPQ())
 }
