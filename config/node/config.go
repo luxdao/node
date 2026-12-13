@@ -6,10 +6,12 @@ package node
 import (
 	"crypto/tls"
 	"errors"
+	"fmt"
 	"net/netip"
 	"time"
 
 	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
+	genesissecurity "github.com/luxfi/genesis/pkg/genesis/security"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/benchlist"
 	"github.com/luxfi/node/chains"
@@ -385,3 +387,31 @@ func (c *StakingConfig) DeriveTypedNodeID(chainID ids.ID) (ids.TypedNodeID, erro
 
 var errStakingTLSCertLeafNil = errors.New(
 	"node: StakingConfig.StakingTLSCert.Leaf is nil — neither ML-DSA-65 nor a parsed TLS cert is available")
+
+// SecurityProfilePin is the genesis SecurityProfile pin of this network, or nil
+// when it has none (classical-compat). A network this binary ships a config for
+// takes its pin from that config, never from a file: the pin says which
+// cryptography the chain may run, and a home-directory file choosing it would
+// be a downgrade. Any other network is defined by the genesis the operator
+// supplied.
+func (c *Config) SecurityProfilePin() *genesiscfg.SecurityProfile {
+	if cfg, err := builder.GetConfig(c.NetworkID); err == nil {
+		return cfg.SecurityProfile
+	}
+	return c.GenesisSecurityProfile
+}
+
+// RequiresPQHandshake reports whether this network's profile uses ML-DSA
+// identities: the one answer that the staker-binding roster, the NodeID
+// derivation and the peer handshake all follow.
+func (c *Config) RequiresPQHandshake() (bool, error) {
+	pin := c.SecurityProfilePin()
+	if pin == nil {
+		return false, nil
+	}
+	p, err := genesissecurity.ResolveProfile(pin)
+	if err != nil {
+		return false, fmt.Errorf("genesis SecurityProfile failed to resolve: %w", err)
+	}
+	return mesh.ProfileRequiresPQHandshake(p), nil
+}

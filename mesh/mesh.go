@@ -53,6 +53,7 @@ const (
 )
 
 var (
+	errRosterOnClassical = errors.New("staker bindings are configured but this network's security profile does not use ML-DSA identities")
 	_ Network = (*mesh)(nil)
 
 	errNotValidator           = errors.New("node is not a validator")
@@ -484,13 +485,17 @@ func NewNetwork(
 		)
 	}
 
+	// config.Grandfather is nil on a classical-compat network: the config layer
+	// settles bindings against the profile, once. A roster here means a caller
+	// bypassed it.
+	//
 	// Grandfathering is for genesis stakers only, and only while a profile that
 	// needs it is on. A roster that names anyone else, or that is configured on
 	// a profile that never consults it, is a mistake to refuse now, not a
 	// binding to carry silently.
 	if config.Grandfather.Len() > 0 {
-		if !profileRequiresPQHandshake(config.SecurityProfile) {
-			return nil, fmt.Errorf("%d staker bindings are configured but this network's security profile does not use ML-DSA identities", config.Grandfather.Len())
+		if !ProfileRequiresPQHandshake(config.SecurityProfile) {
+			return nil, fmt.Errorf("%w: %d bindings", errRosterOnClassical, config.Grandfather.Len())
 		}
 		if err := config.Grandfather.Restrict(declaredIDs); err != nil {
 			return nil, err
@@ -571,7 +576,7 @@ func NewNetwork(
 	// inbound NodeID through the chain's ChainSecurityProfile pin.
 	//
 	// The gate is built under the SAME predicate that builds the PQ
-	// handshake (profileRequiresPQHandshake), not merely "SecurityProfile
+	// handshake (ProfileRequiresPQHandshake), not merely "SecurityProfile
 	// != nil". This matters: the gate's pinned scheme byte
 	// (SigSchemeMLDSA65) only becomes presentable by a peer once the
 	// application-layer PQ handshake establishes the ML-DSA identity. A
@@ -587,7 +592,7 @@ func NewNetwork(
 	// profile, or a non-PQ-handshake profile, leave the gate nil —
 	// upgrader.connToIDAndCert is nil-safe and refuses nobody.
 	var schemeGate *peer.SchemeGate
-	if profileRequiresPQHandshake(config.SecurityProfile) {
+	if ProfileRequiresPQHandshake(config.SecurityProfile) {
 		schemeGate, err = peer.NewSchemeGate(config.SecurityProfile, 0)
 		if err != nil {
 			return nil, fmt.Errorf("building peer SchemeGate: %w", err)
@@ -603,9 +608,9 @@ func NewNetwork(
 	// ML-DSA handshake the moment TLS upgrade succeeds; bare TLS is
 	// refused. Permissive / classical-compat profiles leave PQHandshake
 	// nil and use the legacy bare-TLS path. Same predicate as the
-	// SchemeGate build above — profileRequiresPQHandshake is nil-safe, so
+	// SchemeGate build above — ProfileRequiresPQHandshake is nil-safe, so
 	// the gate and the handshake are guarded by one identical condition.
-	if profileRequiresPQHandshake(config.SecurityProfile) {
+	if ProfileRequiresPQHandshake(config.SecurityProfile) {
 		// The PQ peer handshake MUST sign with the node's PERSISTENT
 		// staking ML-DSA-65 keypair — the one whose public half derives
 		// MyNodeID — so that completing the handshake proves possession of
@@ -716,13 +721,13 @@ func NewNetwork(
 	return n, nil
 }
 
-// profileRequiresPQHandshake reports whether the chain's locked
+// ProfileRequiresPQHandshake reports whether the chain's locked
 // ChainSecurityProfile mandates the application-layer ML-KEM + ML-DSA
 // handshake on top of TLS. Strict-PQ and FIPS profiles do; permissive
 // profiles fall back to the legacy bare-TLS handshake. Centralised here
 // so the same predicate decides "build SchemeGate" and "build PQ
 // handshake config" — one rule, one place.
-func profileRequiresPQHandshake(p *consensusconfig.ChainSecurityProfile) bool {
+func ProfileRequiresPQHandshake(p *consensusconfig.ChainSecurityProfile) bool {
 	if p == nil {
 		return false
 	}

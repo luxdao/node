@@ -223,7 +223,7 @@ type Config struct {
 	// SecurityProfile is the chain-wide ChainSecurityProfile this node is
 	// operating under (resolved at boot from the genesis pin in
 	// node.Node.initSecurityProfile). When it mandates the application-layer
-	// PQ handshake (strict-PQ / FIPS — see profileRequiresPQHandshake), the
+	// PQ handshake (strict-PQ / FIPS — see ProfileRequiresPQHandshake), the
 	// network builds a peer.SchemeGate from it AND runs the ML-KEM + ML-DSA
 	// handshake; the gate and handshake are gated by one identical
 	// predicate so an ML-DSA identity always exists for the gate to bind.
