@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/pires/go-proxyproto"
-	"go.uber.org/zap"
 
 	consensusconfig "github.com/luxfi/consensus/config"
 	consensustracker "github.com/luxfi/consensus/networking/tracker"
@@ -238,7 +237,7 @@ func NewNetwork(
 	minCompatibleTime time.Time,
 	msgCreator message.Creator,
 	metricsRegistry metric.Registry,
-	log log.Logger,
+	logger log.Logger,
 	listener net.Listener,
 	dialer dialer.EndpointDialer,
 	router ExternalHandler,
@@ -273,7 +272,7 @@ func NewNetwork(
 	resourceTrackerWrapper := &resourceTrackerWrapper{rt: config.ResourceTracker}
 
 	inboundMsgThrottler, err := throttling.NewInboundMsgThrottler(
-		log,
+		logger,
 		metricsRegistry,
 		config.Validators,
 		config.ThrottlerConfig.InboundMsgThrottlerConfig,
@@ -286,7 +285,7 @@ func NewNetwork(
 	}
 
 	outboundMsgThrottler, err := throttling.NewSybilOutboundMsgThrottler(
-		log,
+		logger,
 		metricsRegistry,
 		config.Validators,
 		config.ThrottlerConfig.OutboundMsgThrottlerConfig,
@@ -305,7 +304,7 @@ func NewNetwork(
 		return nil, fmt.Errorf("initializing network metrics failed with: %w", err)
 	}
 
-	ipTracker, err := newIPTracker(config.TrackedChains, log, metricsRegistry)
+	ipTracker, err := newIPTracker(config.TrackedChains, logger, metricsRegistry)
 	if err != nil {
 		return nil, fmt.Errorf("initializing ip tracker failed with: %w", err)
 	}
@@ -315,7 +314,7 @@ func NewNetwork(
 	// like validator IPs.
 	bootstrappers, err := builder.GetBootstrappers(config.NetworkID)
 	if err != nil {
-		log.Warn("failed to get bootstrappers", zap.Error(err))
+		logger.Warn("failed to get bootstrappers", log.Err(err))
 	}
 	for _, bootstrapper := range bootstrappers {
 		ipTracker.ManuallyGossip(constants.PrimaryNetworkID, bootstrapper.ID)
@@ -344,8 +343,8 @@ func NewNetwork(
 		parsedGenesis, err := genesis.Parse(config.GenesisBytes)
 		if err == nil && len(parsedGenesis.Validators) > 0 {
 			declaredStakers = len(parsedGenesis.Validators)
-			log.Info("using actual P-chain genesis bytes for initial stakers",
-				zap.Int("count", len(parsedGenesis.Validators)),
+			logger.Info("using actual P-chain genesis bytes for initial stakers",
+				log.Int("count", len(parsedGenesis.Validators)),
 			)
 			for _, validatorTx := range parsedGenesis.Validators {
 				// Extract validator details from the transaction.
@@ -366,9 +365,9 @@ func NewNetwork(
 					// provenKey is where that decision lives.
 					blsKey, err := provenKey(tx)
 					if err != nil {
-						log.Warn("skipping genesis validator whose signer failed to verify",
-							zap.Stringer("nodeID", nodeID),
-							zap.Error(err),
+						logger.Warn("skipping genesis validator whose signer failed to verify",
+							log.Stringer("nodeID", nodeID),
+							log.Err(err),
 						)
 						continue
 					}
@@ -378,10 +377,10 @@ func NewNetwork(
 						Weight: weight,
 						BLSKey: blsKey,
 					})
-					log.Debug("parsed genesis validator from P-chain genesis",
-						zap.Stringer("nodeID", nodeID),
-						zap.Uint64("weight", weight),
-						zap.Int("blsKeyLen", len(blsKey)),
+					logger.Debug("parsed genesis validator from P-chain genesis",
+						log.Stringer("nodeID", nodeID),
+						log.Uint64("weight", weight),
+						log.Int("blsKeyLen", len(blsKey)),
 					)
 				case *txs.AddValidatorTx:
 					validator := tx.Validator()
@@ -396,13 +395,13 @@ func NewNetwork(
 						NodeID: nodeID,
 						Weight: weight,
 					})
-					log.Debug("parsed genesis validator (AddValidatorTx) from P-chain genesis",
-						zap.Stringer("nodeID", nodeID),
-						zap.Uint64("weight", weight),
+					logger.Debug("parsed genesis validator (AddValidatorTx) from P-chain genesis",
+						log.Stringer("nodeID", nodeID),
+						log.Uint64("weight", weight),
 					)
 				default:
-					log.Warn("unknown validator tx type in genesis",
-						zap.String("type", fmt.Sprintf("%T", validatorTx.Unsigned)),
+					logger.Warn("unknown validator tx type in genesis",
+						log.String("type", fmt.Sprintf("%T", validatorTx.Unsigned)),
 					)
 				}
 			}
@@ -411,8 +410,8 @@ func NewNetwork(
 			// started with a CORRUPT custom genesis takes the canonical set for
 			// this network ID — another network's stakers, under a genesis it
 			// could not read. Worth saying out loud.
-			log.Warn("failed to parse P-chain genesis bytes, will try canonical config",
-				zap.Error(err),
+			logger.Warn("failed to parse P-chain genesis bytes, will try canonical config",
+				log.Err(err),
 			)
 		}
 	}
@@ -435,9 +434,9 @@ func NewNetwork(
 		// all means this node's own genesis named no validator.
 		genesisConfig, err := builder.GetConfig(config.NetworkID)
 		if err != nil {
-			log.Info("no shipped genesis config for this network id",
-				zap.Uint32("networkID", config.NetworkID),
-				zap.Error(err),
+			logger.Info("no shipped genesis config for this network id",
+				log.Uint32("networkID", config.NetworkID),
+				log.Err(err),
 			)
 		}
 		if err == nil && len(genesisConfig.InitialStakers) > 0 {
@@ -445,8 +444,8 @@ func NewNetwork(
 			for _, s := range genesisConfig.InitialStakers {
 				declaredIDs.Add(s.NodeID)
 			}
-			log.Info("using canonical genesis config for initial stakers",
-				zap.Int("count", canonicalStakerCount),
+			logger.Info("using canonical genesis config for initial stakers",
+				log.Int("count", canonicalStakerCount),
 			)
 			// Same rule as the genesis-bytes path above: a declared key
 			// nothing proves is not a key, and seeding it keyless would hand
@@ -454,9 +453,9 @@ func NewNetwork(
 			// canonicalStakers is that decision, over the whole slice.
 			seeded, refused := canonicalStakers(genesisConfig.InitialStakers)
 			for _, r := range refused {
-				log.Warn("skipping genesis validator whose declared key is not one it proved it holds",
-					zap.Stringer("nodeID", r.NodeID),
-					zap.Error(r.Err),
+				logger.Warn("skipping genesis validator whose declared key is not one it proved it holds",
+					log.Stringer("nodeID", r.NodeID),
+					log.Err(r.Err),
 				)
 			}
 			genesisStakers = append(genesisStakers, seeded...)
@@ -479,9 +478,9 @@ func NewNetwork(
 	// manager, the platform chain being the one that overrides to its own
 	// CustomBeacons (chains.Manager).
 	if len(genesisStakers) == 0 {
-		log.Error(emptyValidatorSetReason(declaredStakers, canonicalStakerCount),
-			zap.Int("declared", declaredStakers),
-			zap.Int("canonicalDeclared", canonicalStakerCount),
+		logger.Error(emptyValidatorSetReason(declaredStakers, canonicalStakerCount),
+			log.Int("declared", declaredStakers),
+			log.Int("canonicalDeclared", canonicalStakerCount),
 		)
 	}
 
@@ -500,11 +499,13 @@ func NewNetwork(
 			return nil, fmt.Errorf("this node's ML-DSA key is bound to %s but its NodeID is %s", bound, config.MyNodeID)
 		}
 		digest := config.Grandfather.Digest()
-		log.Warn("strict-PQ identities grandfathered onto genesis NodeIDs",
-			zap.Int("bindings", config.Grandfather.Len()),
-			zap.String("rosterDigest", hex.EncodeToString(digest[:])),
-			zap.String("genesisHash", hex.EncodeToString(func() []byte { g := config.Grandfather.Genesis(); return g[:] }())),
+		logger.Warn("strict-PQ identities grandfathered onto genesis NodeIDs",
+			log.Int("bindings", config.Grandfather.Len()),
+			log.String("rosterDigest", hex.EncodeToString(digest[:])),
+			log.String("genesisHash", hex.EncodeToString(func() []byte { g := config.Grandfather.Genesis(); return g[:] }())),
 		)
+	} else if profileRequiresPQHandshake(config.SecurityProfile) && len(genesisStakers) > 0 {
+		warnNoRoster(logger, config.NetworkID)
 	}
 
 	// Add all genesis stakers to validators manager and track their IPs
@@ -527,14 +528,14 @@ func NewNetwork(
 			dummyTxID,
 			staker.Weight,
 		); err != nil {
-			log.Warn("failed to add genesis validator",
-				zap.Stringer("nodeID", staker.NodeID),
-				zap.Error(err),
+			logger.Warn("failed to add genesis validator",
+				log.Stringer("nodeID", staker.NodeID),
+				log.Err(err),
 			)
 		} else {
-			log.Info("added genesis validator to network",
-				zap.Stringer("nodeID", staker.NodeID),
-				zap.Uint64("weight", staker.Weight),
+			logger.Info("added genesis validator to network",
+				log.Stringer("nodeID", staker.NodeID),
+				log.Uint64("weight", staker.Weight),
 			)
 		}
 	}
@@ -544,7 +545,7 @@ func NewNetwork(
 		WriteBufferSize:      config.PeerWriteBufferSize,
 		Metrics:              peerMetrics,
 		MessageCreator:       msgCreator,
-		Log:                  log,
+		Log:                  logger,
 		InboundMsgThrottler:  inboundMsgThrottler,
 		Network:              nil, // This is set below.
 		Router:               router,
@@ -591,9 +592,9 @@ func NewNetwork(
 		if err != nil {
 			return nil, fmt.Errorf("building peer SchemeGate: %w", err)
 		}
-		log.Info("peer SchemeGate active",
-			zap.String("profile", config.SecurityProfile.ProfileName),
-			zap.Uint32("profileID", config.SecurityProfile.ProfileID),
+		logger.Info("peer SchemeGate active",
+			log.String("profile", config.SecurityProfile.ProfileName),
+			log.Uint32("profileID", config.SecurityProfile.ProfileID),
 		)
 	}
 
@@ -644,10 +645,10 @@ func NewNetwork(
 		// the ML-KEM + ML-DSA handshake, and a node still on bare TLS cannot,
 		// so it is refused. That is the profile working, not a fault, but it
 		// is invisible from the other side.
-		log.Warn("post-quantum peer handshake ACTIVE — bare-TLS peers will be refused",
-			zap.String("profile", config.SecurityProfile.ProfileName),
-			zap.Stringer("scheme", peerConfig.PQHandshakeConfig.KEMScheme),
-			zap.Stringer("nodeID", config.MyNodeID),
+		logger.Warn("post-quantum peer handshake ACTIVE — bare-TLS peers will be refused",
+			log.String("profile", config.SecurityProfile.ProfileName),
+			log.Stringer("scheme", peerConfig.PQHandshakeConfig.KEMScheme),
+			log.Stringer("nodeID", config.MyNodeID),
 		)
 	}
 
@@ -705,12 +706,12 @@ func NewNetwork(
 
 	// Log network initialization details for debugging identity issues.
 	ephemeralCert := config.TLSConfig != nil && config.TLSConfig.Certificates != nil
-	log.Info("network initialized",
-		zap.Stringer("nodeID", config.MyNodeID),
-		zap.Uint32("networkID", config.NetworkID),
-		zap.String("listenerAddr", listener.Addr().String()),
-		zap.Bool("proxyEnabled", config.ProxyEnabled),
-		zap.Bool("hasTLSCerts", ephemeralCert),
+	logger.Info("network initialized",
+		log.Stringer("nodeID", config.MyNodeID),
+		log.Uint32("networkID", config.NetworkID),
+		log.String("listenerAddr", listener.Addr().String()),
+		log.Bool("proxyEnabled", config.ProxyEnabled),
+		log.Bool("hasTLSCerts", ephemeralCert),
 	)
 	return n, nil
 }
@@ -728,6 +729,21 @@ func profileRequiresPQHandshake(p *consensusconfig.ChainSecurityProfile) bool {
 	id := consensusconfig.ProfileID(p.ProfileID)
 	return id == consensusconfig.ProfileStrictPQ || id == consensusconfig.ProfileFIPS
 }
+
+// warnNoRoster says, once at startup, that a strict-profile node holds no
+// staker-bindings roster. Genesis stakers whose NodeID comes from a TLS
+// certificate are known to a strict peer only through that roster, so without
+// it every dial to them fails at the handshake and the node stays at zero
+// peers. The roster is public data (keys and signatures), pinned by digest.
+func warnNoRoster(logger log.Logger, networkID uint32) {
+	logger.Warn("no genesis staker roster loaded: peering with the strict genesis validators will fail until one is provided",
+		log.Uint32("networkID", networkID),
+		log.String("flags", rosterSourcesHint),
+	)
+}
+
+// rosterSourcesHint names every way to supply the roster.
+const rosterSourcesHint = "--staking-grandfather-bindings-file (or --staking-grandfather-bindings-file-content) with --staking-grandfather-roster-digest, or the pq_bindings field of the KMS staking secret"
 
 // kemSessionScheme returns the KEM byte the chain's ChainSecurityProfile
 // pins for per-peer session keys. Strict-PQ defaults to ML-KEM-768 (NIST
@@ -983,7 +999,7 @@ func (n *mesh) IngressConnCount() int {
 // Will not be called after [Disconnected] is called with this peer.
 func (n *mesh) Connected(nodeID ids.NodeID) {
 	n.peerConfig.Log.Warn("[CONNECTED] PEER HANDSHAKE COMPLETED - moving to connectedPeers",
-		zap.Stringer("nodeID", nodeID),
+		log.Stringer("nodeID", nodeID),
 	)
 	n.peersLock.Lock()
 	peer, ok := n.connectingPeers.GetByID(nodeID)
@@ -1139,8 +1155,8 @@ func (n *mesh) Peers(
 // to this node.
 func (n *mesh) Dispatch() error {
 	n.peerConfig.Log.Info("Dispatch starting accept loop",
-		zap.Stringer("nodeID", n.config.MyNodeID),
-		zap.String("listenerAddr", n.listener.Addr().String()),
+		log.Stringer("nodeID", n.config.MyNodeID),
+		log.String("listenerAddr", n.listener.Addr().String()),
 	)
 
 	go n.runTimers() // Periodically perform operations
@@ -1153,7 +1169,7 @@ func (n *mesh) Dispatch() error {
 			// Distinguish normal close from unexpected accept errors.
 			if n.onCloseCtx.Err() != nil {
 				n.peerConfig.Log.Info("accept loop ending: context cancelled",
-					zap.Uint64("totalAccepted", acceptCount),
+					log.Uint64("totalAccepted", acceptCount),
 				)
 				break
 			}
@@ -1202,8 +1218,8 @@ func (n *mesh) Dispatch() error {
 
 			if err := n.upgrade(conn, n.serverUpgrader, true); err != nil {
 				n.peerConfig.Log.Verbo("failed to upgrade connection",
-					log.String("direction", "inbound"),
-					zap.Error(err),
+					append(upgradeFailureFields(remoteAddr, err),
+						log.String("direction", "inbound"))...,
 				)
 			}
 		}()
@@ -1212,12 +1228,12 @@ func (n *mesh) Dispatch() error {
 	// Log why the accept loop exited.
 	if ctxErr := n.onCloseCtx.Err(); ctxErr != nil {
 		n.peerConfig.Log.Info("Dispatch: accept loop exited due to context cancellation",
-			zap.Uint64("totalAccepted", acceptCount),
-			zap.Error(ctxErr),
+			log.Uint64("totalAccepted", acceptCount),
+			log.Err(ctxErr),
 		)
 	} else {
 		n.peerConfig.Log.Warn("Dispatch: accept loop exited unexpectedly without context cancellation",
-			zap.Uint64("totalAccepted", acceptCount),
+			log.Uint64("totalAccepted", acceptCount),
 		)
 	}
 
@@ -1230,8 +1246,8 @@ func (n *mesh) Dispatch() error {
 	n.peersLock.RUnlock()
 
 	n.peerConfig.Log.Info("Dispatch: draining peer connections",
-		zap.Int("connecting", len(connecting)),
-		zap.Int("connected", len(connected)),
+		log.Int("connecting", len(connecting)),
+		log.Int("connected", len(connected)),
 	)
 
 	errs := wrappers.Errs{}
@@ -1241,7 +1257,7 @@ func (n *mesh) Dispatch() error {
 
 	if errs.Err != nil {
 		n.peerConfig.Log.Warn("Dispatch: peer drain completed with errors",
-			zap.Error(errs.Err),
+			log.Err(errs.Err),
 		)
 	} else {
 		n.peerConfig.Log.Info("Dispatch: all peers drained cleanly")
@@ -1252,8 +1268,8 @@ func (n *mesh) Dispatch() error {
 
 func (n *mesh) ManuallyTrack(nodeID ids.NodeID, endpoint endpoints.Endpoint) {
 	n.peerConfig.Log.Info("ManuallyTrack",
-		zap.Stringer("nodeID", nodeID),
-		zap.String("endpoint", endpoint.String()),
+		log.Stringer("nodeID", nodeID),
+		log.String("endpoint", endpoint.String()),
 	)
 
 	// Endpoint-only bootstrap: NodeID is zero, meaning it will be discovered
@@ -1261,7 +1277,7 @@ func (n *mesh) ManuallyTrack(nodeID ids.NodeID, endpoint endpoints.Endpoint) {
 	// We dial the endpoint directly and let the upgrader extract the NodeID.
 	if nodeID == ids.EmptyNodeID {
 		n.peerConfig.Log.Info("ManuallyTrack endpoint-only (NodeID from cert)",
-			zap.String("endpoint", endpoint.String()),
+			log.String("endpoint", endpoint.String()),
 		)
 		tracked := newTrackedIP(endpoint)
 		// Dial directly without using trackedIPs map to avoid key collision
@@ -1515,7 +1531,7 @@ func (n *mesh) samplePeers(
 
 func (n *mesh) disconnectedFromConnecting(nodeID ids.NodeID) {
 	n.peerConfig.Log.Warn("[DISCONNECT] REMOVING PEER FROM connectingPeers (handshake failed)",
-		zap.Stringer("nodeID", nodeID),
+		log.Stringer("nodeID", nodeID),
 	)
 	n.peersLock.Lock()
 	defer n.peersLock.Unlock()
@@ -1581,7 +1597,7 @@ func (n *mesh) disconnectedFromConnected(peer peer.Peer, nodeID ids.NodeID) {
 // the WantsConnection check since there's no NodeID to check against.
 func (n *mesh) dialEndpointOnly(ip *trackedIP) {
 	n.peerConfig.Log.Info("dialEndpointOnly: starting",
-		zap.String("endpoint", ip.endpoint.String()),
+		log.String("endpoint", ip.endpoint.String()),
 	)
 	n.metrics.numTracked.Inc()
 	defer n.metrics.numTracked.Dec()
@@ -1607,8 +1623,8 @@ func (n *mesh) dialEndpointOnly(ip *trackedIP) {
 		conn, err := n.dialer.DialEndpoint(n.onCloseCtx, ip.endpoint)
 		if err != nil {
 			n.peerConfig.Log.Warn("dialEndpointOnly: TCP dial failed",
-				zap.String("endpoint", ip.endpoint.String()),
-				zap.Error(err),
+				log.String("endpoint", ip.endpoint.String()),
+				log.Err(err),
 			)
 			ip.increaseDelay(
 				n.config.InitialReconnectDelay,
@@ -1618,14 +1634,13 @@ func (n *mesh) dialEndpointOnly(ip *trackedIP) {
 		}
 
 		n.peerConfig.Log.Info("dialEndpointOnly: TCP connected, upgrading",
-			zap.String("endpoint", ip.endpoint.String()),
+			log.String("endpoint", ip.endpoint.String()),
 		)
 
 		err = n.upgrade(conn, n.clientUpgrader, false)
 		if err != nil {
-			n.peerConfig.Log.Warn("dialEndpointOnly: TLS upgrade failed",
-				zap.String("endpoint", ip.endpoint.String()),
-				zap.Error(err),
+			n.peerConfig.Log.Warn("dialEndpointOnly: upgrade failed",
+				upgradeFailureFields(ip.endpoint.String(), err)...,
 			)
 			ip.increaseDelay(
 				n.config.InitialReconnectDelay,
@@ -1634,7 +1649,7 @@ func (n *mesh) dialEndpointOnly(ip *trackedIP) {
 			continue
 		}
 		n.peerConfig.Log.Info("dialEndpointOnly: connected successfully",
-			zap.String("endpoint", ip.endpoint.String()),
+			log.String("endpoint", ip.endpoint.String()),
 		)
 		return
 	}
@@ -1653,20 +1668,20 @@ func (n *mesh) dialEndpointOnly(ip *trackedIP) {
 // attempts.
 func (n *mesh) dial(nodeID ids.NodeID, ip *trackedIP) {
 	n.peerConfig.Log.Warn("[DIAL] FUNCTION ENTRY - dial() called",
-		zap.Stringer("nodeID", nodeID),
-		zap.String("endpoint", ip.endpoint.String()),
+		log.Stringer("nodeID", nodeID),
+		log.String("endpoint", ip.endpoint.String()),
 	)
 	go func() {
 		n.peerConfig.Log.Warn("[DIAL] GOROUTINE STARTED",
-			zap.Stringer("nodeID", nodeID),
-			zap.String("endpoint", ip.endpoint.String()),
+			log.Stringer("nodeID", nodeID),
+			log.String("endpoint", ip.endpoint.String()),
 		)
 		n.metrics.numTracked.Inc()
 		defer n.metrics.numTracked.Dec()
 
 		for {
 			n.peerConfig.Log.Warn("[DIAL] LOOP ITERATION START",
-				zap.Stringer("nodeID", nodeID),
+				log.Stringer("nodeID", nodeID),
 			)
 			// Check for early termination before starting the delay timer.
 			// This ensures that if the context is already cancelled when dial
@@ -1674,66 +1689,66 @@ func (n *mesh) dial(nodeID ids.NodeID, ip *trackedIP) {
 			select {
 			case <-n.onCloseCtx.Done():
 				n.peerConfig.Log.Warn("[DIAL] context cancelled in pre-check, exiting",
-					zap.Stringer("nodeID", nodeID),
+					log.Stringer("nodeID", nodeID),
 				)
 				return
 			case <-ip.onStopTracking:
 				n.peerConfig.Log.Warn("[DIAL] stop tracking in pre-check, exiting",
-					zap.Stringer("nodeID", nodeID),
+					log.Stringer("nodeID", nodeID),
 				)
 				return
 			default:
 				n.peerConfig.Log.Warn("[DIAL] pre-check passed, proceeding",
-					zap.Stringer("nodeID", nodeID),
+					log.Stringer("nodeID", nodeID),
 				)
 			}
 
 			delay := ip.getDelay()
 			n.peerConfig.Log.Warn("[DIAL] DELAY VALUE",
-				zap.Stringer("nodeID", nodeID),
-				zap.Duration("delay", delay),
-				zap.Int64("delayMs", delay.Milliseconds()),
+				log.Stringer("nodeID", nodeID),
+				log.Duration("delay", delay),
+				log.Int64("delayMs", delay.Milliseconds()),
 			)
 
 			// CRITICAL: For bootstrap nodes with delay=0, skip timer entirely
 			if delay == 0 {
 				n.peerConfig.Log.Warn("[DIAL] ZERO DELAY - skipping timer",
-					zap.Stringer("nodeID", nodeID),
+					log.Stringer("nodeID", nodeID),
 				)
 			} else {
 				timer := time.NewTimer(delay)
 				n.peerConfig.Log.Warn("[DIAL] WAITING ON TIMER",
-					zap.Stringer("nodeID", nodeID),
-					zap.Duration("delay", delay),
+					log.Stringer("nodeID", nodeID),
+					log.Duration("delay", delay),
 				)
 				select {
 				case <-n.onCloseCtx.Done():
 					timer.Stop()
 					n.peerConfig.Log.Warn("[DIAL] context cancelled during timer wait",
-						zap.Stringer("nodeID", nodeID),
+						log.Stringer("nodeID", nodeID),
 					)
 					return
 				case <-ip.onStopTracking:
 					timer.Stop()
 					n.peerConfig.Log.Warn("[DIAL] stop tracking during timer wait",
-						zap.Stringer("nodeID", nodeID),
+						log.Stringer("nodeID", nodeID),
 					)
 					return
 				case <-timer.C:
 					n.peerConfig.Log.Warn("[DIAL] TIMER FIRED",
-						zap.Stringer("nodeID", nodeID),
+						log.Stringer("nodeID", nodeID),
 					)
 				}
 			}
 
 			n.peerConfig.Log.Warn("[DIAL] CHECKING WANTS CONNECTION",
-				zap.Stringer("nodeID", nodeID),
+				log.Stringer("nodeID", nodeID),
 			)
 			n.peersLock.Lock()
 			wantsConn := n.ipTracker.WantsConnection(nodeID)
 			n.peerConfig.Log.Warn("[DIAL] WANTS CONNECTION RESULT",
-				zap.Stringer("nodeID", nodeID),
-				zap.Bool("wantsConnection", wantsConn),
+				log.Stringer("nodeID", nodeID),
+				log.Bool("wantsConnection", wantsConn),
 			)
 			// If we no longer desire a connect to nodeID, we should cleanup
 			// trackedIPs and this goroutine. This prevents a memory leak when
@@ -1741,7 +1756,7 @@ func (n *mesh) dial(nodeID ids.NodeID, ip *trackedIP) {
 			// be connected to.
 			if !wantsConn {
 				n.peerConfig.Log.Warn("[DIAL] NO LONGER WANTS CONNECTION - cleaning up",
-					zap.Stringer("nodeID", nodeID),
+					log.Stringer("nodeID", nodeID),
 				)
 				// Typically [n.trackedIPs[nodeID]] will already equal [ip], but
 				// the reference to [ip] is refreshed to avoid any potential
@@ -1758,15 +1773,15 @@ func (n *mesh) dial(nodeID ids.NodeID, ip *trackedIP) {
 			n.peersLock.Unlock()
 
 			n.peerConfig.Log.Warn("[DIAL] CONNECTION STATUS",
-				zap.Stringer("nodeID", nodeID),
-				zap.Bool("connecting", connecting),
-				zap.Bool("connected", connected),
+				log.Stringer("nodeID", nodeID),
+				log.Bool("connecting", connecting),
+				log.Bool("connected", connected),
 			)
 
 			// If already connected, we can safely exit - the connection is established.
 			if connected {
 				n.peerConfig.Log.Warn("[DIAL] ALREADY CONNECTED - exiting",
-					zap.Stringer("nodeID", nodeID),
+					log.Stringer("nodeID", nodeID),
 				)
 				return
 			}
@@ -1778,7 +1793,7 @@ func (n *mesh) dial(nodeID ids.NodeID, ip *trackedIP) {
 			// and exit. If it fails, we'll see connecting=false and proceed to dial.
 			if connecting {
 				n.peerConfig.Log.Warn("[DIAL] PEER CONNECTING (handshake in progress) - will retry",
-					zap.Stringer("nodeID", nodeID),
+					log.Stringer("nodeID", nodeID),
 				)
 				// Increase delay before retrying to avoid busy-loop
 				ip.increaseDelay(
@@ -1807,48 +1822,80 @@ func (n *mesh) dial(nodeID ids.NodeID, ip *trackedIP) {
 			// outbound connection with this IP.
 			if !n.config.AllowPrivateIPs && ip.endpoint.IsIP() && !endpoints.IsPublic(ip.endpoint.AddrPort.Addr()) {
 				n.peerConfig.Log.Warn("[DIAL] SKIPPING PRIVATE IP",
-					zap.Stringer("nodeID", nodeID),
-					zap.String("peerEndpoint", ip.endpoint.String()),
-					zap.Bool("allowPrivateIPs", n.config.AllowPrivateIPs),
+					log.Stringer("nodeID", nodeID),
+					log.String("peerEndpoint", ip.endpoint.String()),
+					log.Bool("allowPrivateIPs", n.config.AllowPrivateIPs),
 				)
 				continue
 			}
 
 			n.peerConfig.Log.Warn("[DIAL] >>> ATTEMPTING TCP DIAL <<<",
-				zap.Stringer("nodeID", nodeID),
-				zap.String("peerEndpoint", ip.endpoint.String()),
+				log.Stringer("nodeID", nodeID),
+				log.String("peerEndpoint", ip.endpoint.String()),
 			)
 			conn, err := n.dialer.DialEndpoint(n.onCloseCtx, ip.endpoint)
 			if err != nil {
 				n.peerConfig.Log.Warn("[DIAL] TCP DIAL FAILED",
-					zap.Stringer("nodeID", nodeID),
-					zap.String("peerEndpoint", ip.endpoint.String()),
-					zap.Error(err),
+					log.Stringer("nodeID", nodeID),
+					log.String("peerEndpoint", ip.endpoint.String()),
+					log.Err(err),
 				)
 				continue
 			}
 
 			n.peerConfig.Log.Warn("[DIAL] TCP CONNECTED - upgrading to TLS",
-				zap.Stringer("nodeID", nodeID),
-				zap.String("peerEndpoint", ip.endpoint.String()),
+				log.Stringer("nodeID", nodeID),
+				log.String("peerEndpoint", ip.endpoint.String()),
 			)
 
 			err = n.upgrade(conn, n.clientUpgrader, false)
 			if err != nil {
-				n.peerConfig.Log.Warn("[DIAL] TLS UPGRADE FAILED",
-					zap.Stringer("nodeID", nodeID),
-					zap.String("peerEndpoint", ip.endpoint.String()),
-					zap.Error(err),
+				n.peerConfig.Log.Warn("[DIAL] UPGRADE FAILED",
+					append(upgradeFailureFields(ip.endpoint.String(), err),
+						log.Stringer("expectedNodeID", nodeID))...,
 				)
 				continue
 			}
 			n.peerConfig.Log.Warn("[DIAL] SUCCESS - FULLY CONNECTED",
-				zap.Stringer("nodeID", nodeID),
-				zap.String("peerEndpoint", ip.endpoint.String()),
+				log.Stringer("nodeID", nodeID),
+				log.String("peerEndpoint", ip.endpoint.String()),
 			)
 			return
 		}
 	}()
+}
+
+// Stages of [mesh.upgrade] at which a connection can fail.
+const (
+	stageReadDeadline = "read-deadline"
+	stageTLS          = "tls-upgrade"
+	stagePQHandshake  = "pq-handshake"
+)
+
+// upgradeError names the stage at which an upgrade failed. NodeID is the
+// TLS-derived (ephemeral) ID and is the zero ID until the TLS stage completed.
+type upgradeError struct {
+	Stage  string
+	NodeID ids.NodeID
+	Err    error
+}
+
+func (e *upgradeError) Error() string { return e.Stage + ": " + e.Err.Error() }
+func (e *upgradeError) Unwrap() error { return e.Err }
+
+// upgradeFailureFields returns the log fields describing a failed upgrade of
+// the connection to [endpoint]: the stage, the NodeID when known, and the
+// error. It carries no key material.
+func upgradeFailureFields(endpoint string, err error) []any {
+	fields := []any{log.String("endpoint", endpoint)}
+	var ue *upgradeError
+	if errors.As(err, &ue) {
+		fields = append(fields, log.String("stage", ue.Stage))
+		if ue.NodeID != ids.EmptyNodeID {
+			fields = append(fields, log.Stringer("nodeID", ue.NodeID))
+		}
+	}
+	return append(fields, log.Err(err))
 }
 
 // upgrade the provided connection, which may be an inbound connection or an
@@ -1871,7 +1918,7 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 		n.peerConfig.Log.Debug("failed to set the read deadline",
 			"error", err,
 		)
-		return err
+		return &upgradeError{Stage: stageReadDeadline, Err: err}
 	}
 
 	nodeID, tlsConn, cert, err := upgrader.Upgrade(conn)
@@ -1880,7 +1927,7 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 		n.peerConfig.Log.Debug("failed to upgrade connection",
 			"error", err,
 		)
-		return err
+		return &upgradeError{Stage: stageTLS, Err: err}
 	}
 
 	if err := tlsConn.SetReadDeadline(time.Time{}); err != nil {
@@ -1888,7 +1935,7 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 		n.peerConfig.Log.Debug("failed to clear the read deadline",
 			"error", err,
 		)
-		return err
+		return &upgradeError{Stage: stageReadDeadline, NodeID: nodeID, Err: err}
 	}
 
 	// At this point we have successfully upgraded the connection and will
@@ -1930,7 +1977,7 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 				"ephemeralNodeID", nodeID.String(),
 				"error", herr,
 			)
-			return herr
+			return &upgradeError{Stage: stagePQHandshake, NodeID: nodeID, Err: herr}
 		}
 		nodeID = mldsaID
 		pq = &peer.PQPreHandshake{AEADKey: aeadKey, PeerNodeID: mldsaID}
@@ -1989,9 +2036,9 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 	}
 
 	n.peerConfig.Log.Warn("[UPGRADE] ADDING PEER TO connectingPeers",
-		zap.Stringer("nodeID", nodeID),
-		zap.String("direction", direction),
-		zap.String("remoteAddr", tlsConn.RemoteAddr().String()),
+		log.Stringer("nodeID", nodeID),
+		log.String("direction", direction),
+		log.String("remoteAddr", tlsConn.RemoteAddr().String()),
 	)
 
 	// peer.Start requires there is only ever one peer instance running with the
@@ -2265,7 +2312,7 @@ func (n *mesh) checkBindings() {
 				// moment the sunset was not held is bound again from the next check.
 				closeOwn = true
 				n.peerConfig.Log.Error("grandfathered binding is past its sunset but is KEPT: bound stake is over a tenth of the total, or the seats left would not clear the voter count; bring up validators on fresh ML-DSA keys that are not in the roster",
-					zap.Stringer("nodeID", id), zap.Time("sunset", sunset), zap.Int("boundStakePerMille", perMille))
+					log.Stringer("nodeID", id), log.Time("sunset", sunset), log.Int("boundStakePerMille", perMille))
 				continue
 			}
 			n.peersLock.RLock()
@@ -2273,12 +2320,12 @@ func (n *mesh) checkBindings() {
 			n.peersLock.RUnlock()
 			if ok {
 				n.peerConfig.Log.Warn("grandfathered binding has ended; closing the connection",
-					zap.Stringer("nodeID", id), zap.Time("sunset", sunset))
+					log.Stringer("nodeID", id), log.Time("sunset", sunset))
 				p.StartClose()
 			}
 		case sunset.Sub(now) <= bindingWarnWindow:
 			n.peerConfig.Log.Warn("grandfathered binding is about to end",
-				zap.Stringer("nodeID", id), zap.Time("sunset", sunset), zap.Duration("timeLeft", sunset.Sub(now)))
+				log.Stringer("nodeID", id), log.Time("sunset", sunset), log.Duration("timeLeft", sunset.Sub(now)))
 		}
 	}
 }
