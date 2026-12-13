@@ -154,7 +154,8 @@ func roster(args []string, out io.Writer) error {
 		}
 		bs = append(bs, many...)
 	}
-	if _, err := binding.NewRoster(uint32(*network), bs); err != nil {
+	roster, err := binding.NewRoster(uint32(*network), bs)
+	if err != nil {
 		return err
 	}
 	var buf bytes.Buffer
@@ -164,6 +165,8 @@ func roster(args []string, out io.Writer) error {
 	for _, b := range bs {
 		fmt.Fprintf(os.Stderr, "%s sunset=%d\n", b.NodeID, b.Sunset)
 	}
-	_, err := out.Write(buf.Bytes())
+	d := roster.Digest()
+	fmt.Fprintf(os.Stderr, "roster-digest=%x\n", d[:])
+	_, err = out.Write(buf.Bytes())
 	return err
 }
