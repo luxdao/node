@@ -162,6 +162,9 @@ type UptimeResult struct {
 // If a higher lock (e.g. manuallyTrackedIDsLock) is held when trying to grab a
 // lower lock (e.g. peersLock) a deadlock could occur.
 type mesh struct {
+	// bindingsHeld is whether the last check kept past-sunset bindings alive.
+	bindingsHeld atomic.Bool
+
 	config     *Config
 	peerConfig *peer.Config
 	metrics    *metricsImpl
@@ -2238,7 +2241,7 @@ const (
 
 // checkBindings warns as a sunset approaches and, once it has passed, closes the
 // connection of every peer whose binding has ended so that it must handshake
-// again and is resolved as what it now is. While a third of the stake is still
+// again and is resolved as what it now is. While more than a fifth of the stake is still
 // bound the sunset does not take effect: it says so loudly, every check, and
 // closes nothing.
 func (n *mesh) checkBindings() {
@@ -2248,6 +2251,22 @@ func (n *mesh) checkBindings() {
 	}
 	var held bool
 	var perMille int
+	defer func() {
+		// The sunset was held and no longer is, or the reverse: a peer that
+		// reconnected as itself while it was not held is bound again, and one that
+		// was bound is not. Close whichever side is stale so it resolves afresh.
+		if was := n.bindingsHeld.Swap(held); held && !was {
+			own := n.config.Grandfather.OwnNodeIDs()
+			n.peersLock.RLock()
+			connected := n.connectedPeers.Sample(n.connectedPeers.Len(), peer.NoPrecondition)
+			n.peersLock.RUnlock()
+			for _, p := range connected {
+				if own.Contains(p.ID()) {
+					p.StartClose()
+				}
+			}
+		}
+	}()
 	for id, sunset := range n.config.Grandfather.Sunsets() {
 		switch {
 		case !now.Before(sunset):
@@ -2255,7 +2274,7 @@ func (n *mesh) checkBindings() {
 				return
 			}
 			if held {
-				n.peerConfig.Log.Error("grandfathered binding is past its sunset but is KEPT: bound stake is at least a third of the total; migrate validators to their own ML-DSA NodeIDs",
+				n.peerConfig.Log.Error("grandfathered binding is past its sunset but is KEPT: bound stake is over a fifth of the total; migrate validators to their own ML-DSA NodeIDs",
 					zap.Stringer("nodeID", id), zap.Time("sunset", sunset), zap.Int("boundStakePerMille", perMille))
 				continue
 			}

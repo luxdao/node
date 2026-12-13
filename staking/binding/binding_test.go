@@ -160,7 +160,7 @@ func TestRoster(t *testing.T) {
 }
 
 // testChain is a P-chain at a settable second whose stake is the roster's
-// stakers plus, unless held, one validator that makes them under a third.
+// stakers plus, unless held, one validator that makes them under a fifth.
 type testChain struct {
 	now      atomic.Int64
 	held     atomic.Bool
@@ -231,7 +231,7 @@ func TestResolve(t *testing.T) {
 	require.Equal(t, id, got)
 	require.Zero(t, tc.asked.Load(), "before the sunset the stake is not read")
 
-	// The sunset passes and the bound stake is under a third: the key is only
+	// The sunset passes and the bound stake is under a fifth: the key is only
 	// its own NodeID.
 	tc.now.Store(100)
 	got, gf, _ = r.Resolve(ctx, pub)
@@ -250,7 +250,7 @@ func TestResolve(t *testing.T) {
 	require.False(t, gf)
 	require.Equal(t, own, got)
 
-	// Past the sunset, the binding is kept while a third of the stake is bound.
+	// Past the sunset, the binding is kept while more than a fifth of the stake is bound.
 	tc.held.Store(true)
 	r2, _ := NewRoster(testNet, []Binding{*sign(t, c, pub, 100)})
 	require.NoError(t, r2.Pin(testGenesis))
@@ -272,7 +272,7 @@ func TestResolve(t *testing.T) {
 	require.ErrorIs(t, err, tc.stakeErr)
 }
 
-// One third is the line: at it the sunset does not fire, under it it does.
+// A fifth is the line: over it the sunset does not fire, at or under it it does.
 func TestHeldThreshold(t *testing.T) {
 	ctx := context.Background()
 	var bs []Binding
@@ -287,7 +287,7 @@ func TestHeldThreshold(t *testing.T) {
 	for _, tc := range []struct {
 		boundW, otherW uint64
 		held           bool
-	}{{1, 2, true}, {1, 3, false}, {3, 6, true}, {3, 7, false}, {0, 5, false}} {
+	}{{2, 8, false}, {3, 8, true}, {1, 3, true}, {1, 4, false}, {0, 5, false}} {
 		r.Attach(Chain{
 			Time:   func(context.Context) (time.Time, error) { return time.Unix(1, 0), nil },
 			Height: func(context.Context) (uint64, error) { return 1, nil },

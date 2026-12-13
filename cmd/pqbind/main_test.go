@@ -54,3 +54,12 @@ func TestKeygenSignRoster(t *testing.T) {
 	require.ErrorContains(t, run([]string{"sign", "-network", "1", "-genesis", strings.Repeat("ab", 32), "-sunset", "2027-12-31T00:00:00Z"}, strings.NewReader(secret), &bytes.Buffer{}), "run keygen first")
 	require.Error(t, run([]string{"sign", "-network", "1"}, strings.NewReader(secret), &bytes.Buffer{}))
 }
+
+// The hash a binding commits to is the shipped genesis's. A change to how the
+// genesis is encoded would make every roster refuse its node; this stops it
+// shipping unnoticed.
+func TestGenesisHashIsStable(t *testing.T) {
+	var out bytes.Buffer
+	require.NoError(t, run([]string{"genesis", "-network", "1"}, strings.NewReader(""), &out))
+	require.Equal(t, "3d93ba453a32e4ecf4b56e446d1997d65f0f706ff44aff2d32f5d1589849e1ae\n", out.String())
+}

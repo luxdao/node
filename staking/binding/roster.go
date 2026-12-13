@@ -9,6 +9,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"math/bits"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -41,7 +42,7 @@ type Chain struct {
 // A nil *Roster binds nothing.
 //
 // A binding ends at its sunset time, on the P-chain's clock so a halted chain
-// cannot expire it, and not while a third of the stake is still bound: the
+// cannot expire it, and not while more than a fifth of the stake is still bound: the
 // sunset must not be able to halt the network it was meant to migrate. Staking
 // a NodeID proves nothing about its key, so no other chain state ends a binding.
 type Roster struct {
@@ -55,6 +56,7 @@ type Roster struct {
 	heldMu     sync.Mutex
 	heldHeight uint64
 	held       bool
+	heldMille  int
 	heldOK     bool
 }
 
@@ -179,10 +181,14 @@ func (r *Roster) Sunsets() map[ids.NodeID]time.Time {
 	return out
 }
 
-// Held reports whether the bound stake at height is at least a third of the
-// total, in which case no sunset takes effect, with that fraction in parts per
-// thousand of the total. The answer is a function of the chain at height alone,
-// so every node gives a block the same one.
+// Held reports whether the sunset must not take effect at height, with the
+// bound stake's share in parts per thousand. A sunset takes every bound
+// validator out of consensus at once, so it may fire only when the rest of the
+// stake can finalize alone: consensus runs at up to 80% agreement, so it is held
+// while the bound stake is more than a fifth of the total. Nothing is gained by
+// moving the share: stake that dilutes it below a fifth, offline, already halts
+// the chain without any sunset. The answer is a function of the chain at height
+// alone, so every node gives a block the same one.
 func (r *Roster) Held(ctx context.Context, height uint64) (held bool, boundPerMille int, err error) {
 	if r == nil {
 		return false, 0, nil
@@ -194,7 +200,7 @@ func (r *Roster) Held(ctx context.Context, height uint64) (held bool, boundPerMi
 	r.heldMu.Lock()
 	defer r.heldMu.Unlock()
 	if r.heldOK && r.heldHeight == height {
-		return r.held, 0, nil
+		return r.held, r.heldMille, nil
 	}
 	stake, err := c.Stake(ctx, height)
 	if err != nil {
@@ -207,13 +213,33 @@ func (r *Roster) Held(ctx context.Context, height uint64) (held bool, boundPerMi
 			bound += w
 		}
 	}
-	// bound*3 >= total, without overflow.
-	held = total > 0 && bound >= (total+2)/3
+	// bound*5 > total, without overflow.
+	held = total > 0 && bound > total/5
 	if total > 0 {
-		boundPerMille = int(bound * 1000 / total)
+		hi, lo := bits.Mul64(bound, 1000)
+		if hi < total {
+			q, _ := bits.Div64(hi, lo, total)
+			boundPerMille = int(q)
+		}
 	}
+	r.heldMille = boundPerMille
 	r.heldHeight, r.held, r.heldOK = height, held, true
 	return held, boundPerMille, nil
+}
+
+// OwnNodeIDs are the ML-DSA NodeIDs the bound keys speak as once their
+// bindings end.
+func (r *Roster) OwnNodeIDs() set.Set[ids.NodeID] {
+	out := set.Set[ids.NodeID]{}
+	if r == nil {
+		return out
+	}
+	for _, b := range r.byNode {
+		if own, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, b.MLDSA); err == nil {
+			out.Add(own)
+		}
+	}
+	return out
 }
 
 // Key is the ML-DSA key bound to a NodeID.
@@ -268,7 +294,7 @@ func (r *Roster) Resolve(ctx context.Context, mldsa []byte) (ids.NodeID, bool, e
 // proposer at its own timestamp and the height its proposer was elected from, so
 // every node answers alike. A key resolves to its own ML-DSA NodeID unless a
 // binding names it, and then to the bound NodeID until the sunset, and past it
-// for as long as a third of the stake is still bound. A zero time is "no chain
+// for as long as more than a fifth of the stake is still bound. A zero time is "no chain
 // yet": the binding stands. An unpinned roster resolves nothing.
 func (r *Roster) ResolveAt(ctx context.Context, mldsa []byte, at time.Time, height uint64) (ids.NodeID, bool, error) {
 	own, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, mldsa)

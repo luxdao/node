@@ -919,26 +919,27 @@ func (n *noOpWarpSigner) Sign(msg *warp.UnsignedMessage) ([]byte, error) {
 	return nil, nil
 }
 
-// LockedHeight is the P-chain height read under the VM lock, for callers on
-// other goroutines (the network layer) that must not race block acceptance.
+// LockedHeight is the P-chain height read under the state lock that block
+// acceptance holds, for callers on other goroutines (the network layer) that
+// must not race it.
 func (vm *VM) LockedHeight(ctx context.Context) (uint64, error) {
-	vm.lock.Lock()
-	defer vm.lock.Unlock()
+	vm.stateLock.Lock()
+	defer vm.stateLock.Unlock()
 	return vm.State.GetCurrentHeight(ctx)
 }
 
-// LockedTime is the P-chain's timestamp under the VM lock.
+// LockedTime is the P-chain's timestamp under the state lock.
 func (vm *VM) LockedTime(context.Context) (time.Time, error) {
-	vm.lock.Lock()
-	defer vm.lock.Unlock()
+	vm.stateLock.Lock()
+	defer vm.stateLock.Unlock()
 	return vm.state.GetTimestamp(), nil
 }
 
 // LockedStake is every primary-network validator's weight at height, under the
 // VM lock.
 func (vm *VM) LockedStake(ctx context.Context, height uint64) (map[ids.NodeID]uint64, error) {
-	vm.lock.Lock()
-	defer vm.lock.Unlock()
+	vm.stateLock.Lock()
+	defer vm.stateLock.Unlock()
 	set, err := vm.State.GetValidatorSet(ctx, height, constants.PrimaryNetworkID)
 	if err != nil {
 		return nil, err
