@@ -17,6 +17,7 @@ import (
 
 	"github.com/luxfi/ids"
 	"github.com/luxfi/log"
+	"github.com/luxfi/node/config/node"
 	"github.com/luxfi/node/staking/binding"
 )
 
@@ -51,6 +52,24 @@ func parseGrandfather(v *viper.Viper, networkID uint32, kms kmsKeys) (*binding.R
 		return nil, fmt.Errorf("%w: %w", errBindingsMalformed, err)
 	}
 	return roster, nil
+}
+
+// settleStaking applies the network's profile to the staking identity, once.
+// Strict: bindings are enforced and the ML-DSA key is the node's identity.
+// Classical-compat: the roster AND the ML-DSA key are dropped, so the node has
+// exactly one identity, its certificate's, for NodeID derivation, the peer
+// handshake and block signing alike. A key that stayed would sign proposals
+// under an ML-DSA-derived NodeID the validator set has never heard of.
+func settleStaking(v *viper.Viper, sc *node.StakingConfig, strict bool, genesis [32]byte) error {
+	roster, err := enforceGrandfather(v, sc.Grandfather, strict, genesis, sc.StakingTLSCert.Leaf, sc.StakingMLDSAPub)
+	if err != nil {
+		return err
+	}
+	sc.Grandfather = roster
+	if !strict {
+		sc.StakingMLDSA, sc.StakingMLDSAPub = nil, nil
+	}
+	return nil
 }
 
 // enforceGrandfather is the one place the profile decides what bindings mean.

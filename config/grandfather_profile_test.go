@@ -6,9 +6,13 @@ package config
 import (
 	"crypto"
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/hex"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/go-json-experiment/json"
 	"github.com/stretchr/testify/require"
@@ -16,8 +20,10 @@ import (
 	"github.com/luxfi/crypto/mldsa"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/config/node"
+	"github.com/luxfi/node/genesis/builder"
 	"github.com/luxfi/node/staking"
 	"github.com/luxfi/node/staking/binding"
+	"github.com/luxfi/node/vms/proposervm/block"
 )
 
 // A network's profile alone decides what a staker-bindings field means. These
@@ -114,22 +120,90 @@ func TestNetworkProfile(t *testing.T) {
 	require.False(t, strict, "testnet pins no profile: classical-compat")
 }
 
-// A classical-compat node keeps its certificate NodeID however many ML-DSA keys
-// its secret holds; the zero value keeps the strict reading.
-func TestClassicalCompatNodeID(t *testing.T) {
-	staker, err := staking.NewTLSCert()
+// nodeConfig is GetNodeConfig as luxd calls it, for a shipped network, with
+// the staking keys and bindings the operator supplies.
+func nodeConfig(t *testing.T, networkID uint32, flags ...string) (node.Config, error) {
+	t.Helper()
+	dir := t.TempDir()
+	require.NoError(t, staking.InitNodeStakingKeyPair(filepath.Join(dir, "staker.key"), filepath.Join(dir, "staker.crt")))
+	require.NoError(t, staking.InitNodePQKeyPair(filepath.Join(dir, "mldsa.key"), filepath.Join(dir, "mldsa.pub")))
+	v, err := BuildViper(BuildFlagSet(), append([]string{
+		"--network-id=" + strconv.Itoa(int(networkID)),
+		"--data-dir=" + dir,
+		"--staking-tls-cert-file=" + filepath.Join(dir, "staker.crt"),
+		"--staking-tls-key-file=" + filepath.Join(dir, "staker.key"),
+		"--" + StakingEphemeralSignerEnabledKey + "=true",
+		"--staking-mldsa-key-file=" + filepath.Join(dir, "mldsa.key"),
+		"--staking-mldsa-pub-key-file=" + filepath.Join(dir, "mldsa.pub"),
+	}, flags...))
 	require.NoError(t, err)
-	key, err := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
-	require.NoError(t, err)
-	c := node.StakingConfig{StakingTLSCert: *staker, StakingMLDSA: key, StakingMLDSAPub: key.PublicKey.Bytes()}
-	cert := ids.NodeIDFromCert(&ids.Certificate{Raw: staker.Leaf.Raw, PublicKey: staker.Leaf.PublicKey})
+	return GetNodeConfig(v)
+}
 
-	strictID, err := c.DeriveNodeID(ids.Empty)
+// The network's own profile governs the identity luxd runs under. Testnet pins
+// none: a node holding an ML-DSA key (every node auto-generates one) and a
+// bindings field runs as its certificate, with no roster and no ML-DSA signer
+// anywhere downstream.
+func TestGetNodeConfig_ClassicalCompatIsOneIdentity(t *testing.T) {
+	// Bindings need the node's own certificate for a roster that is merely
+	// inert, so any well-formed roster for network 2 will do.
+	other, err := staking.NewTLSCert()
 	require.NoError(t, err)
-	require.NotEqual(t, cert, strictID)
+	k, err := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
+	require.NoError(t, err)
+	b, err := binding.Sign(2, [32]byte{}, other.PrivateKey.(crypto.Signer), other.Leaf.Raw, k.PublicKey.Bytes(), 1000)
+	require.NoError(t, err)
+	raw, err := json.Marshal([]binding.Binding{*b})
+	require.NoError(t, err)
+	content := "--" + StakingGrandfatherContentKey + "=" + base64.StdEncoding.EncodeToString(raw)
 
-	c.ClassicalCompat = true
-	got, err := c.DeriveNodeID(ids.Empty)
+	cfg, err := nodeConfig(t, 2, content)
 	require.NoError(t, err)
-	require.Equal(t, cert, got)
+	sc := cfg.StakingConfig
+	require.Nil(t, sc.Grandfather, "bindings are inert on testnet")
+	require.Nil(t, sc.StakingMLDSA, "no ML-DSA signer reaches the network or the chain manager")
+	require.Empty(t, sc.StakingMLDSAPub)
+	require.False(t, sc.IsStrictPQ())
+	id, err := sc.DeriveNodeID(ids.Empty)
+	require.NoError(t, err)
+	require.Equal(t, ids.NodeIDFromCert(&ids.Certificate{Raw: sc.StakingTLSCert.Leaf.Raw, PublicKey: sc.StakingTLSCert.Leaf.PublicKey}), id)
+
+	// What the chain manager does with this config: no ML-DSA signer, so the
+	// proposervm builds a classical block, and its proposer is the NodeID the
+	// node derived, the one the validator set holds.
+	cert, err := staking.ParseCertificate(sc.StakingTLSCert.Leaf.Raw)
+	require.NoError(t, err)
+	blk, err := block.Build(ids.GenerateTestID(), time.Now(), 1, block.Epoch{}, cert, []byte("inner"), ids.GenerateTestID(), sc.StakingTLSCert.PrivateKey.(crypto.Signer))
+	require.NoError(t, err)
+	require.Equal(t, id, blk.Proposer())
+}
+
+// Mainnet ships a strict pin. The key stays, and an operator genesis file that
+// pins nothing cannot downgrade it.
+func TestGetNodeConfig_ShippedStrictNetworkStaysStrict(t *testing.T) {
+	cfg, err := nodeConfig(t, 1)
+	require.NoError(t, err)
+	require.NotNil(t, cfg.StakingConfig.StakingMLDSA)
+	require.True(t, cfg.StakingConfig.IsStrictPQ())
+}
+
+// The pin of a shipped network is the shipped one. A network this binary ships
+// nothing for takes its pin from the operator's genesis.
+func TestSecurityProfilePin(t *testing.T) {
+	shipped, err := builder.GetConfig(1)
+	require.NoError(t, err)
+	require.NotNil(t, shipped.SecurityProfile)
+
+	weaker := *shipped.SecurityProfile
+	weaker.ProfileID = 0
+	require.Equal(t, shipped.SecurityProfile, (&node.Config{NetworkID: 1}).SecurityProfilePin())
+	require.Equal(t, shipped.SecurityProfile, (&node.Config{NetworkID: 1, GenesisSecurityProfile: &weaker}).SecurityProfilePin(),
+		"a genesis file never overrides a shipped pin")
+
+	strict, err := (&node.Config{NetworkID: 4242, GenesisSecurityProfile: shipped.SecurityProfile}).RequiresPQHandshake()
+	require.NoError(t, err)
+	require.True(t, strict, "an unshipped network is what its genesis says")
+	strict, err = (&node.Config{NetworkID: 4242}).RequiresPQHandshake()
+	require.NoError(t, err)
+	require.False(t, strict)
 }

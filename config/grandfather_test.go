@@ -5,8 +5,8 @@ package config
 
 import (
 	"crypto"
-	"crypto/x509"
 	"crypto/rand"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/pem"

@@ -2117,10 +2117,7 @@ func GetNodeConfig(v *viper.Viper) (node.Config, error) {
 	if err != nil {
 		return node.Config{}, err
 	}
-	nodeConfig.StakingConfig.ClassicalCompat = !strict
-	nodeConfig.StakingConfig.Grandfather, err = enforceGrandfather(v, nodeConfig.StakingConfig.Grandfather, strict,
-		sha256.Sum256(nodeConfig.GenesisBytes), nodeConfig.StakingConfig.StakingTLSCert.Leaf, nodeConfig.StakingConfig.StakingMLDSAPub)
-	if err != nil {
+	if err := settleStaking(v, &nodeConfig.StakingConfig, strict, sha256.Sum256(nodeConfig.GenesisBytes)); err != nil {
 		return node.Config{}, err
 	}
 

@@ -107,12 +107,7 @@ type StakingConfig struct {
 	StakingMLDSAPub []byte            `json:"-"`
 	// Grandfather names the NodeID an ML-DSA key speaks for when that is a
 	// genesis staker's certificate NodeID. Nil on every other node.
-	Grandfather *binding.Roster `json:"-"`
-	// ClassicalCompat is set when the network's profile does not use ML-DSA
-	// identities. The zero value keeps the strict reading of a loaded ML-DSA
-	// key; a classical-compat network derives its NodeID from the certificate
-	// whatever keys sit in the secret.
-	ClassicalCompat    bool                    `json:"-"`
+	Grandfather        *binding.Roster         `json:"-"`
 	HandshakeMLKEMPriv *mlkemcrypto.PrivateKey `json:"-"`
 	HandshakeMLKEMPub  []byte                  `json:"-"`
 	// File paths kept for log-line context, mirroring StakingKeyPath etc.
@@ -322,7 +317,7 @@ type Config struct {
 // 0-byte slice case is "classical-compat": NodeID derives from the
 // TLS staking cert in StakingTLSCert.
 func (c *StakingConfig) IsStrictPQ() bool {
-	return len(c.StakingMLDSAPub) > 0 && !c.ClassicalCompat
+	return len(c.StakingMLDSAPub) > 0
 }
 
 // DeriveNodeID returns the canonical 20-byte NodeID for this
