@@ -1517,6 +1517,7 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 				}); ok {
 					m.Grandfather.Attach(binding.Chain{Time: pv.LockedTime, Height: pv.LockedHeight, Stake: pv.LockedStake})
 				}
+				m.publishPQLane(vmImpl)
 				chainLog.Info("published P-Chain height-indexed validator state to chain manager",
 					log.Stringer("chainID", chainParams.ID))
 			} else {

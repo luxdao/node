@@ -445,3 +445,25 @@ func (m *manager) voteLanes(sched upgrade.PQSchedule, state validators.State, ne
 	}
 	return newDualVoteVerifier(blsV, rules, ownLen), signer, nil
 }
+
+// pchainClock reads P-chain time at a height from the P-chain VM.
+type pchainClock func(context.Context, uint64) (time.Time, error)
+
+func (f pchainClock) TimeAt(ctx context.Context, h uint64) (time.Time, bool) {
+	t, err := f(ctx, h)
+	return t, err == nil && !t.IsZero()
+}
+
+// publishPQLane takes the vote lane's clock and key registry from the P-chain VM
+// when it offers them. A P-chain that does not leaves both nil, which a set
+// schedule refuses to start on.
+func (m *manager) publishPQLane(vm any) {
+	if c, ok := vm.(interface {
+		LockedTimeAt(context.Context, uint64) (time.Time, error)
+	}); ok {
+		m.EpochClock = pchainClock(c.LockedTimeAt)
+	}
+	if k, ok := vm.(PQKeyOf); ok {
+		m.PQKeys = k
+	}
+}

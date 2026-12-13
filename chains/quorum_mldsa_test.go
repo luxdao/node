@@ -700,3 +700,76 @@ func TestLanes_Sizes(t *testing.T) {
 		t.Logf("n=%d full-set cert: BLS %d B, ML-DSA %d B, BLS+ML-DSA %d B (%d%% of 2MiB)", n, bl, pq, both, both*100/(2<<20))
 	}
 }
+
+// fakePChain is a P-chain VM that offers only the two lane methods.
+type fakePChain struct {
+	now  atomic.Pointer[time.Time]
+	keys mapKeys
+}
+
+func (f *fakePChain) set(t time.Time) { f.now.Store(&t) }
+
+func (f *fakePChain) LockedTimeAt(context.Context, uint64) (time.Time, error) {
+	return *f.now.Load(), nil
+}
+
+func (f *fakePChain) PQKeyOf(id ids.NodeID, h uint64) ([]byte, bool) { return f.keys.PQKeyOf(id, h) }
+
+type bare struct{}
+
+func TestVoteLanes_PChainWiringReachesEveryPhase(t *testing.T) {
+	vals := newVals(t, 5, 5, false)
+	net := ids.GenerateTestID()
+	pc := &fakePChain{keys: mapKeys{}}
+	for _, v := range vals {
+		pc.keys[v.id()] = v.pq.PublicKey.Bytes()
+	}
+	pc.set(t0)
+	r := buildRig(t, net, 1337, vals, func(uint64) []val { return vals }, at(t0))
+
+	m := newTestManager(t, nil, false, false)
+	m.NodeID, m.StakingBLSKey, m.StakingMLDSASigner = vals[0].id(), vals[0].bls.sk, vals[0].pq
+
+	// Not wired: a schedule refuses to start.
+	m.publishPQLane(bare{})
+	if _, _, err := m.voteLanes(sched, r.rules.state, net, r.ver.bls, r.stake); !errors.Is(err, ErrLaneNoClock) {
+		t.Fatalf("unwired P-chain: %v", err)
+	}
+	// Wired: the same call passes and the lane follows the P-chain's time.
+	m.publishPQLane(pc)
+	v, s, err := m.voteLanes(sched, r.rules.state, net, r.ver.bls, r.stake)
+	if err != nil {
+		t.Fatal(err)
+	}
+	msg := r.msg()
+	both, _ := s.SignVote(msg)
+	blsOnly := r.blsSig(0, msg)
+	pqOnly := vals[0].pq
+	pqSig, _ := newMLDSAVoteSigner(pqOnly, vals[0].id(), net, 1337).SignVote(msg)
+	dv := v.(*dualVoteVerifier)
+	for _, c := range []struct {
+		name         string
+		at           time.Time
+		blsOK, pqOK  error
+		stakeSigners int
+	}{
+		{"before PQ", t0, nil, ErrPQNotActive, 5},
+		{"at PQ", tPQ, nil, nil, 5},
+		{"at sunset", tSunset, ErrClassicalSunset, nil, 5},
+	} {
+		pc.set(c.at)
+		dv.rules.cache = nil
+		if err := dv.Verify(vals[0].id(), msg, blsOnly, 7); !errors.Is(err, c.blsOK) {
+			t.Fatalf("%s BLS: %v", c.name, err)
+		}
+		if err := dv.Verify(vals[0].id(), msg, pqSig, 7); !errors.Is(err, c.pqOK) {
+			t.Fatalf("%s ML-DSA: %v", c.name, err)
+		}
+		if err := dv.Verify(vals[0].id(), msg, both, 7); err != nil {
+			t.Fatalf("%s own vote: %v", c.name, err)
+		}
+		if n := r.stake.SignerCount(7); n != c.stakeSigners {
+			t.Fatalf("%s signers: %d", c.name, n)
+		}
+	}
+}
