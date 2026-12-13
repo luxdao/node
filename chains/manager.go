@@ -1621,7 +1621,9 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 		// followers finalize on the cert). Without a verifier a K>1 engine refuses
 		// to Start; without the gossiper Mode() reports degraded and value-DEX is
 		// refused. For K==1 these stay nil (no quorum, no signatures).
-		gossiper := &networkGossiper{net: m.Net, msgCreator: m.MsgCreator, networkID: networkID, log: chainLog}
+		members := roster{set: m.Validators, networkID: networkID}
+		gossiper := &networkGossiper{net: m.Net, msgCreator: m.MsgCreator, networkID: networkID, log: chainLog,
+			mayPropose: func() bool { return members.admits(m.NodeID) }}
 		// catchup is the behind-follower self-heal wire. The engine signals through
 		// it (chain.Catchup) when a gossiped child references a parent we lack; it
 		// routes to the blockHandler's GetAncestors transport. The handler wraps the
@@ -1884,6 +1886,7 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 		// unsigned Chits can never become a counted vote on this chain, so it must
 		// not be converted into one (nova_poll.go).
 		bh := newBlockHandler(blockBuilder, engineVM, chainLog, consensusEngine, m.Net, m.MsgCreator, chainParams.ID, networkID, beacons, m.NodeID, expectsStakedBeacons, consensusParams.K > 1)
+		bh.members = members
 		// Gate this native chain's bootstrap frontier-TRUST on the P-chain having finished its
 		// initial sync, so the staked beacon set (and thus the stake-majority floor denominator)
 		// is the TRUE full validator set, not a partial mid-replay set. Wired ONLY for native
@@ -3185,6 +3188,11 @@ type blockHandler struct {
 	// costs the asker one retry. servingPeers keeps one answer in flight per peer
 	// (a second question from a peer we are already answering is that same peer
 	// asking twice); servingSlots caps the total across all peers.
+	// members is the validator set this chain's engine reads; strikes holds one
+	// bucket per peer outside it. Both zero-valued make a handler that admits all.
+	members roster
+	strikes strikeBook
+
 	servingMu    sync.Mutex
 	servingPeers set.Set[ids.NodeID]
 	servingSlots chan struct{}
@@ -3532,7 +3540,10 @@ type catchupDiag struct {
 	replyIn, replyNoVM, replyEmpty, replyBootstrap gatomic.Uint64
 	// frontier decision (AcceptedFrontier) — the branch that decides whether we fetch
 	frontierBootstrap, frontierCurrent, frontierCertGap gatomic.Uint64
-	frontierPending, frontierAbsent, frontierNoEngine   gatomic.Uint64
+	// speakRefused counts proposals, queries and votes refused at ingress because the
+	// sender is outside the validator set (see admit).
+	speakRefused                                      gatomic.Uint64
+	frontierPending, frontierAbsent, frontierNoEngine gatomic.Uint64
 	// blocks that arrived on the wire and did NOT parse. Dropping one is recoverable and
 	// stays recoverable — nothing is finalized, the sender is not penalised — but the node
 	// cannot place that block, and on the catch-up path it is what keeps the window from
@@ -4473,7 +4484,10 @@ func (b *blockHandler) GetAcceptedFrontier(ctx context.Context, nodeID ids.NodeI
 	if b.vm == nil || b.net == nil || b.msgCreator == nil {
 		return nil
 	}
-	acceptedBlkID, err := b.vm.LastAccepted(ctx)
+	// The FINALIZED tip, never vm.LastAccepted: a VM may advance that in memory ahead of
+	// finalization (platformvm sets backend.lastAccepted before it commits), and a peer
+	// pointed at a block that never gets a cert cannot sync.
+	acceptedBlkID, _, err := b.finalizedTip(ctx)
 	if err != nil {
 		return nil
 	}
@@ -4797,6 +4811,12 @@ func (b *blockHandler) PushQuery(ctx context.Context, nodeID ids.NodeID, request
 			log.Err(err))
 	}
 
+	// A node outside the validator set follows the block (Put above) but never answers
+	// with Chits: a reply is a vote on the proposer's poll.
+	if !b.isValidator() {
+		return nil
+	}
+
 	// 2. Get the correct block ID by parsing the block through the VM.
 	// CRITICAL: The block ID must match the proposer's vmBlock.ID() exactly.
 	// The VM computes block IDs using its own hash function (e.g., Keccak256 for EVM).
@@ -4820,28 +4840,13 @@ func (b *blockHandler) PushQuery(ctx context.Context, nodeID ids.NodeID, request
 		log.Stringer("from", nodeID),
 		log.Stringer("blockID", preferredID))
 
-	// 3. Get the last accepted block info for the Chits response
-	acceptedBlkID, err := b.vm.LastAccepted(ctx)
+	// 3. The tip Chits advertises as accepted is the FINALIZED one (see GetAcceptedFrontier).
+	acceptedBlkID, acceptedHeight, err := b.finalizedTip(ctx)
 	if err != nil {
-		b.logger.Warn("failed to get last accepted - responding with empty accepted",
+		b.logger.Warn("failed to get finalized tip - responding with empty accepted",
 			log.Stringer("from", nodeID),
 			log.Err(err))
-		// Use empty ID as fallback
-		acceptedBlkID = ids.Empty
-	}
-
-	var acceptedHeight uint64
-	if acceptedBlkID != ids.Empty {
-		acceptedBlk, err := b.vm.GetBlock(ctx, acceptedBlkID)
-		if err != nil {
-			b.logger.Debug("failed to get accepted block (using height 0)",
-				log.Stringer("from", nodeID),
-				log.Stringer("acceptedBlkID", acceptedBlkID),
-				log.Err(err))
-			// Use height 0 as fallback - this is OK for genesis state
-		} else {
-			acceptedHeight = acceptedBlk.Height()
-		}
+		acceptedBlkID, acceptedHeight = ids.Empty, 0
 	}
 
 	// 4. Create Chits response (vote for the proposed block)
@@ -4871,6 +4876,11 @@ func (b *blockHandler) PushQuery(ctx context.Context, nodeID ids.NodeID, request
 func (b *blockHandler) PullQuery(ctx context.Context, nodeID ids.NodeID, requestID uint32, deadline time.Time, containerID ids.ID) error {
 	// PullQuery requests a preference signal on a block identified by containerID
 	// We respond with a Qbit (wire: p2p.Chits) containing our preference
+
+	// Chits is this node's vote on the poll; a node outside the validator set has none.
+	if !b.isValidator() {
+		return nil
+	}
 
 	if b.net == nil || b.msgCreator == nil {
 		b.logger.Debug("cannot respond to PullQuery - no network sender",
@@ -4948,12 +4958,10 @@ func (b *blockHandler) PullQuery(ctx context.Context, nodeID ids.NodeID, request
 	acceptedBlkID := containerID
 	acceptedHeight := blk.Height()
 
-	// Try to get the last accepted block for more accurate acceptedID
-	if lastAccepted, err := b.vm.LastAccepted(ctx); err == nil && lastAccepted != ids.Empty {
-		acceptedBlkID = lastAccepted
-		if acceptedBlk, err := b.vm.GetBlock(ctx, lastAccepted); err == nil {
-			acceptedHeight = acceptedBlk.Height()
-		}
+	// The advertised accepted tip is the FINALIZED one, not vm.LastAccepted (see
+	// GetAcceptedFrontier).
+	if tip, h, err := b.finalizedTip(ctx); err == nil && tip != ids.Empty {
+		acceptedBlkID, acceptedHeight = tip, h
 	}
 
 	// Create Qbit response message (wire: p2p.Chits)
@@ -5172,6 +5180,7 @@ func (b *blockHandler) connect(ctx context.Context, nodeID ids.NodeID, nodeVersi
 
 // Disconnected forwards a peer disconnection to this chain's VM exactly once.
 func (b *blockHandler) Disconnected(ctx context.Context, nodeID ids.NodeID) error {
+	b.strikes.forget(nodeID)
 	if b.connector == nil {
 		return nil
 	}
@@ -5192,6 +5201,11 @@ func (b *blockHandler) Stop(ctx context.Context) {
 	}
 }
 func (b *blockHandler) HandleInbound(ctx context.Context, msg handler.Message) error {
+	// The one door for peer-originated proposals, queries and votes: a sender outside
+	// the validator set is refused here, before any of the cases below runs.
+	if !b.admit(msg.NodeID, msg.Op, msg.Message) {
+		return nil
+	}
 	// Dispatch based on Op type
 	switch msg.Op {
 	case handler.PushQuery:
@@ -5541,6 +5555,16 @@ type networkGossiper struct {
 	msgCreator message.OutboundMsgBuilder
 	networkID  ids.ID
 	log        log.Logger
+	// mayPropose reports whether this node is in the chain's validator set. Every
+	// proposal, poll and vote this node would send leaves through this type, so the
+	// check lives here once: a node with no stake sends none, whatever its engine
+	// built or signed. nil admits (tests, and a handler with no validator manager).
+	mayPropose func() bool
+}
+
+// silenced reports whether this node must stay quiet: it holds no stake.
+func (g *networkGossiper) silenced() bool {
+	return g.mayPropose != nil && !g.mayPropose()
 }
 
 // Compile-time check that networkGossiper implements Gossiper
@@ -5560,6 +5584,9 @@ var _ consensuschain.QuorumGossiper = (*networkGossiper)(nil)
 // collects α distinct signed votes can assemble + gossip the cert, so finality
 // no longer hinges on one node's inbound Chits.
 func (g *networkGossiper) BroadcastVote(chainID ids.ID, networkID ids.ID, blockID ids.ID, voteBytes []byte) int {
+	if g.silenced() {
+		return 0
+	}
 	// Every return of 0 here is a vote that never left this node. Said silently
 	// that is indistinguishable from "no vote was due", which is the question
 	// being asked when a chain stops finalizing.
@@ -5621,6 +5648,9 @@ func (g *networkGossiper) GossipCert(chainID ids.ID, networkID ids.ID, blockID i
 
 // GossipPut broadcasts a Put message with block data to validators.
 func (g *networkGossiper) GossipPut(chainID ids.ID, networkID ids.ID, blockData []byte) int {
+	if g.silenced() {
+		return 0
+	}
 	if g.net == nil || g.msgCreator == nil {
 		return 0
 	}
@@ -5640,6 +5670,9 @@ func (g *networkGossiper) GossipPut(chainID ids.ID, networkID ids.ID, blockData 
 // SendPullQuery sends a PullQuery (blockID only) to validators requesting votes.
 // Prefer SendPushQuery when block bytes are available for immediate peer verification.
 func (g *networkGossiper) SendPullQuery(chainID ids.ID, networkID ids.ID, blockID ids.ID, validators []ids.NodeID) int {
+	if g.silenced() {
+		return 0
+	}
 	if g.net == nil || g.msgCreator == nil {
 		return 0
 	}
@@ -5664,6 +5697,9 @@ func (g *networkGossiper) SendPullQuery(chainID ids.ID, networkID ids.ID, blockI
 // PushQuery includes the block data so peers can immediately verify and vote,
 // unlike PullQuery which only sends the blockID requiring a separate fetch.
 func (g *networkGossiper) SendPushQuery(chainID ids.ID, networkID ids.ID, blockData []byte, validators []ids.NodeID) int {
+	if g.silenced() {
+		return 0
+	}
 	if g.net == nil || g.msgCreator == nil {
 		return 0
 	}
