@@ -217,7 +217,7 @@ func (r *Roster) snapshot(ctx context.Context, c *Chain, height uint64) (*snapsh
 		// voters of the n validators, so the seats left must exceed alpha by one.
 		// Either failing holds the sunset. Moving either only chooses when it
 		// fires, which migration does by design.
-		s.held = bound > total/10 || seats-boundSeats < seats*2/3+2
+		s.held = boundSeats > 0 && (bound > total/10 || seats-boundSeats < seats*2/3+2)
 		hi, lo := bits.Mul64(bound, 1000)
 		if hi < total {
 			q, _ := bits.Div64(hi, lo, total)

@@ -2247,8 +2247,13 @@ func (n *mesh) checkBindings() {
 	if !attached || err != nil {
 		return
 	}
-	var held bool
+	var held, closeOwn bool
 	var perMille int
+	defer func() {
+		if closeOwn {
+			n.closeOwnKeyPeers()
+		}
+	}()
 	for id, sunset := range n.config.Grandfather.Sunsets() {
 		switch {
 		case !now.Before(sunset):
@@ -2258,8 +2263,8 @@ func (n *mesh) checkBindings() {
 			if held {
 				// Held is level-triggered: a peer that reconnected as itself during a
 				// moment the sunset was not held is bound again from the next check.
-				n.closeOwnKeyPeers()
-				n.peerConfig.Log.Error("grandfathered binding is past its sunset but is KEPT: bound stake is over a tenth of the total; bring up validators on fresh ML-DSA keys that are not in the roster",
+				closeOwn = true
+				n.peerConfig.Log.Error("grandfathered binding is past its sunset but is KEPT: bound stake is over a tenth of the total, or the seats left would not clear the voter count; bring up validators on fresh ML-DSA keys that are not in the roster",
 					zap.Stringer("nodeID", id), zap.Time("sunset", sunset), zap.Int("boundStakePerMille", perMille))
 				continue
 			}

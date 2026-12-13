@@ -299,6 +299,7 @@ func TestHeldThreshold(t *testing.T) {
 		{1, 8, 2, false},  // 2 bound of 10, 8 left >= 8
 		{1, 7, 2, true},   // 2 bound of 9, 7 left < 8
 		{1, 0, 0, false},  // no bound seat stakes: nothing to hold
+		{1, 3, 0, false},  // a small network with nothing bound is not held
 	} {
 		r.Attach(Chain{
 			Time:   func(context.Context) (time.Time, error) { return time.Unix(1, 0), nil },
