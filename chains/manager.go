@@ -364,6 +364,11 @@ type ManagerConfig struct {
 	// Grandfather binds genesis stakers' ML-DSA keys to their certificate
 	// NodeIDs on a strict-PQ profile. Nil binds nothing.
 	Grandfather *binding.Roster
+	// PQKeys is the P-chain registry of validators' ML-DSA keys and EpochClock the
+	// P-chain time at a height; both feed the ML-DSA vote lane, which is inert
+	// until upgrade.PQSchedule names an activation.
+	PQKeys     PQKeyOf
+	EpochClock EpochClock
 	// ProposerWindowDuration overrides the proposervm proposer-slot spacing (0 ⇒
 	// the 5s mainnet default). Small local/dev nets set it low for fast cadence.
 	ProposerWindowDuration time.Duration
@@ -1694,10 +1699,26 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 			voteVerifier := newBLSVoteVerifier(vdrState, networkID)
 			voteVerifier.log = chainLog
 			netCfg.VoteVerifier = voteVerifier
-			netCfg.VoteSigner = newBLSVoteSigner(m.StakingBLSKey)
+			stakeSource := newValidatorStakeSource(vdrState, networkID)
+			var blsSigner consensuschain.VoteSigner
+			if s := newBLSVoteSigner(m.StakingBLSKey); s != nil {
+				blsSigner = s
+			}
+			netCfg.VoteSigner = blsSigner
+			if sched := upgrade.PQSchedule(m.NetworkID); !sched.PQ.IsZero() {
+				rules := newLaneRules(vdrState, networkID, sched, m.EpochClock, pqKeyChain{m.PQKeys, rosterPQKeys{m.Grandfather}})
+				dual := newDualVoteVerifier(voteVerifier, rules)
+				netCfg.VoteVerifier = dual
+				stakeSource.lanes = rules
+				var pqSigner consensuschain.VoteSigner
+				if s := newMLDSAVoteSigner(m.StakingMLDSASigner, m.NodeID, networkID); s != nil {
+					pqSigner = s
+				}
+				netCfg.VoteSigner = newLaneVoteSigner(blsSigner, pqSigner, sched)
+			}
 			// Stake-weighted finality: require a ⅔-of-stake supermajority,
 			// not just the α-of-K count, so a low-stake coalition cannot finalize.
-			netCfg.StakeSource = newValidatorStakeSource(vdrState, networkID)
+			netCfg.StakeSource = stakeSource
 			// Epoch binding: pin every vote/cert to the weighted validator
 			// set IN FORCE AT the block's P-chain epoch height so the ⅔-by-stake
 			// predicate is enforced at that epoch — a cert gathered under one set

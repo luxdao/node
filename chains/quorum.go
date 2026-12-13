@@ -393,6 +393,9 @@ func validatorSetAtHeight(state validators.State, networkID ids.ID, height uint6
 type validatorStakeSource struct {
 	state     validators.State
 	networkID ids.ID
+	// lanes, when set, decides who can sign by the vote-lane rules instead of
+	// by BLS key alone.
+	lanes *laneRules
 }
 
 func newValidatorStakeSource(state validators.State, networkID ids.ID) *validatorStakeSource {
@@ -417,6 +420,16 @@ func (s *validatorStakeSource) Weight(nodeID ids.NodeID, height uint64) uint64 {
 // denominator only raises a bar no quorum could then clear.
 func (s *validatorStakeSource) SignerStake(height uint64) uint64 {
 	var total uint64
+	if s.lanes != nil {
+		view, err := s.lanes.view(height)
+		if err != nil {
+			return 0
+		}
+		for _, out := range view.signers {
+			total += out.Light
+		}
+		return total
+	}
 	for _, out := range validatorSetAtHeight(s.state, s.networkID, height) {
 		if out != nil && len(out.PublicKey) > 0 {
 			total += out.Light
@@ -449,6 +462,13 @@ func (s *validatorStakeSource) CarriedStake(height uint64) uint64 {
 // count-quorum matches the ⅔-by-stake set exactly.
 func (s *validatorStakeSource) SignerCount(height uint64) int {
 	n := 0
+	if s.lanes != nil {
+		view, err := s.lanes.view(height)
+		if err != nil {
+			return 0
+		}
+		return len(view.signers)
+	}
 	for _, out := range validatorSetAtHeight(s.state, s.networkID, height) {
 		if out != nil && len(out.PublicKey) > 0 {
 			n++
