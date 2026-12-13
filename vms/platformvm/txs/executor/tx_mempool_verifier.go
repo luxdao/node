@@ -133,7 +133,7 @@ func (v *MempoolTxVerifier) standardBaseState() (state.Diff, error) {
 		return nil, err
 	}
 
-	_, err = AdvanceTimeTo(v.Backend, state, nextBlkTime)
+	_, err = PreviewTimeTo(v.Backend, state, nextBlkTime)
 	if err != nil {
 		return nil, err
 	}

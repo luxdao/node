@@ -19,6 +19,7 @@ import (
 	"math/bits"
 	"time"
 
+	consensusconfig "github.com/luxfi/consensus/config"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/upgrade"
 	"github.com/luxfi/node/vms/components/verify"
@@ -83,6 +84,37 @@ func Admit(s upgrade.PQSchedule, at time.Time, tx Tx, held Held) error {
 		return nil
 	}
 	return ErrClassicalSunset
+}
+
+// Strict is the one answer to "is this chain strict post-quantum": the
+// genesis-pinned security profile requires typed tx auth.
+func Strict(p *consensusconfig.ChainSecurityProfile) bool {
+	return p != nil && p.RequireTypedTxAuth
+}
+
+// ScheduleFor is the post-quantum schedule a chain runs: the compiled-in
+// schedule of its network if the chain is strict, none otherwise. P and X both
+// take their schedule here.
+func ScheduleFor(p *consensusconfig.ChainSecurityProfile, networkID uint32) upgrade.PQSchedule {
+	if !Strict(p) {
+		return upgrade.PQSchedule{}
+	}
+	return upgrade.PQScheduleFor(networkID)
+}
+
+// AdmitExit is Admit for a chain with no post-quantum outputs and no readiness
+// view (X): a classical credential is admitted until the sunset and, from it,
+// only on a tx that exits value to the P-chain.
+func AdmitExit(s upgrade.PQSchedule, at time.Time, creds []verify.Verifiable, exits bool) error {
+	if exits || !s.SunsetAt(at) {
+		return nil
+	}
+	for _, c := range creds {
+		if _, ok := c.(*secp256k1fx.Credential); ok {
+			return ErrClassicalSunset
+		}
+	}
+	return nil
 }
 
 // IsPQOutput reports whether out is owned by ML-DSA keys.

@@ -92,6 +92,21 @@ func AdvanceTimeTo(
 	parentState state.Chain,
 	newChainTime time.Time,
 ) (bool, error) {
+	changed, err := PreviewTimeTo(backend, parentState, newChainTime)
+	if err != nil {
+		return false, err
+	}
+	return changed, latchSunset(backend.Config, parentState, newChainTime)
+}
+
+// PreviewTimeTo advances parentState to newChainTime without evaluating the
+// sunset guard: the one evaluation per block is AdvanceTimeTo's, and a mempool
+// view reads the latch of the state it sits on.
+func PreviewTimeTo(
+	backend *Backend,
+	parentState state.Chain,
+	newChainTime time.Time,
+) (bool, error) {
 	diff, changed, err := advanceTimeTo(backend, parentState, newChainTime)
 	if err != nil {
 		return false, err

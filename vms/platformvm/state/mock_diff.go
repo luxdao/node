@@ -427,6 +427,36 @@ func (mr *MockDiffMockRecorder) GetNetTransformation(chainID any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetNetTransformation", reflect.TypeOf((*MockDiff)(nil).GetNetTransformation), chainID)
 }
 
+// GetPQKey mocks base method.
+func (m *MockDiff) GetPQKey(nodeID ids.NodeID) ([]byte, bool) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetPQKey", nodeID)
+	ret0, _ := ret[0].([]byte)
+	ret1, _ := ret[1].(bool)
+	return ret0, ret1
+}
+
+// GetPQKey indicates an expected call of GetPQKey.
+func (mr *MockDiffMockRecorder) GetPQKey(nodeID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetPQKey", reflect.TypeOf((*MockDiff)(nil).GetPQKey), nodeID)
+}
+
+// GetPQLatch mocks base method.
+func (m *MockDiff) GetPQLatch() (uint64, bool) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetPQLatch")
+	ret0, _ := ret[0].(uint64)
+	ret1, _ := ret[1].(bool)
+	return ret0, ret1
+}
+
+// GetPQLatch indicates an expected call of GetPQLatch.
+func (mr *MockDiffMockRecorder) GetPQLatch() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetPQLatch", reflect.TypeOf((*MockDiff)(nil).GetPQLatch))
+}
+
 // GetPendingDelegatorIterator mocks base method.
 func (m *MockDiff) GetPendingDelegatorIterator(chainID ids.ID, nodeID ids.NodeID) (iterator.Iterator[*Staker], error) {
 	m.ctrl.T.Helper()
@@ -575,6 +605,21 @@ func (mr *MockDiffMockRecorder) NumActiveL1Validators() *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "NumActiveL1Validators", reflect.TypeOf((*MockDiff)(nil).NumActiveL1Validators))
 }
 
+// PQKeyNode mocks base method.
+func (m *MockDiff) PQKeyNode(key []byte) (ids.NodeID, bool) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "PQKeyNode", key)
+	ret0, _ := ret[0].(ids.NodeID)
+	ret1, _ := ret[1].(bool)
+	return ret0, ret1
+}
+
+// PQKeyNode indicates an expected call of PQKeyNode.
+func (mr *MockDiffMockRecorder) PQKeyNode(key any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PQKeyNode", reflect.TypeOf((*MockDiff)(nil).PQKeyNode), key)
+}
+
 // PutCurrentDelegator mocks base method.
 func (m *MockDiff) PutCurrentDelegator(staker *Staker) {
 	m.ctrl.T.Helper()
@@ -625,6 +670,30 @@ func (m *MockDiff) PutL1Validator(validator L1Validator) error {
 func (mr *MockDiffMockRecorder) PutL1Validator(validator any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PutL1Validator", reflect.TypeOf((*MockDiff)(nil).PutL1Validator), validator)
+}
+
+// PutPQKey mocks base method.
+func (m *MockDiff) PutPQKey(nodeID ids.NodeID, key []byte) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "PutPQKey", nodeID, key)
+}
+
+// PutPQKey indicates an expected call of PutPQKey.
+func (mr *MockDiffMockRecorder) PutPQKey(nodeID, key any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PutPQKey", reflect.TypeOf((*MockDiff)(nil).PutPQKey), nodeID, key)
+}
+
+// PutPQLatch mocks base method.
+func (m *MockDiff) PutPQLatch(at uint64) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "PutPQLatch", at)
+}
+
+// PutPQLatch indicates an expected call of PutPQLatch.
+func (mr *MockDiffMockRecorder) PutPQLatch(at any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PutPQLatch", reflect.TypeOf((*MockDiff)(nil).PutPQLatch), at)
 }
 
 // PutPendingDelegator mocks base method.
@@ -764,46 +833,4 @@ func (m *MockDiff) WeightOfL1Validators(chainID ids.ID) (uint64, error) {
 func (mr *MockDiffMockRecorder) WeightOfL1Validators(chainID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WeightOfL1Validators", reflect.TypeOf((*MockDiff)(nil).WeightOfL1Validators), chainID)
-}
-
-// GetPQKey mocks base method.
-func (m *MockDiff) GetPQKey(nodeID ids.NodeID) ([]byte, bool) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetPQKey", nodeID)
-	ret0, _ := ret[0].([]byte)
-	ret1, _ := ret[1].(bool)
-	return ret0, ret1
-}
-
-// GetPQKey indicates an expected call of GetPQKey.
-func (mr *MockDiffMockRecorder) GetPQKey(nodeID any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetPQKey", reflect.TypeOf((*MockDiff)(nil).GetPQKey), nodeID)
-}
-
-// PQKeyNode mocks base method.
-func (m *MockDiff) PQKeyNode(key []byte) (ids.NodeID, bool) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "PQKeyNode", key)
-	ret0, _ := ret[0].(ids.NodeID)
-	ret1, _ := ret[1].(bool)
-	return ret0, ret1
-}
-
-// PQKeyNode indicates an expected call of PQKeyNode.
-func (mr *MockDiffMockRecorder) PQKeyNode(key any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PQKeyNode", reflect.TypeOf((*MockDiff)(nil).PQKeyNode), key)
-}
-
-// PutPQKey mocks base method.
-func (m *MockDiff) PutPQKey(nodeID ids.NodeID, key []byte) {
-	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "PutPQKey", nodeID, key)
-}
-
-// PutPQKey indicates an expected call of PutPQKey.
-func (mr *MockDiffMockRecorder) PutPQKey(nodeID, key any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PutPQKey", reflect.TypeOf((*MockDiff)(nil).PutPQKey), nodeID, key)
 }

@@ -4,6 +4,8 @@
 package executor
 
 import (
+	"time"
+
 	"github.com/luxfi/constants"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/vms/platformvm/config"
@@ -28,7 +30,7 @@ func (e *standardTxExecutor) execute(utx txs.UnsignedTx) error {
 		e.backend.Config.PQSchedule,
 		e.state.GetTimestamp(),
 		pqgate.Tx{Creds: e.tx.Creds, Outs: createdOutputs(utx), RegistersPQKey: registers, Moves: moves},
-		func() (bool, error) { return sunsetHeld(e.backend.Config, e.state) },
+		func() (bool, error) { return sunsetHeld(e.state) },
 	); err != nil {
 		return err
 	}
@@ -51,13 +53,26 @@ func createdOutputs(utx txs.UnsignedTx) []*lux.TransferableOutput {
 	return outs
 }
 
-// sunsetHeld is the readiness guard on chain state st: the classical sunset
-// does not take effect while the validators holding a post-quantum key could
-// not finalize alone.
-func sunsetHeld(cfg *config.Internal, st state.Chain) (bool, error) {
+// sunsetHeld reports whether the sunset has not yet latched on st. The latch
+// is the readiness guard's only effect on a tx: see latchSunset.
+func sunsetHeld(st state.Chain) (bool, error) {
+	_, latched := st.GetPQLatch()
+	return !latched, nil
+}
+
+// latchSunset is the readiness guard, run once at the start of every block at
+// or after T_sunset: if the validators holding a post-quantum key could
+// finalize alone, the sunset latches and stays in effect for every later block.
+func latchSunset(cfg *config.Internal, st state.Chain, at time.Time) error {
+	if !cfg.PQSchedule.SunsetAt(at) {
+		return nil
+	}
+	if _, latched := st.GetPQLatch(); latched {
+		return nil
+	}
 	stake, err := primaryStake(st)
 	if err != nil {
-		return false, err
+		return err
 	}
 	hasKey := func(id ids.NodeID) bool {
 		if _, ok := st.GetPQKey(id); ok {
@@ -69,7 +84,10 @@ func sunsetHeld(cfg *config.Internal, st state.Chain) (bool, error) {
 		}
 		return false
 	}
-	return !pqgate.Ready(stake, hasKey), nil
+	if pqgate.Ready(stake, hasKey) {
+		st.PutPQLatch(uint64(at.Unix()))
+	}
+	return nil
 }
 
 // primaryStake is each primary-network validator's weight, delegations included.

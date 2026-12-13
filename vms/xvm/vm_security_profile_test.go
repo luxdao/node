@@ -10,6 +10,7 @@ import (
 	jsonv1 "github.com/go-json-experiment/json/v1"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -17,7 +18,8 @@ import (
 	"github.com/luxfi/constants"
 	"github.com/luxfi/database/memdb"
 	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/txs/auth"
+	"github.com/luxfi/node/upgrade"
+	"github.com/luxfi/node/vms/platformvm/pqgate"
 	xvmfx "github.com/luxfi/node/vms/xvm/fxs"
 	"github.com/luxfi/node/vms/xvm/txs"
 	"github.com/luxfi/runtime"
@@ -28,9 +30,9 @@ import (
 	"github.com/luxfi/vm/chains/atomic"
 )
 
-// TestXVMInitialize_WiresSecurityProfileIntoMempool proves the F102
+// TestXVMInitialize_WiresScheduleIntoMempool proves the F102
 // close-out wiring on the X-chain: the SecurityProfile carried on
-// xvm.Factory propagates through vm.Initialize → mempool.SetAuthPolicy.
+// xvm.Factory propagates through vm.Initialize → mempool.SetSchedule.
 //
 // Strict-PQ chains refuse classical secp256k1 credentials at gossip
 // time; the X-chain test exercises the unwrap path because X-chain
@@ -39,16 +41,17 @@ import (
 //
 // The test issues the tx via IssueTxFromRPCWithoutVerification, which
 // skips block-state verification but still runs the mempool's
-// SetAuthPolicy gate — that gate is the F102 close-out being verified
+// SetSchedule gate — that gate is the F102 close-out being verified
 // here.
-func TestXVMInitialize_WiresSecurityProfileIntoMempool(t *testing.T) {
+func TestXVMInitialize_WiresScheduleIntoMempool(t *testing.T) {
 	require := require.New(t)
 
-	strictPQ := consensusconfig.StrictPQ()
 	vmImpl := &VM{
-		securityProfile:         strictPQ,
-		classicalCompatRegistry: nil,
+		pqSchedule: pqgate.ScheduleFor(consensusconfig.StrictPQ(), constants.MainnetID),
 	}
+	// The compiled-in mainnet instants are the owner's; this test pins the
+	// wiring with a schedule already past its sunset.
+	vmImpl.pqSchedule = upgrade.PQSchedule{Activation: time.Unix(1, 0), Sunset: time.Unix(2, 0)}
 
 	chainID := ids.GenerateTestID()
 	rt := &runtime.Runtime{
@@ -92,7 +95,7 @@ func TestXVMInitialize_WiresSecurityProfileIntoMempool(t *testing.T) {
 	))
 	t.Cleanup(func() { _ = vmImpl.Shutdown(context.Background()) })
 
-	// Linearize so the mempool builder is constructed and SetAuthPolicy
+	// Linearize so the mempool builder is constructed and SetSchedule
 	// has fired with the strict-PQ profile.
 	stopVertexID := getCreateTxFromGenesisTest(t, genesisBytes, "LUX").ID()
 	require.NoError(vmImpl.Linearize(
@@ -117,7 +120,7 @@ func TestXVMInitialize_WiresSecurityProfileIntoMempool(t *testing.T) {
 	// directly to assert end-to-end wiring.
 	err = vmImpl.network.IssueTxFromRPCWithoutVerification(tx)
 	require.True(
-		errors.Is(err, auth.ErrLegacyCredentialUnderStrictPQ),
-		"IssueTxFromRPCWithoutVerification: got %v, want wrap of ErrLegacyCredentialUnderStrictPQ", err,
+		errors.Is(err, pqgate.ErrClassicalSunset),
+		"IssueTxFromRPCWithoutVerification: got %v, want wrap of ErrClassicalSunset", err,
 	)
 }

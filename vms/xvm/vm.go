@@ -17,7 +17,6 @@ import (
 	"github.com/zap-proto/zip"
 
 	"github.com/luxfi/address"
-	consensusconfig "github.com/luxfi/consensus/config"
 	consensuschain "github.com/luxfi/consensus/engine/chain"
 	"github.com/luxfi/constants"
 	"github.com/luxfi/database"
@@ -30,7 +29,6 @@ import (
 	"github.com/luxfi/node/upgrade"
 	"github.com/luxfi/node/version"
 	"github.com/luxfi/node/vms/components/index"
-	"github.com/luxfi/node/vms/txs/auth"
 	"github.com/luxfi/node/vms/txs/mempool"
 	"github.com/luxfi/node/vms/xvm/block"
 	"github.com/luxfi/node/vms/xvm/config"
@@ -168,12 +166,7 @@ type VM struct {
 	// Channel for receiving messages from mempool
 	toEngine chan vmcore.Message
 
-	// F102 close-out: chain-wide credential-admission policy resolved
-	// from genesis at node bootstrap. The mempool builder installs this
-	// via SetAuthPolicy so strict-PQ chains refuse classical secp256k1
-	// credentials at gossip time.
-	securityProfile         *consensusconfig.ChainSecurityProfile
-	classicalCompatRegistry auth.ClassicalCompatRegistry
+	pqSchedule upgrade.PQSchedule
 }
 
 func (vm *VM) Connected(ctx context.Context, nodeID ids.NodeID, nodeVersion *consensusversion.Application) error {
@@ -544,11 +537,7 @@ func (vm *VM) Linearize(ctx context.Context, stopVertexID ids.ID, toEngine chan<
 		return fmt.Errorf("failed to create mempool: %w", err)
 	}
 
-	// F102 close-out: install the chain-wide credential-admission
-	// policy. Nil profile is a no-op gate (legacy/classical-compat
-	// networks); strict-PQ chains receive a non-nil profile from
-	// the node bootstrap via xvm.Factory.
-	mempool.SetAuthPolicy(vm.securityProfile, vm.classicalCompatRegistry)
+	mempool.SetSchedule(vm.pqSchedule)
 
 	vm.chainManager = blockexecutor.NewManager(
 		mempool,

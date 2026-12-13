@@ -75,6 +75,7 @@ func (s *state) write(updateValidators bool, height uint64) error {
 		s.writeRewardUTXOs(),
 		s.writeUTXOs(),
 		s.writePQKeys(height),
+		s.writePQLatch(),
 		s.writeNets(),
 		s.writeNetOwners(),
 		s.writeNetToL1Conversions(),

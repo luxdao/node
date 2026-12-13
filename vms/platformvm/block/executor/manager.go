@@ -180,7 +180,7 @@ func (m *manager) VerifyTx(tx *txs.Tx) error {
 		return fmt.Errorf("failed selecting next block time: %w", err)
 	}
 
-	_, err = executor.AdvanceTimeTo(m.txExecutorBackend, stateDiff, nextBlkTime)
+	_, err = executor.PreviewTimeTo(m.txExecutorBackend, stateDiff, nextBlkTime)
 	if err != nil {
 		return fmt.Errorf("failed to advance the chain time: %w", err)
 	}

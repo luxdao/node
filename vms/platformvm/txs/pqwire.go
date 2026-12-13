@@ -53,6 +53,9 @@ var (
 	errPQCredSigRange = errors.New("txs: post-quantum credential signature range is outside the signature array")
 	errPQCredTrailing = errors.New("txs: bytes after the post-quantum credential buffer")
 	errPQCredLevel    = errors.New("txs: only ML-DSA-65 credentials are carried")
+	errPQCredGap      = errors.New("txs: post-quantum credential signature ranges are not contiguous")
+	errPQCredUnused   = errors.New("txs: post-quantum signature array holds signatures no credential uses")
+	errPQCredCanon    = errors.New("txs: post-quantum credential buffer is not canonically encoded")
 )
 
 // checkEnvelope refuses a spending envelope whose scheme bytes or PQ owner
@@ -241,6 +244,7 @@ func mergePQCreds(classical []verify.Verifiable, b []byte) ([]verify.Verifiable,
 	total := entries.Len() + len(classical)
 	out := make([]verify.Verifiable, total)
 	prev := -1
+	var used uint32
 	for i := 0; i < entries.Len(); i++ {
 		e := entries.Object(i, pqEntry)
 		slot, start, count := int(e.Uint32(0)), e.Uint32(4), e.Uint32(8)
@@ -252,11 +256,18 @@ func mergePQCreds(classical []verify.Verifiable, b []byte) ([]verify.Verifiable,
 		if start > sigTotal || count > sigTotal-start {
 			return nil, fmt.Errorf("%w: entry %d", errPQCredSigRange, i)
 		}
+		if start != used {
+			return nil, fmt.Errorf("%w: entry %d starts at %d, want %d", errPQCredGap, i, start, used)
+		}
+		used += count
 		sigs := make([][]byte, count)
 		for j := uint32(0); j < count; j++ {
 			sigs[j] = bytes.Clone(sigArr.Object(int(start+j), pqSigLen).BytesFixedSlice(0, pqSigLen))
 		}
 		out[slot] = &mldsafx.Credential{Level: mldsafx.SecLevelMLDSA65, Sigs: sigs}
+	}
+	if used != uint32(sigArr.Len()) {
+		return nil, fmt.Errorf("%w: %d of %d used", errPQCredUnused, used, sigArr.Len())
 	}
 	next := 0
 	for i := range out {
@@ -265,6 +276,15 @@ func mergePQCreds(classical []verify.Verifiable, b []byte) ([]verify.Verifiable,
 		}
 		out[i] = classical[next]
 		next++
+	}
+	// One byte string per credential set: padding and slack are refused, so
+	// every byte of the buffer is a priced signature or entry.
+	canon, err := writePQCreds(out)
+	if err != nil {
+		return nil, err
+	}
+	if !bytes.Equal(canon, b) {
+		return nil, errPQCredCanon
 	}
 	return out, nil
 }

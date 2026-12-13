@@ -64,6 +64,7 @@ type harness struct {
 	backend *Backend
 	asset   ids.ID
 	chain   ids.ID
+	scans   int // staker-set scans the guard has made
 }
 
 func newHarness(t *testing.T, g pqkey.Granted) *harness {
@@ -83,6 +84,7 @@ func (h *harness) diff(at time.Time, stakers []*state.Staker, keys map[ids.NodeI
 	d := state.NewMockDiff(h.ctrl)
 	d.EXPECT().GetTimestamp().Return(at).AnyTimes()
 	d.EXPECT().GetCurrentStakerIterator().DoAndReturn(func() (iterator.Iterator[*state.Staker], error) {
+		h.scans++
 		return iterator.FromSlice(stakers...), nil
 	}).AnyTimes()
 	d.EXPECT().GetPQKey(gomock.Any()).DoAndReturn(func(id ids.NodeID) ([]byte, bool) { k, ok := keys[id]; return k, ok }).AnyTimes()
@@ -94,8 +96,26 @@ func (h *harness) diff(at time.Time, stakers []*state.Staker, keys map[ids.NodeI
 		}
 		return ids.EmptyNodeID, false
 	}).AnyTimes()
+	var latch *uint64
+	d.EXPECT().GetPQLatch().DoAndReturn(func() (uint64, bool) {
+		if latch == nil {
+			return 0, false
+		}
+		return *latch, true
+	}).AnyTimes()
+	d.EXPECT().PutPQLatch(gomock.Any()).DoAndReturn(func(at uint64) {
+		if latch == nil {
+			latch = &at
+		}
+	}).AnyTimes()
 	d.EXPECT().DeleteUTXO(gomock.Any()).AnyTimes()
 	d.EXPECT().AddUTXO(gomock.Any()).AnyTimes()
+	return d
+}
+
+// settle is the block-start step: the guard is evaluated once on d at time at.
+func (h *harness) settle(d *state.MockDiff, at time.Time) *state.MockDiff {
+	require.NoError(h.t, latchSunset(h.backend.Config, d, at))
 	return d
 }
 
@@ -174,7 +194,7 @@ func TestGateSunsetFollowsReadiness(t *testing.T) {
 	classical := func() *txs.Tx { return h.baseTx(h.classicalOut(), classicalCred()) }
 	sweep := func() *txs.Tx { return h.baseTx(h.pqOut(), classicalCred()) }
 
-	none := h.diff(afterEnd, stakers, nil)
+	none := h.settle(h.diff(afterEnd, stakers, nil), afterEnd)
 	require.NoError(t, h.run(classical(), none), "nobody has a key: the guard holds the sunset")
 	require.NoError(t, h.run(sweep(), none))
 
@@ -182,13 +202,13 @@ func TestGateSunsetFollowsReadiness(t *testing.T) {
 	for _, n := range nodes[:4] {
 		four[n] = []byte("k")
 	}
-	require.NoError(t, h.run(classical(), h.diff(afterEnd, stakers, four)), "four of five keeps the seat floor short")
+	require.NoError(t, h.run(classical(), h.settle(h.diff(afterEnd, stakers, four), afterEnd)), "four of five keeps the seat floor short")
 
 	all := map[ids.NodeID][]byte{}
 	for _, n := range nodes {
 		all[n] = []byte("k")
 	}
-	ready := h.diff(afterEnd, stakers, all)
+	ready := h.settle(h.diff(afterEnd, stakers, all), afterEnd)
 	require.ErrorIs(t, h.run(classical(), ready), pqgate.ErrClassicalSunset)
 	require.NoError(t, h.run(sweep(), ready), "a sweep to PQ owners always passes")
 	require.NoError(t, h.run(h.baseTx(h.classicalOut(), pqCred()), ready), "PQ credentials are never refused")
@@ -205,13 +225,13 @@ func TestGateCountsGrandfatheredKeysAsReady(t *testing.T) {
 		g[n] = []byte("genesis-bound")
 	}
 	h := newHarness(t, g)
-	d := h.diff(afterEnd, stakers, nil)
+	d := h.settle(h.diff(afterEnd, stakers, nil), afterEnd)
 	require.ErrorIs(t, h.run(h.baseTx(h.classicalOut(), classicalCred()), d), pqgate.ErrClassicalSunset)
 
 	// three bound, two registered: the merge is what counts
 	h2 := newHarness(t, grandfather{nodes[0]: []byte("a"), nodes[1]: []byte("b"), nodes[2]: []byte("c")})
 	reg := map[ids.NodeID][]byte{nodes[3]: []byte("d"), nodes[4]: []byte("e")}
-	require.ErrorIs(t, h2.run(h2.baseTx(h2.classicalOut(), classicalCred()), h2.diff(afterEnd, stakers, reg)), pqgate.ErrClassicalSunset)
+	require.ErrorIs(t, h2.run(h2.baseTx(h2.classicalOut(), classicalCred()), h2.settle(h2.diff(afterEnd, stakers, reg), afterEnd)), pqgate.ErrClassicalSunset)
 }
 
 func TestGateIgnoresNonPrimaryStakeAndSumsDelegations(t *testing.T) {
@@ -225,7 +245,7 @@ func TestGateIgnoresNonPrimaryStakeAndSumsDelegations(t *testing.T) {
 	// a delegation to a keyed validator adds to its weight, not a seat
 	stakers = append(stakers, &state.Staker{NodeID: nodes[0], ChainID: constants.PrimaryNetworkID, Weight: 3})
 	h := newHarness(t, nil)
-	require.ErrorIs(t, h.run(h.baseTx(h.classicalOut(), classicalCred()), h.diff(afterEnd, stakers, keys)), pqgate.ErrClassicalSunset)
+	require.ErrorIs(t, h.run(h.baseTx(h.classicalOut(), classicalCred()), h.settle(h.diff(afterEnd, stakers, keys), afterEnd)), pqgate.ErrClassicalSunset)
 }
 
 func registration(t *testing.T, h *harness) (*txs.Tx, ids.NodeID, *pqkey.Registration) {

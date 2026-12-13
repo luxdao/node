@@ -108,6 +108,7 @@ var (
 type Chain interface {
 	Expiry
 	PQKeys
+	PQLatch
 	L1Validators
 	Stakers
 	L1Validators
@@ -407,12 +408,14 @@ type state struct {
 	rewardUTXOsCache cache.Cacher[ids.ID, []*lux.UTXO] // txID -> []*UTXO
 	rewardUTXODB     database.Database
 
-	addedPQKeys   map[ids.NodeID][]byte
-	pqKeysDB      database.Database
-	pqKeyOwnersDB database.Database
-	modifiedUTXOs map[ids.ID]*lux.UTXO // map of modified UTXOID -> *UTXO; if the UTXO is nil, it has been removed
-	utxoDB        database.Database
-	utxoState     lux.UTXOState
+	addedPQKeys    map[ids.NodeID][]byte
+	pqLatchAt      uint64
+	pqLatchPending bool
+	pqKeysDB       database.Database
+	pqKeyOwnersDB  database.Database
+	modifiedUTXOs  map[ids.ID]*lux.UTXO // map of modified UTXOID -> *UTXO; if the UTXO is nil, it has been removed
+	utxoDB         database.Database
+	utxoState      lux.UTXOState
 
 	cachedChainIDs []ids.ID // nil if the chains haven't been loaded
 	addedChainIDs  []ids.ID

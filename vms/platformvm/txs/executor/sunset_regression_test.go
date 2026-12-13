@@ -27,7 +27,7 @@ func readyDiff(h *harness) *state.MockDiff {
 	for _, n := range nodes {
 		all[n] = []byte("k")
 	}
-	return h.diff(afterEnd, stakers, all)
+	return h.settle(h.diff(afterEnd, stakers, all), afterEnd)
 }
 
 // R1a: a classical-signed tx with NO outputs passes the sunset (vacuous allPQ).

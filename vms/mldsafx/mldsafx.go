@@ -20,8 +20,7 @@
 //
 // This package is OPT-IN. secp256k1fx remains the classical-compat
 // default. Under a strict-PQ ChainSecurityProfile (RequireTypedTxAuth
-// == true), mempool admission refuses secp256k1fx credentials unless
-// the originator is in the ClassicalCompatRegistry.
+// == true), pqgate refuses secp256k1fx credentials after the sunset.
 package mldsafx
 
 import (

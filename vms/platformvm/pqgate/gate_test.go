@@ -10,6 +10,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	consensusconfig "github.com/luxfi/consensus/config"
+	"github.com/luxfi/constants"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/upgrade"
 	"github.com/luxfi/node/vms/components/verify"
@@ -178,4 +180,29 @@ func TestReadyStakeThresholdIsExact(t *testing.T) {
 	require.True(t, Ready(stake, has))
 	stake, has = build(42)
 	require.False(t, Ready(stake, has))
+}
+
+func TestStrictIsTheGenesisPinnedProfile(t *testing.T) {
+	require.False(t, Strict(nil))
+	require.False(t, Strict(&consensusconfig.ChainSecurityProfile{}))
+	require.True(t, Strict(&consensusconfig.ChainSecurityProfile{RequireTypedTxAuth: true}))
+}
+
+func TestScheduleForIsNoneUnlessStrict(t *testing.T) {
+	strict := &consensusconfig.ChainSecurityProfile{RequireTypedTxAuth: true}
+	for _, id := range []uint32{constants.MainnetID, constants.TestnetID, constants.LocalID} {
+		require.Equal(t, upgrade.PQSchedule{}, ScheduleFor(nil, id))
+		require.Equal(t, upgrade.PQSchedule{}, ScheduleFor(&consensusconfig.ChainSecurityProfile{}, id))
+		require.Equal(t, upgrade.PQScheduleFor(id), ScheduleFor(strict, id))
+	}
+}
+
+func TestAdmitExitNamesTheClause(t *testing.T) {
+	s := upgrade.PQSchedule{Activation: time.Unix(10, 0), Sunset: time.Unix(20, 0)}
+	classical := []verify.Verifiable{&secp256k1fx.Credential{}}
+	require.NoError(t, AdmitExit(s, time.Unix(19, 0), classical, false))
+	require.ErrorIs(t, AdmitExit(s, time.Unix(20, 0), classical, false), ErrClassicalSunset)
+	require.NoError(t, AdmitExit(s, time.Unix(20, 0), classical, true), "an exit may carry classical credentials")
+	require.NoError(t, AdmitExit(s, time.Unix(20, 0), nil, false), "no classical credential, nothing to refuse")
+	require.NoError(t, AdmitExit(upgrade.PQSchedule{}, time.Unix(99, 0), classical, false), "no schedule, no sunset")
 }
