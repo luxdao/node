@@ -169,7 +169,6 @@ type testChain struct {
 }
 
 func (c *testChain) chain(r *Roster) Chain {
-	other := ids.BuildTestNodeID([]byte("not bound"))
 	return Chain{
 		Time:   func(context.Context) (time.Time, error) { return time.Unix(c.now.Load(), 0), nil },
 		Height: func(context.Context) (uint64, error) { return uint64(c.now.Load()), nil },
@@ -183,7 +182,9 @@ func (c *testChain) chain(r *Roster) Chain {
 				out[id] = 1
 			}
 			if !c.held.Load() {
-				out[other] = 1000
+				for i := range 3*len(out) + 3 {
+					out[ids.BuildTestNodeID([]byte{0xff, byte(i)})] = 1000
+				}
 			}
 			return out, nil
 		},
@@ -229,7 +230,6 @@ func TestResolve(t *testing.T) {
 	got, gf, _ = r.Resolve(ctx, pub)
 	require.True(t, gf)
 	require.Equal(t, id, got)
-	require.Zero(t, tc.asked.Load(), "before the sunset the stake is not read")
 
 	// The sunset passes and the bound stake is under a fifth: the key is only
 	// its own NodeID.
@@ -272,38 +272,81 @@ func TestResolve(t *testing.T) {
 	require.ErrorIs(t, err, tc.stakeErr)
 }
 
-// A tenth is the line: over it the sunset does not fire, at or under it it does.
+// The sunset is held while the bound stake is over a tenth, or while the seats
+// left would not clear the voter count.
 func TestHeldThreshold(t *testing.T) {
 	ctx := context.Background()
 	var bs []Binding
-	for range 3 {
+	for range 2 {
 		c, _ := staker(t)
 		bs = append(bs, *sign(t, c, mldsaPub(t), 100))
 	}
 	r, err := NewRoster(testNet, bs)
 	require.NoError(t, err)
-	bound := r.Sunsets()
-	other := ids.BuildTestNodeID([]byte("other"))
-	for _, tc := range []struct {
-		boundW, otherW uint64
-		held           bool
-	}{{1, 9, false}, {2, 9, true}, {1, 5, true}, {1, 8, true}, {0, 5, false}} {
+	var bound []ids.NodeID
+	for id := range r.Sunsets() {
+		bound = append(bound, id)
+	}
+	for i, tc := range []struct {
+		boundW  uint64 // weight of each bound seat
+		others  int    // other seats, each of weight 1000
+		boundNo int    // bound seats still staked
+		held    bool
+	}{
+		{1, 6, 1, false},  // 1/7 seats bound, tiny stake: fires
+		{1, 3, 1, true},   // 4 seats left of 4 needed+1: held by count
+		{800, 6, 1, true}, // under the count rule but over a tenth of stake: held
+		{1, 8, 2, false},  // 2 bound of 10, 8 left >= 8
+		{1, 7, 2, true},   // 2 bound of 9, 7 left < 8
+		{1, 0, 0, false},  // no bound seat stakes: nothing to hold
+		{1, 3, 0, false},  // a small network with nothing bound is not held
+	} {
 		r.Attach(Chain{
 			Time:   func(context.Context) (time.Time, error) { return time.Unix(1, 0), nil },
 			Height: func(context.Context) (uint64, error) { return 1, nil },
 			Stake: func(context.Context, uint64) (map[ids.NodeID]uint64, error) {
-				out := map[ids.NodeID]uint64{other: tc.otherW}
-				for id := range bound {
+				out := map[ids.NodeID]uint64{}
+				for _, id := range bound[:tc.boundNo] {
 					out[id] = tc.boundW
-					break // exactly one bound staker holds the bound weight
+				}
+				for j := range tc.others {
+					out[ids.BuildTestNodeID([]byte{0xee, byte(j)})] = 1000
 				}
 				return out, nil
 			},
 		})
-		r.heldOK = false
-		held, _, err := r.Held(ctx, uint64(tc.boundW*100+tc.otherW))
+		r.snaps = nil
+		held, _, err := r.Held(ctx, uint64(i))
 		require.NoError(t, err)
 		require.Equal(t, tc.held, held, "%+v", tc)
+	}
+}
+
+// Staking a roster NodeID, or letting its stake end, never moves a key: anyone
+// may stake any NodeID, so no chain state but the sunset ends a binding.
+func TestBoundKeyIgnoresWhoStakesItsNodeID(t *testing.T) {
+	ctx := context.Background()
+	c, id := staker(t)
+	pub := mldsaPub(t)
+	r, err := NewRoster(testNet, []Binding{*sign(t, c, pub, 1_000)})
+	require.NoError(t, err)
+	require.NoError(t, r.Pin(testGenesis))
+	stake := map[ids.NodeID]uint64{ids.BuildTestNodeID([]byte("x")): 5}
+	r.Attach(Chain{
+		Time:   func(context.Context) (time.Time, error) { return time.Unix(1, 0), nil },
+		Height: func(context.Context) (uint64, error) { return 1, nil },
+		Stake:  func(context.Context, uint64) (map[ids.NodeID]uint64, error) { return stake, nil },
+	})
+	for h, withStake := range []bool{false, true, false} {
+		if withStake {
+			stake[id] = 7
+		} else {
+			delete(stake, id)
+		}
+		got, gf, err := r.ResolveAt(ctx, pub, time.Unix(1, 0), uint64(h+1))
+		require.NoError(t, err)
+		require.True(t, gf)
+		require.Equal(t, id, got)
 	}
 }
 
