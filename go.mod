@@ -52,7 +52,7 @@ require (
 	github.com/luxfi/evm v1.104.71
 	github.com/luxfi/filesystem v0.0.1
 	github.com/luxfi/formatting v1.1.3
-	github.com/luxfi/genesis v1.16.25
+	github.com/luxfi/genesis v1.16.27
 	github.com/luxfi/genesis/pkg/genesis/security v1.13.8
 	github.com/luxfi/geth v1.20.3
 	github.com/luxfi/go-bip32 v1.1.0

@@ -19,7 +19,9 @@ import (
 	"github.com/go-json-experiment/json"
 	"github.com/stretchr/testify/require"
 
+	consensusconfig "github.com/luxfi/consensus/config"
 	"github.com/luxfi/crypto/mldsa"
+	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/config/node"
 	"github.com/luxfi/node/genesis/builder"
@@ -165,12 +167,16 @@ func TestGetNodeConfig_ClassicalCompatIsOneIdentity(t *testing.T) {
 	raw, err := json.Marshal([]binding.Binding{*b})
 	require.NoError(t, err)
 	content := "--" + StakingGrandfatherContentKey + "=" + base64.StdEncoding.EncodeToString(raw)
+	r, err := binding.NewRoster(2, []binding.Binding{*b})
+	require.NoError(t, err)
+	d := r.Digest()
+	pin := "--" + StakingGrandfatherDigestKey + "=" + hex.EncodeToString(d[:])
 
-	cfg, err := nodeConfig(t, 2, content)
+	cfg, err := nodeConfig(t, 2, content, pin)
 	require.NoError(t, err)
 	sc := cfg.StakingConfig
-	require.Nil(t, sc.Grandfather, "bindings are inert on testnet")
-	require.Nil(t, sc.StakingMLDSA, "no ML-DSA signer reaches the network or the chain manager")
+	require.True(t, sc.Grandfather == nil, "bindings and their digest pin are inert on testnet")
+	require.True(t, sc.StakingMLDSA == nil, "no ML-DSA signer reaches the network or the chain manager")
 	require.Empty(t, sc.StakingMLDSAPub)
 	require.False(t, sc.IsStrictPQ())
 	id, err := sc.DeriveNodeID(ids.Empty)
@@ -255,12 +261,22 @@ func TestGetNodeConfig_StrictEnforcesBindings(t *testing.T) {
 	require.ErrorIs(t, err, binding.ErrWrongGenesis)
 }
 
-// Network 3 pins the Permissive profile, which does not use ML-DSA identities:
-// it runs classical, and the auto-generated ML-DSA key is dropped.
-func TestGetNodeConfig_PermissiveIsClassical(t *testing.T) {
+// Network 3 (devnet) ships the strict pin since genesis v1.16.27: it keeps its
+// ML-DSA key and is strict.
+func TestGetNodeConfig_DevnetIsStrict(t *testing.T) {
 	cfg, err := nodeConfig(t, 3)
 	require.NoError(t, err)
-	require.Nil(t, cfg.StakingConfig.StakingMLDSA)
-	require.Empty(t, cfg.StakingConfig.StakingMLDSAPub)
-	require.False(t, cfg.StakingConfig.IsStrictPQ())
+	require.True(t, cfg.StakingConfig.StakingMLDSA != nil)
+	require.True(t, cfg.StakingConfig.IsStrictPQ())
+}
+
+// A Permissive pin (any network whose genesis carries one) is classical.
+func TestRequiresPQHandshake_Permissive(t *testing.T) {
+	p := consensusconfig.Permissive()
+	h, err := p.ComputeHash()
+	require.NoError(t, err)
+	pin := &genesiscfg.SecurityProfile{ProfileID: uint8(consensusconfig.ProfilePermissive), ProfileHashHex: hex.EncodeToString(h[:])}
+	strict, err := (&node.Config{NetworkID: 4242, GenesisSecurityProfile: pin}).RequiresPQHandshake()
+	require.NoError(t, err)
+	require.False(t, strict)
 }
