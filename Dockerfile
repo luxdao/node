@@ -1,6 +1,6 @@
 # The version is supplied as a build argument rather than hard-coded
 # to minimize the cost of version changes. Must be >= the `go` directive
-# in go.mod (1.26.8); the EVM plugin pulls luxfi/upgrade@v1.0.1 which
+# in go.mod (1.26.8); luxfi/evm pulls luxfi/upgrade@v1.0.1 which
 # floors the toolchain at 1.26.8. Pinned to the latest stable patch so the
 # image ships current compiler/stdlib security fixes; the builder stage also
 # sets GOTOOLCHAIN=auto so a future floor bump downloads rather than fails.
@@ -53,7 +53,7 @@ WORKDIR /build
 # ever moved no longer matches what the public checksum database recorded for it,
 # and every later build that resolves that version dies on
 #   verifying go.mod: checksum mismatch / SECURITY ERROR
-# even though nothing in the build is wrong. The plugin stages resolve transitive
+# even though nothing in the build is wrong. The remaining plugin stages resolve transitive
 # luxfi versions we do not choose, so the exclusion has to cover the whole org.
 ENV GOPRIVATE=github.com/luxfi/*,github.com/lux-private/*,github.com/hanzoai/*
 # GONOPROXY is narrower than GOPRIVATE on purpose: keep fetching through the proxy
@@ -133,7 +133,7 @@ ARG BUILDPLATFORM
 # edge POST roundtrip vs encoding/json v1. Applies to luxd + every
 # in-stage VM plugin build below.
 #
-# Pinned here for luxd and for every plugin stage below, so one experiment
+# Pinned here for luxd and for every build stage below, so one experiment
 # setting governs the whole image.
 ARG GO_EXPERIMENT=jsonv2
 ENV GOEXPERIMENT=${GO_EXPERIMENT}
@@ -179,7 +179,7 @@ RUN --mount=type=secret,id=ghtok,required=false \
 # The release assets live in the PRIVATE lux-private/cevm repo, so the fetch is
 # authenticated with the same `ghtok` secret as the private go modules and
 # lux-accel above. Best-effort, like lux-accel: only a build that asks for the
-# cevm backend (EVM_CGO=1 below) actually needs these.
+# cevm backend (CGO_ENABLED=1 plus the cevm build tag) actually needs these.
 ARG CGO_ENABLED=1
 ARG CEVM_VERSION=v0.51.10
 ARG CEVM_REPO=lux-private/cevm
@@ -194,7 +194,7 @@ RUN --mount=type=secret,id=ghtok,required=false \
           && tar -xzf /tmp/cevm.tar.gz -C /usr/local \
           && rm /tmp/cevm.tar.gz \
           && ldconfig 2>/dev/null \
-        ) || echo "WARN: cevm ${CEVM_VERSION} fetch skipped (unreachable; needed only when EVM_CGO=1)" ; \
+        ) || echo "WARN: cevm ${CEVM_VERSION} fetch skipped (unreachable; needed only with the cevm build tag)" ; \
     else \
         echo "CGO_ENABLED=0: skipping cevm fetch (pure-Go fallback build)" ; \
     fi
@@ -225,190 +225,33 @@ RUN . ./build_env.sh && \
         -o /build/build/luxd ./cmd/luxd && \
     /build/build/luxd --version
 
-# ============= EVM Plugin Stage ================
-# Build EVM plugin from source (includes custom precompile registry).
-# EVM_VERSION must pin a luxfi/evm release whose go.mod points at a
-# luxfi/node version that has the runtime.EngineAddressKey rename
-# (LUX_VM_RUNTIME_ENGINE_ADDR → VM_RUNTIME_ENGINE_ADDR landed in
-# 4ae211d46d on 2026-05-15). v0.18.14 pins node v1.27.6 which is
-# post-rename. Older evm tags (e.g. v0.8.40 → node v1.23.4) ship a
-# plugin that os.Getenv()'s the old key, mismatching the host that
-# sets the new key, and C-chain never bootstraps.
+# ============= C-Chain repair tool ================
+# The C-Chain runs in-process: node/vms.go registers evm.Factory, and
+# vms/registry Reload skips every plugin file whose VM ID already has a
+# factory, so a plugin binary at the EVM ID would never be loaded. No EVM
+# plugin is built. repair-cchain, the fail-closed offline tool that reconciles
+# a legacy pre-certification accepted tip, is built from the module graph luxd
+# itself links (go.mod's luxfi/evm pin), so tool and chain cannot drift apart.
+# It is inert during normal startup; run it from an init container while luxd
+# is stopped.
 #
-# v0.19.0 (Quasar Edition): EtnaTimestamp Go field + json tag renamed
-# to QuasarTimestamp/quasarTimestamp. Strict upgradeBytes decode via
-# json.NewDecoder(...).DisallowUnknownFields() — stale etnaTimestamp
-# in any deployed upgrade.json now fails parse loudly at boot rather
-# than silently disabling the fork.
-#
-# v0.19.1 bumps luxfi/precompile v0.5.27 → v0.5.35 (commit 794912f):
-# each of the 7 EIP-2537 bls12381 sub-configs (G1/G2 × {Add,Mul,MSM} +
-# Pairing) now returns its own ConfigKey, fixing a Key() collision
-# that forced #114 to drop bls12381 entries from mainnet upgrade.json.
-# Re-adding them is gated on this plugin version.
-#
-# v0.19.2 bumps luxfi/vm v1.1.5 → v1.1.6, which drops the obsolete
-# GetNetworkUpgrades() method on the VMContext interface. Required by
-# the Etna→Quasar rename in v0.19.0: vm v1.1.5 still expected
-# upgrade.Config to implement the old IsEtnaActivated() runtime
-# interface, which no longer exists.
-#
-# v0.19.3 closes the cascade: bumps vm v1.1.6 → v1.1.7 + runtime
-# v1.0.1 → v1.1.0. runtime v1.1.0 ripped the always-true
-# NetworkUpgrades interface (decomplect 9e6e597) and renamed
-# XAssetID → UTXOAssetID (refactor 034ec47). v1.1.6 anticipated the
-# rip in rpc/context.go but still pinned the old runtime, leaving
-# itself internally inconsistent. v1.1.7 pins the post-rip runtime.
-# MUST track node's go.mod luxfi/evm (the C-Chain EVM plugin = the native 0x9999
-# receipt/atomic surface). v1.99.31 = the native-atomic seam (precompile v0.5.51,
-# geth v1.17.12 CallIndex). Bump this with every evm release or the bundled
-# C-Chain plugin silently goes stale vs node's deps.
-#
-# v1.99.33 (precompile v0.5.53): 0x9999 DEX settlement activates at a SINGLE canonical
-# dated fork — extras.DexSettleActivationTime = 1766704800 (Dec 25 2025 00:00:00 UTC) —
-# with ZERO per-net config (no dexSettleConfig genesis/upgrade entry; one built-in fork,
-# identical on every net). At the fork it BOTH enables dispatch AND installs the standard
-# EXTCODESIZE marker (nonce=1 + code) into 0x9999 going forward, so eth_getCode(0x9999)
-# !=0x and a typed Solidity IPoolManager(0x9999).swap(...) passes the contract-existence
-# guard. The marker is installed FORWARD (never in historical genesis), so pre-Dec-25
-# history (the ~/work/lux/state RLP snapshot, replayed via admin.importChain) stays
-# byte-identical to canonical state — a pre-fork value transfer to 0x9999 hits a PLAIN
-# account, not the precompile. The D-Chain (dexvm) peer is resolved at RUNTIME via the
-# consensus-context "D" alias (contract.AtomicState.DChainID()) and the
-# protocolFeeController is the built-in DAO treasury. 0x9010 is REMOVED (not a registered
-# precompile, no dispatch, no forward); 0x9999 is the SOLE canonical DEX precompile. For a
-# fresh net whose genesis ts >= the fork, the marker is present from block 0.
-#
-# v1.99.34 (precompile v0.5.54): fixes a consensus-divergence on the relaunch/replay path.
-# The EVM dispatch gate (core.LuxPrecompileOverrider.PrecompileOverride) used to read the
-# process-global params.lastRulesContext (via GetRulesExtra(Rules{})), which is rewritten
-# last-writer-wins by every concurrent Rules() call (eth_call/estimateGas/worker). On a
-# live, RPC-serving post-fork node replaying a PRE-fork RLP block (admin.importChain), a
-# concurrent post-fork eth_call could overwrite the global timestamp between the verify
-# goroutine's NewEVM(pre-fork block) and its tx dispatch — making the pre-fork block see
-# 0x9999 ENABLED and dispatch SettleContract.Run during plain-account execution => state
-# divergence / consensus split. Fix: the dispatch gate now decides from the overrider's OWN
-# per-EVM fields (o.chainConfig + o.timestamp) via the pure params.GetExtrasRules, never the
-# global — so every replay of a block yields the same enabled set on every validator. Also:
-# the registry stateDBBridge.SubBalance fallback now FAILS CLOSED (panic → reverted call)
-# instead of returning a zero "previous balance" without debiting (silent native mint); and
-# the genesis-config builders (SetAllGenesisPrecompiles/AllGenesisPrecompiles) skip AlwaysOn
-# modules so 0x9999 can never get a timestamp-0 genesis config that bypasses the dated fork.
-# The money path (V4 swap ABI, marker install, two-phase atomic settle) is byte-for-byte
-# unchanged: ONLY the dispatch-path timestamp source, the SubBalance fail-mode, the genesis
-# builder guard, and stale 0x9010 comments changed.
-#
-# v1.99.37 (precompile v0.5.57): wires the 0x9999 ERC-20 Call surface to the DEX
-# settlement precompile (commit 2cf30e43d) and gates that Call surface to the DEX
-# settlement family 0x9999/0x9996 (commit 9579f2e34). Before this, a CALL into
-# 0x9999's ERC-20 settle path saw a nil PrecompileEnv (GetPrecompileEnv == nil) and
-# could not resolve the token-transfer Call seam — the two-phase atomic settle's
-# ERC-20 leg had no env to execute against. precompile v0.5.57 also adds the
-# CALL-only DELEGATECALL guard (commit feeaab5a0) so the settle surface is reachable
-# only via CALL (not DELEGATECALL, which would run it in the caller's context). Also
-# converges deps to latest patch within v1.x.x (threshold v1.9.9, crypto v1.19.21,
-# database v1.20.3, geth v1.17.12, warp v1.19.5, vm v1.2.5, api v1.0.15 — the
-# UTXOAssetID rename that fixed the LuxAssetID build break) and removes the dead
-# vendored dexConfig upgrade fixtures. The 0x9999 swap ABI + dated-fork activation
-# (DexSettleActivationTime = 1766704800) are unchanged from v1.99.34.
-#
-# v1.99.40 (precompile v0.5.59, chains v1.3.19, consensus v1.25.21): the permissionless
-# 0x9999 DEX value path lands end-to-end. precompile v0.5.58/59 = AssetResolver (real
-# on-chain canonical resolution, NO admin allowlist), one synchronous router/book/journal,
-# minOut on every route, no keeper/venue/live-ZAP/second-book; the env→Call ERC-20 vault
-# seam + in-state-vault resolution make a real ERC-20 settle. evm v1.99.39 = the
-# reprocess-bind fix: NewBlockChain binds the chain Runtime (networkID/C-Chain id) BEFORE
-# startup reprocess, so an unclean restart after a 0x9999 swap re-executes the committed
-# swap with the correct identity instead of (0, Empty) — previously that reverted the swap,
-# failed ValidateState, and BRICKED the node. Proven on-node: real swap → kill -9 →
-# clean reboot, state intact. v1.99.40 = v1.99.39 + deps to latest. consensus v1.25.21 =
-# stake-weighted alpha-of-K quorum finality + per-height single-finalize + epoch-bound certs.
-# v1.104.9 bumps luxfi/api v1.0.15 -> v1.0.16 (indirect via luxfi/vm). v1.0.16
-# APPENDED InitializeResponse.Capabilities (uint64) for the Quasar-export
-# handshake (api commit 1f2dc5a). The node pins api v1.0.16 and DECODES that
-# field; an EVM plugin built at v1.104.8 (api v1.0.15) omits it, so the node's
-# strict struct decode hits "zap decode initialize response: unexpected EOF"
-# and EVERY EVM chain (C + L2s hanzo/zoo/pars/spc, all mgj786) fails to
-# initialize. The api bump is code-free for plugins (chains v1.7.4->v1.7.5
-# adopted it with a go.mod-only diff), so v1.104.9 = v1.104.8 + api alignment.
-# C-Chain execution backend. The default is the pure-Go EVM, which is what
-# every image has shipped so far. EVM_CGO=1 EVM_TAGS=cevm links luxcpp/cevm
-# instead — that pair is what makes AutoEVM resolve to CppEVM. The libraries
-# come from the cevm fetch in this same stage above.
-ARG EVM_CGO=0
-ARG EVM_TAGS=""
-
-# v1.104.22 realigns the plugin with THIS node's own go.mod: api v1.0.16 ->
-# v1.1.1, vm v1.2.6 -> v1.3.1, geth v1.17.12 -> v1.20.1. Node main pins api
-# v1.1.1, so pinning an evm at api v1.0.16 reintroduces the exact
-# InitializeResponse decode mismatch described above, just in the opposite
-# direction — keep this ARG and node's go.mod on the same api/vm/geth line.
-#
-# v1.104.14 is also the FIRST evm tag carrying the C-Chain fee-split seam
-# (core/fee_split.go creditTxFee + extras.FeeSplitTimestamp/FeeRewardVault).
-# Below it, encoding/json silently DISCARDS the genesis "feeSplitTimestamp"
-# key: a chain configured for the 50/50 split instead routes 100% of every fee
-# to the block coinbase and the reward vault 0x0100..0002 stays 0 forever, with
-# nothing burned. The split stays dormant wherever feeSplitTimestamp is absent
-# (mainnet), so this bump is behaviour-preserving there.
-ARG EVM_VERSION=v1.104.71
-ARG EVM_VM_ID=mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6
-# the pinned evm go.mod may pin a dead luxfi/upgrade pseudo-version
-# (v1.0.1-0.20260603055252-f51810805436 — commit pruned from origin). Heal it to
-# the released upgrade v1.0.1 tag (semver-forward, not a downgrade). Then strip
-# first-party go.sum lines so -mod=mod re-records current content hashes for the
-# re-published luxfi modules at their pinned versions (integrity repair, no version drift).
+# Seam pin assertion: atomiczap.Apply refuses a database batch across the
+# process boundary (ErrBatchUnsupported), so the evm source this image links
+# must carry the batch-less Accept. A pin below the fix makes the first block
+# that stages an atomic op fatal, and Accept failure is fail-closed in the
+# engine. Its D-Chain twin sits at the dex build.
 RUN --mount=type=cache,target=/root/.cache/go-build \
-    mkdir -p /luxd/build/plugins && \
-    git clone --depth 1 --branch ${EVM_VERSION} https://github.com/luxfi/evm.git /tmp/evm && \
-    cd /tmp/evm && \
     . /build/build_env.sh && \
-    go mod edit -require=github.com/luxfi/upgrade@v1.0.1 && \
-    # evm v1.99.52 = v1.99.51 + the idle-builder bounded-wake backstop
-    # (startPendingTxPoll: a 500ms mempool re-poll so a tx after idle wakes the
-    # builder within a bounded window — closes the lost-wakeup/subscribe-gap;
-    # deterministic, wake-timing only). v1.99.51 = the block-production stall fix
-    # (WaitForEvent builder-ready race + target-rate build pacing — un-freezes the
-    # C-Chain that stalled at the imported frontier) on top of precompile v0.16.0
-    # enable-everything
-    # (wallet curves + standard precompiles enabled; fflonk fail-closed; accel
-    # byte-identity; DEX big.Rat + determinism). Pin chains v1.4.8 (warp
-    # consolidated to one luxfi/warp helper; graphvm genesis-last-accepted fix)
-    # to match the chain-VM plugin stage (CHAINS_REF) below.
-    go mod edit -require=github.com/luxfi/chains@v1.7.0 && \
-    find /tmp/evm -name go.sum -exec sed -i -E '/^github.com\/(luxfi|hanzoai)\//d' {} + && \
     GOARCH=$(echo ${TARGETPLATFORM} | cut -d / -f2) \
-    CGO_ENABLED=${EVM_CGO} GOFLAGS=-mod=mod \
-    go build -ldflags="-s -w" -tags "${EVM_TAGS}" -o /luxd/build/plugins/${EVM_VM_ID} ./plugin && \
-    # Ship the fail-closed offline C-Chain repair tool from the exact same EVM
-    # source as the plugin. It is inert during normal node startup; operators can
-    # run it from an init container while luxd is stopped to reconcile a legacy
-    # pre-certification accepted tip without introducing a second image or an
-    # unpinned recovery binary.
-    GOARCH=$(echo ${TARGETPLATFORM} | cut -d / -f2) \
-    CGO_ENABLED=0 GOFLAGS=-mod=mod \
-    go build -ldflags="-s -w" -o /luxd/build/repair-cchain ./cmd/repair-cchain && \
-    chmod +x /luxd/build/plugins/${EVM_VM_ID} && \
+    CGO_ENABLED=0 GOFLAGS=-mod=mod GOWORK=off \
+    go build -trimpath -ldflags="-s -w" -o /luxd/build/repair-cchain github.com/luxfi/evm/cmd/repair-cchain && \
     chmod +x /luxd/build/repair-cchain && \
-    # SEAM PIN ASSERTION — the C-Chain half. See the D-Chain twin at the dex build.
-    #
-    # The node serves each chain's shared memory to its plugin, so SharedMemory here is
-    # the ZAP client, and atomiczap.Apply REFUSES a database batch outright
-    # (ErrBatchUnsupported). A plugin pinned below the batch-less Accept therefore turns
-    # every block that stages an atomic op into a FATAL Accept — and Accept failure is
-    # fail-closed in the engine ("refusing to advance finality past the VM's applied
-    # state"), so the first 0x9999 settlement would STOP THE CHAIN. That is exactly what
-    # v1.36.60 shipped: shared memory served, plugins pinned pre-fix.
-    #
-    # This is a BUILD CHECK, not a runtime gate. It cannot skip, defer or disable
-    # anything; it only refuses to produce an image whose pins contradict the transport.
-    # Positive signal AND negative signal, so neither a rename nor a deletion passes
-    # silently.
-    grep -qE 'atomicSM\.Apply\(atomicReqs\)' plugin/evm/block.go \
-        || { echo "FATAL: evm ${EVM_VERSION} plugin/evm/block.go has no batch-less 'atomicSM.Apply(atomicReqs)'. A pin below the fix halts the chain on the first atomic op."; exit 1; } && \
-    ! grep -nE '\.Apply\([^)]+,' plugin/evm/block.go \
-        || { echo "FATAL: evm ${EVM_VERSION} passes a second argument to Apply — atomiczap refuses a batch across the process boundary (ErrBatchUnsupported)."; exit 1; } && \
-    rm -rf /tmp/evm
+    EVM_DIR="$(GOFLAGS=-mod=mod GOWORK=off go list -m -f '{{.Dir}}' github.com/luxfi/evm)" && \
+    grep -qE 'atomicSM\.Apply\(atomicReqs\)' "${EVM_DIR}/plugin/evm/block.go" \
+        || { echo "FATAL: linked luxfi/evm has no batch-less 'atomicSM.Apply(atomicReqs)' in plugin/evm/block.go. A pin below the fix halts the chain on the first atomic op."; exit 1; } && \
+    ! grep -nE '\.Apply\([^)]+,' "${EVM_DIR}/plugin/evm/block.go" \
+        || { echo "FATAL: linked luxfi/evm passes a second argument to Apply; atomiczap refuses a batch across the process boundary (ErrBatchUnsupported)."; exit 1; }
+
 
 # ============= Chain VM Plugin Stage ================
 # Build the 10 chain VM plugins that github.com/luxfi/chains implements.
@@ -571,7 +414,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # Nothing crossed, nothing was exported, and 0x9999 emitted zero events on every
 # chain since genesis. v1.14.6 carries the taker's operation (market, side,
 # limit, size) in the object and builds their order from it. It REQUIRES
-# precompile >= v0.19.7 on the C side (hence EVM_VERSION v1.104.26): the two
+# precompile >= v0.19.7 on the C side (hence luxfi/evm v1.104.26): the two
 # repos pin the same 118-byte golden vector and the same .v2 discovery trait.
 #
 # (2) THE TxImport BODY WIDENED, 32 -> 150 bytes, because the object's own bytes
@@ -721,7 +564,6 @@ RUN ldconfig 2>/dev/null || true
 # resume independently by digest).
 # plugin group 1
 COPY --from=builder \
-    /luxd/build/plugins/mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6 \
     /luxd/build/plugins/juFxSrbCM4wszxddKepj1GWwmrn9YgN1g4n3VUWPpRo9JjERA \
     /luxd/build/plugins/kMhHABHM8j4bH94MCc4rsTNdo5E9En37MMyiujk4WdNxgXFsY \
     /luxd/build/plugins/

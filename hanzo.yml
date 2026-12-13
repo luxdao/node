@@ -1,0 +1,44 @@
+# Hanzo CI/CD for luxfi/node: .github/workflows/cicd.yml imports hanzoai/ci,
+# which reads this file. The build door builds the image, one BuildKit Job per
+# platform (native amd64 + arm64), and joins them under one manifest index.
+# A v* tag publishes ghcr.io/luxfi/node:<tag>; there is no :main or :latest.
+#
+# No `args:`: GO_VERSION, ACCEL_VERSION, CEVM_VERSION, DEX_REF are the
+# Dockerfile's own pinned defaults, so the tagged tree is the whole input.
+# The Dockerfile keeps its optional `ghtok` BuildKit secret mount for private
+# modules; go.mod names none today, so the build resolves anonymously.
+images:
+  - name: node
+    context: .
+    dockerfile: Dockerfile
+    repo: ghcr.io/luxfi/node
+    platforms: [linux/amd64, linux/arm64]
+
+test:
+  - name: build-vet
+    run: |
+      set -euo pipefail
+      export GOWORK=off CGO_ENABLED=0
+      go build ./...
+      go vet ./...
+  - name: unit
+    run: |
+      set -euo pipefail
+      export GOWORK=off CGO_ENABLED=0
+      go test -count=1 ./node/... ./genesis/... ./chains/... ./utils/... ./server/...
+  - name: binaries
+    # The release image's smoke without Docker: luxd links, starts, and the
+    # repair tool builds from the same luxfi/evm pin luxd links (the Dockerfile
+    # builds it the same way).
+    run: |
+      set -euo pipefail
+      export GOWORK=off CGO_ENABLED=0
+      out="$(mktemp -d)"
+      go build -o "$out/luxd" ./cmd/luxd
+      "$out/luxd" --version
+      go build -o "$out/repair-cchain" github.com/luxfi/evm/cmd/repair-cchain
+      "$out/repair-cchain" --help >/dev/null
+
+# Registry and build credentials come from Hanzo KMS (org lux, derived from the
+# GitHub owner) at this path. Names only, never values.
+kms: { path: /deploy, environment: prod }

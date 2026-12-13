@@ -1635,7 +1635,7 @@ func (n *Node) initVMs() error {
 				ClassicalCompatRegistry: classicalCompat,
 			},
 		}),
-		// C-Chain (EVM) loaded as plugin via ZAP transport from plugin-dir
+		// C-Chain (EVM) is registered in-process by registerVMs (node/vms.go)
 	)
 	if err != nil {
 		n.Log.Error("Failed to register Platform VM", "error", err)
@@ -1680,7 +1680,7 @@ func (n *Node) initVMs() error {
 		coreVMCount++
 	}
 	if _, cErr := builder.VMGenesis(n.Config.GenesisBytes, constants.EVMID); cErr == nil {
-		coreVMCount++ // C-Chain (plugin via ZAP)
+		coreVMCount++ // C-Chain (in-process evm.Factory)
 	}
 	if _, qErr := builder.VMGenesis(n.Config.GenesisBytes, constants.QuantumVMID); qErr == nil {
 		coreVMCount++ // Q-Chain (quantum finality)
@@ -1693,7 +1693,7 @@ func (n *Node) initVMs() error {
 		n.Log.Info("X-Chain (Exchange): UTXO asset exchange", "vmID", constants.XVMID)
 	}
 	if _, cErr := builder.VMGenesis(n.Config.GenesisBytes, constants.EVMID); cErr == nil {
-		n.Log.Info("C-Chain (Contract): EVM smart contracts (ZAP plugin)", "vmID", constants.EVMID)
+		n.Log.Info("C-Chain (Contract): EVM smart contracts (in-process)", "vmID", constants.EVMID)
 	}
 	n.Log.Info("═══════════════════════════════════════════════════════════════════")
 

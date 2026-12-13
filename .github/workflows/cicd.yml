@@ -1,0 +1,30 @@
+name: CI/CD
+
+# Triggers and the import, nothing else: hanzo.yml says what is built and
+# tested, and hanzoai/ci builds it. mode: delegate sends each image to the
+# build door, one BuildKit Job per platform, so amd64 and arm64 both build
+# natively. The gate (build, vet, tests) runs on linux-amd64 in both modes.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cicd:
+    # A called workflow cannot exceed its caller's token: the image push, a
+    # tag's release assets and the KMS identity are the three scopes it uses.
+    permissions:
+      id-token: write
+      contents: write
+      packages: write
+    uses: hanzoai/ci/.github/workflows/build.yml@v2
+    with:
+      mode: delegate
+    secrets: inherit
