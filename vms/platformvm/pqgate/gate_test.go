@@ -49,7 +49,7 @@ func TestAdmitBeforeActivation(t *testing.T) {
 		"pq credential refused":      {Tx{Creds: pqCred, Outs: []*lux.TransferableOutput{classicalOut}}, ErrPQNotActive},
 		"pq output refused":          {Tx{Creds: classical, Outs: []*lux.TransferableOutput{pqOut}}, ErrPQNotActive},
 		"key registration refused":   {Tx{Creds: classical, RegistersPQKey: true}, ErrPQNotActive},
-		"pq stake-locked is also pq": {Tx{Creds: classical, Outs: []*lux.TransferableOutput{{Out: &stakeable.LockOut{TransferableOut: &mldsafx.Out{TransferOutput: &mldsafx.TransferOutput{Amt: 1}}}}}}, ErrPQNotActive},
+		"pq stake-locked is also pq": {Tx{Creds: classical, Moves: true, Outs: []*lux.TransferableOutput{{Out: &stakeable.LockOut{TransferableOut: &mldsafx.Out{TransferOutput: &mldsafx.TransferOutput{Amt: 1}}}}}}, ErrPQNotActive},
 	} {
 		t.Run(name, func(t *testing.T) {
 			require.ErrorIs(t, Admit(schedule, before, tc.tx, mustNotAsk()), tc.want)
@@ -78,16 +78,17 @@ func TestAdmitAfterSunset(t *testing.T) {
 		held bool
 		want error
 	}{
-		"classical to classical":          {Tx{Creds: classical, Outs: []*lux.TransferableOutput{classicalOut}}, false, ErrClassicalSunset},
-		"classical with classical change": {Tx{Creds: classical, Outs: []*lux.TransferableOutput{pqOut, classicalOut}}, false, ErrClassicalSunset},
-		"change first":                    {Tx{Creds: classical, Outs: []*lux.TransferableOutput{classicalOut, pqOut}}, false, ErrClassicalSunset},
-		"sweep to pq":                     {Tx{Creds: classical, Outs: []*lux.TransferableOutput{pqOut, pqOut}}, false, nil},
-		"classical pays fee only":         {Tx{Creds: classical}, false, nil},
-		"pq spends anywhere":              {Tx{Creds: pqCred, Outs: []*lux.TransferableOutput{classicalOut}}, false, nil},
-		"mixed creds, classical out":      {Tx{Creds: append(append([]verify.Verifiable{}, pqCred...), classical...), Outs: []*lux.TransferableOutput{classicalOut}}, false, ErrClassicalSunset},
-		"mixed creds, classical first":    {Tx{Creds: append(append([]verify.Verifiable{}, classical...), pqCred...), Outs: []*lux.TransferableOutput{classicalOut}}, false, ErrClassicalSunset},
-		"held: classical still works":     {Tx{Creds: classical, Outs: []*lux.TransferableOutput{classicalOut}}, true, nil},
-		"stake-locked pq counts as pq":    {Tx{Creds: classical, Outs: []*lux.TransferableOutput{{Out: &stakeable.LockOut{TransferableOut: &mldsafx.Out{TransferOutput: &mldsafx.TransferOutput{Amt: 1}}}}}}, false, nil},
+		"classical to classical":                              {Tx{Creds: classical, Outs: []*lux.TransferableOutput{classicalOut}}, false, ErrClassicalSunset},
+		"classical with classical change":                     {Tx{Creds: classical, Outs: []*lux.TransferableOutput{pqOut, classicalOut}}, false, ErrClassicalSunset},
+		"change first":                                        {Tx{Creds: classical, Outs: []*lux.TransferableOutput{classicalOut, pqOut}}, false, ErrClassicalSunset},
+		"sweep to pq":                                         {Tx{Creds: classical, Moves: true, Outs: []*lux.TransferableOutput{pqOut, pqOut}}, false, nil},
+		"zero outputs is not a sweep":                         {Tx{Creds: classical, Moves: true}, false, ErrClassicalSunset},
+		"all-PQ outputs of a non-moving kind are not a sweep": {Tx{Creds: classical, Outs: []*lux.TransferableOutput{pqOut}}, false, ErrClassicalSunset},
+		"pq spends anywhere":                                  {Tx{Creds: pqCred, Outs: []*lux.TransferableOutput{classicalOut}}, false, nil},
+		"mixed creds, classical out":                          {Tx{Creds: append(append([]verify.Verifiable{}, pqCred...), classical...), Outs: []*lux.TransferableOutput{classicalOut}}, false, ErrClassicalSunset},
+		"mixed creds, classical first":                        {Tx{Creds: append(append([]verify.Verifiable{}, classical...), pqCred...), Outs: []*lux.TransferableOutput{classicalOut}}, false, ErrClassicalSunset},
+		"held: classical still works":                         {Tx{Creds: classical, Outs: []*lux.TransferableOutput{classicalOut}}, true, nil},
+		"stake-locked pq counts as pq":                        {Tx{Creds: classical, Moves: true, Outs: []*lux.TransferableOutput{{Out: &stakeable.LockOut{TransferableOut: &mldsafx.Out{TransferOutput: &mldsafx.TransferOutput{Amt: 1}}}}}}, false, nil},
 	} {
 		t.Run(name, func(t *testing.T) {
 			require.ErrorIs(t, Admit(schedule, after, tc.tx, held(tc.held)), tc.want)

@@ -9,7 +9,9 @@
 //     valid.
 //   - From T_sunset a classical credential is refused, unless the readiness
 //     guard holds the sunset, or every output the tx creates is post-quantum
-//     owned (a sweep: funds may always move to PQ owners).
+//     owned (a sweep: funds may always move to PQ owners). A sweep is a
+//     value-moving tx (base, import, export) with at least one output, all of
+//     them post-quantum; any other kind, and any tx with no outputs, is not.
 package pqgate
 
 import (
@@ -38,6 +40,9 @@ type Tx struct {
 	Outs []*lux.TransferableOutput
 	// RegistersPQKey is set for a tx that registers a post-quantum key.
 	RegistersPQKey bool
+	// Moves is set for a tx kind that only moves value (base, import, export),
+	// the only kind a classical credential may carry after the sunset.
+	Moves bool
 }
 
 // Held is the readiness probe: whether the sunset must not take effect on the
@@ -66,7 +71,8 @@ func Admit(s upgrade.PQSchedule, at time.Time, tx Tx, held Held) error {
 	if (pq || tx.RegistersPQKey) && !s.ActiveAt(at) {
 		return ErrPQNotActive
 	}
-	if !classical || !s.SunsetAt(at) || allPQ {
+	sweep := tx.Moves && len(tx.Outs) > 0 && allPQ
+	if !classical || !s.SunsetAt(at) || sweep {
 		return nil
 	}
 	h, err := held()

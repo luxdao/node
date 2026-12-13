@@ -49,6 +49,14 @@ func (zeroFee) CalculateFee(txs.UnsignedTx) (uint64, error) { return 0, nil }
 type grandfather map[ids.NodeID][]byte
 
 func (g grandfather) Key(id ids.NodeID) ([]byte, bool) { k, ok := g[id]; return k, ok }
+func (g grandfather) Bound(k []byte) (ids.NodeID, bool) {
+	for n, v := range g {
+		if string(v) == string(k) {
+			return n, true
+		}
+	}
+	return ids.EmptyNodeID, false
+}
 
 type harness struct {
 	t       *testing.T

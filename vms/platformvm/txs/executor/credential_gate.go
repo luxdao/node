@@ -17,10 +17,15 @@ import (
 // the mempool: the credential gate first, then the tx.
 func (e *standardTxExecutor) execute(utx txs.UnsignedTx) error {
 	_, registers := utx.(*txs.RegisterPQKeyTx)
+	moves := false
+	switch utx.(type) {
+	case *txs.BaseTx, *txs.ImportTx, *txs.ExportTx:
+		moves = true
+	}
 	if err := pqgate.Admit(
 		e.backend.Config.PQSchedule,
 		e.state.GetTimestamp(),
-		pqgate.Tx{Creds: e.tx.Creds, Outs: createdOutputs(utx), RegistersPQKey: registers},
+		pqgate.Tx{Creds: e.tx.Creds, Outs: createdOutputs(utx), RegistersPQKey: registers, Moves: moves},
 		func() (bool, error) { return sunsetHeld(e.backend.Config, e.state) },
 	); err != nil {
 		return err

@@ -65,6 +65,9 @@ func (e *standardTxExecutor) RegisterPQKeyTx(tx *txs.RegisterPQKeyTx) error {
 		if _, bound := e.backend.Config.Grandfather.Key(reg.NodeID); bound {
 			return fmt.Errorf("%w: %s is bound by the genesis roster", ErrPQKeyAlreadyHeld, reg.NodeID)
 		}
+		if owner, bound := e.backend.Config.Grandfather.Bound(reg.Key); bound {
+			return fmt.Errorf("%w: %s (genesis roster)", ErrPQKeyAlreadyBoundTo, owner)
+		}
 	}
 	if _, held := e.state.GetPQKey(reg.NodeID); held {
 		return fmt.Errorf("%w: %s", ErrPQKeyAlreadyHeld, reg.NodeID)

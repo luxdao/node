@@ -83,6 +83,14 @@ func (f fakeRegistry) PQKeyAt(n ids.NodeID, h uint64) ([]byte, bool) {
 type fakeRoster map[ids.NodeID][]byte
 
 func (f fakeRoster) Key(n ids.NodeID) ([]byte, bool) { k, ok := f[n]; return k, ok }
+func (f fakeRoster) Bound(k []byte) (ids.NodeID, bool) {
+	for n, v := range f {
+		if string(v) == string(k) {
+			return n, true
+		}
+	}
+	return ids.EmptyNodeID, false
+}
 
 func TestMergeRosterFirstThenRegistry(t *testing.T) {
 	require := require.New(t)

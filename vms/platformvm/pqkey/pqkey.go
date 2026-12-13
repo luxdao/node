@@ -60,6 +60,8 @@ type Registered interface {
 // Granted is the genesis grandfather roster (binding.Roster.Key).
 type Granted interface {
 	Key(nodeID ids.NodeID) ([]byte, bool)
+	// Bound is the NodeID a key is bound to, so one key never speaks for two.
+	Bound(mldsa []byte) (ids.NodeID, bool)
 }
 
 // Binder is a roster that also knows when a binding lapses
