@@ -1573,6 +1573,9 @@ func (n *Node) classicalCompatRegistry() auth.ClassicalCompatRegistry {
 
 // initVMs initializes the VMs Lux supports + any additional vms installed as plugins.
 func (n *Node) initVMs() error {
+	if err := upgrade.PQScheduleFor(n.Config.NetworkID).ValidateFor(n.Config.NetworkID); err != nil {
+		return fmt.Errorf("post-quantum schedule: %w", err)
+	}
 	n.Log.Info("initializing VMs")
 
 	vdrs := n.vdrs

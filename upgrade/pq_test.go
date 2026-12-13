@@ -44,6 +44,20 @@ func TestPQScheduleInstants(t *testing.T) {
 
 func TestCompiledSchedulesAreValid(t *testing.T) {
 	for _, id := range []uint32{1, 2, 3, 1337, 369, 12345} {
-		require.NoError(t, PQScheduleFor(id).Validate(), "network %d", id)
+		require.NoError(t, PQScheduleFor(id).ValidateFor(id), "network %d", id)
 	}
+}
+
+func TestSunsetGapFloorAppliesOffLocalNetworksOnly(t *testing.T) {
+	t0 := time.Unix(1_800_000_000, 0)
+	short := PQSchedule{Activation: t0, Sunset: t0.Add(time.Hour)}
+	long := PQSchedule{Activation: t0, Sunset: t0.Add(MinSunsetGap)}
+	for _, id := range []uint32{1, 2, 369, 12345} {
+		require.ErrorIs(t, short.ValidateFor(id), ErrSunsetGapTooShort, "network %d", id)
+		require.NoError(t, long.ValidateFor(id), "network %d", id)
+	}
+	for _, id := range []uint32{3, 1337} {
+		require.NoError(t, short.ValidateFor(id), "network %d", id)
+	}
+	require.ErrorIs(t, PQSchedule{Activation: t0, Sunset: t0}.ValidateFor(3), ErrSunsetNotAfterActivation)
 }

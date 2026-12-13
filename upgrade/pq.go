@@ -55,6 +55,28 @@ func PQScheduleFor(networkID uint32) PQSchedule {
 	}
 }
 
+// MinSunsetGap is the least time between T_pq and T_sunset on any network but
+// the local ones (3 and 1337): a floor against a misconfigured schedule that
+// would leave no window to move funds. The owner picks the instants.
+const MinSunsetGap = 30 * 24 * time.Hour
+
+// ErrSunsetGapTooShort is returned for a non-local schedule whose sunset is
+// less than MinSunsetGap after activation.
+var ErrSunsetGapTooShort = errors.New("upgrade: classical sunset must be at least MinSunsetGap after post-quantum activation")
+
+// ValidateFor is Validate plus the MinSunsetGap floor on every network but the
+// local ones, which keep short instants so the schedule can be exercised.
+func (s PQSchedule) ValidateFor(networkID uint32) error {
+	if err := s.Validate(); err != nil {
+		return err
+	}
+	local := networkID == constants.DevnetID || networkID == constants.LocalID
+	if !local && !s.Sunset.IsZero() && s.Sunset.Sub(s.Activation) < MinSunsetGap {
+		return ErrSunsetGapTooShort
+	}
+	return nil
+}
+
 // Validate refuses a sunset that is set without an activation before it.
 func (s PQSchedule) Validate() error {
 	if s.Sunset.IsZero() {
