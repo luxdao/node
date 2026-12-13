@@ -17,7 +17,6 @@ import (
 
 	"github.com/cespare/xxhash/v2"
 	"github.com/klauspost/compress/zstd"
-	"go.uber.org/zap"
 
 	compression "github.com/luxfi/compress"
 	luxlog "github.com/luxfi/log"
@@ -229,34 +228,34 @@ func New(config DatabaseConfig, log luxlog.Logger) (*Database, error) {
 	}
 
 	s.log.Info("Initializing BlockDB",
-		zap.String("indexDir", config.IndexDir),
-		zap.String("dataDir", config.DataDir),
-		zap.Uint64("maxDataFileSize", config.MaxDataFileSize),
-		zap.Int("maxDataFiles", config.MaxDataFiles),
+		luxlog.String("indexDir", config.IndexDir),
+		luxlog.String("dataDir", config.DataDir),
+		luxlog.Uint64("maxDataFileSize", config.MaxDataFileSize),
+		luxlog.Int("maxDataFiles", config.MaxDataFiles),
 	)
 
 	if err := s.openAndInitializeIndex(); err != nil {
-		s.log.Error("Failed to initialize database: failed to initialize index", zap.Error(err))
+		s.log.Error("Failed to initialize database: failed to initialize index", luxlog.Err(err))
 		s.closeFiles()
 		return nil, err
 	}
 
 	if err := s.initializeDataFiles(); err != nil {
-		s.log.Error("Failed to initialize database: failed to initialize data files", zap.Error(err))
+		s.log.Error("Failed to initialize database: failed to initialize data files", luxlog.Err(err))
 		s.closeFiles()
 		return nil, err
 	}
 
 	if err := s.recover(); err != nil {
-		s.log.Error("Failed to initialize database: recovery failed", zap.Error(err))
+		s.log.Error("Failed to initialize database: recovery failed", luxlog.Err(err))
 		s.closeFiles()
 		return nil, fmt.Errorf("recovery failed: %w", err)
 	}
 
 	heights := s.getBlockHeights()
 	s.log.Info("BlockDB initialized successfully",
-		zap.Uint64("nextWriteOffset", s.nextDataWriteOffset.Load()),
-		zap.Uint64("maxBlockHeight", heights.maxBlockHeight),
+		luxlog.Uint64("nextWriteOffset", s.nextDataWriteOffset.Load()),
+		luxlog.Uint64("maxBlockHeight", heights.maxBlockHeight),
 	)
 
 	return s, nil
@@ -291,7 +290,7 @@ func (s *Database) Close() error {
 
 	err := s.persistIndexHeader()
 	if err != nil {
-		s.log.Error("Failed to close database: failed to persist index header", zap.Error(err))
+		s.log.Error("Failed to close database: failed to persist index header", luxlog.Err(err))
 	}
 
 	s.closeFiles()
@@ -307,7 +306,7 @@ func (s *Database) WriteBlock(height BlockHeight, block BlockData) error {
 
 	if s.closed {
 		s.log.Error("Failed to write block: database is closed",
-			zap.Uint64("height", height),
+			luxlog.Uint64("height", height),
 		)
 		return ErrDatabaseClosed
 	}
@@ -315,23 +314,23 @@ func (s *Database) WriteBlock(height BlockHeight, block BlockData) error {
 	blockSize := len(block)
 	if blockSize > math.MaxUint32 {
 		s.log.Error("Failed to write block: block size exceeds max size for uint32",
-			zap.Uint64("height", height),
-			zap.Int("blockSize", blockSize),
+			luxlog.Uint64("height", height),
+			luxlog.Int("blockSize", blockSize),
 		)
 		return fmt.Errorf("%w: block size cannot exceed %d bytes", ErrBlockTooLarge, math.MaxUint32)
 	}
 
 	blockDataLen := uint32(blockSize)
 	if blockDataLen == 0 {
-		s.log.Error("Failed to write block: empty block", zap.Uint64("height", height))
+		s.log.Error("Failed to write block: empty block", luxlog.Uint64("height", height))
 		return ErrBlockEmpty
 	}
 
 	indexFileOffset, err := s.indexEntryOffset(height)
 	if err != nil {
 		s.log.Error("Failed to write block: failed to calculate index entry offset",
-			zap.Uint64("height", height),
-			zap.Error(err),
+			luxlog.Uint64("height", height),
+			luxlog.Err(err),
 		)
 		return fmt.Errorf("failed to get index entry offset for block at height %d: %w", height, err)
 	}
@@ -339,8 +338,8 @@ func (s *Database) WriteBlock(height BlockHeight, block BlockData) error {
 	blockToWrite, err := s.compressor.Compress(block)
 	if err != nil {
 		s.log.Error("Failed to write block: error compressing block data",
-			zap.Uint64("height", height),
-			zap.Error(err),
+			luxlog.Uint64("height", height),
+			luxlog.Err(err),
 		)
 		return fmt.Errorf("failed to compress block data: %w", err)
 	}
@@ -349,18 +348,18 @@ func (s *Database) WriteBlock(height BlockHeight, block BlockData) error {
 	sizeWithDataHeader, err := safemath.Add(sizeOfBlockEntryHeader, blockDataLen)
 	if err != nil {
 		s.log.Error("Failed to write block: block size calculation overflow",
-			zap.Uint64("height", height),
-			zap.Uint32("blockSize", blockDataLen),
-			zap.Error(err),
+			luxlog.Uint64("height", height),
+			luxlog.Uint32("blockSize", blockDataLen),
+			luxlog.Err(err),
 		)
 		return fmt.Errorf("calculating total block size would overflow for block at height %d: %w", height, err)
 	}
 	writeDataOffset, err := s.allocateBlockSpace(sizeWithDataHeader)
 	if err != nil {
 		s.log.Error("Failed to write block: failed to allocate block space",
-			zap.Uint64("height", height),
-			zap.Uint32("totalSize", sizeWithDataHeader),
-			zap.Error(err),
+			luxlog.Uint64("height", height),
+			luxlog.Uint32("totalSize", sizeWithDataHeader),
+			luxlog.Err(err),
 		)
 		return err
 	}
@@ -373,35 +372,35 @@ func (s *Database) WriteBlock(height BlockHeight, block BlockData) error {
 	}
 	if err := s.writeBlockAt(writeDataOffset, bh, blockToWrite); err != nil {
 		s.log.Error("Failed to write block: error writing block data",
-			zap.Uint64("height", height),
-			zap.Uint64("dataOffset", writeDataOffset),
-			zap.Error(err),
+			luxlog.Uint64("height", height),
+			luxlog.Uint64("dataOffset", writeDataOffset),
+			luxlog.Err(err),
 		)
 		return err
 	}
 
 	if err := s.writeIndexEntryAt(indexFileOffset, writeDataOffset, blockDataLen); err != nil {
 		s.log.Error("Failed to write block: error writing index entry",
-			zap.Uint64("height", height),
-			zap.Uint64("indexOffset", indexFileOffset),
-			zap.Uint64("dataOffset", writeDataOffset),
-			zap.Error(err),
+			luxlog.Uint64("height", height),
+			luxlog.Uint64("indexOffset", indexFileOffset),
+			luxlog.Uint64("dataOffset", writeDataOffset),
+			luxlog.Err(err),
 		)
 		return err
 	}
 
 	if err := s.updateBlockHeights(height); err != nil {
 		s.log.Error("Failed to write block: error updating block heights",
-			zap.Uint64("height", height),
-			zap.Error(err),
+			luxlog.Uint64("height", height),
+			luxlog.Err(err),
 		)
 		return err
 	}
 
 	s.log.Debug("Block written successfully",
-		zap.Uint64("height", height),
-		zap.Uint32("blockSize", blockDataLen),
-		zap.Uint64("dataOffset", writeDataOffset),
+		luxlog.Uint64("height", height),
+		luxlog.Uint32("blockSize", blockDataLen),
+		luxlog.Uint64("dataOffset", writeDataOffset),
 	)
 
 	return nil
@@ -413,7 +412,7 @@ func (s *Database) readBlockIndex(height BlockHeight) (indexEntry, error) {
 	var entry indexEntry
 	if s.closed {
 		s.log.Error("Failed to read block index: database is closed",
-			zap.Uint64("height", height),
+			luxlog.Uint64("height", height),
 		)
 		return entry, ErrDatabaseClosed
 	}
@@ -422,16 +421,16 @@ func (s *Database) readBlockIndex(height BlockHeight) (indexEntry, error) {
 	heights := s.getBlockHeights()
 	if heights.maxBlockHeight == unsetHeight {
 		s.log.Debug("Block not found",
-			zap.Uint64("height", height),
-			zap.String("reason", "no blocks written yet"),
+			luxlog.Uint64("height", height),
+			luxlog.String("reason", "no blocks written yet"),
 		)
 		return entry, fmt.Errorf("%w: no blocks written yet", ErrBlockNotFound)
 	}
 	if height > heights.maxBlockHeight {
 		s.log.Debug("Block not found",
-			zap.Uint64("height", height),
-			zap.Uint64("maxHeight", heights.maxBlockHeight),
-			zap.String("reason", "height beyond max"),
+			luxlog.Uint64("height", height),
+			luxlog.Uint64("maxHeight", heights.maxBlockHeight),
+			luxlog.String("reason", "height beyond max"),
 		)
 		return entry, fmt.Errorf("%w: height %d is beyond max height %d", ErrBlockNotFound, height, heights.maxBlockHeight)
 	}
@@ -440,14 +439,14 @@ func (s *Database) readBlockIndex(height BlockHeight) (indexEntry, error) {
 	if err != nil {
 		if errors.Is(err, ErrBlockNotFound) {
 			s.log.Debug("Block not found",
-				zap.Uint64("height", height),
-				zap.String("reason", "no index entry found"),
-				zap.Error(err),
+				luxlog.Uint64("height", height),
+				luxlog.String("reason", "no index entry found"),
+				luxlog.Err(err),
 			)
 		} else {
 			s.log.Error("Failed to read block index: failed to read index entry",
-				zap.Uint64("height", height),
-				zap.Error(err),
+				luxlog.Uint64("height", height),
+				luxlog.Err(err),
 			)
 		}
 		return entry, err
@@ -486,10 +485,10 @@ func (s *Database) ReadBlock(height BlockHeight) (BlockData, error) {
 				continue
 			}
 			s.log.Error("Failed to read block: failed to read block data from file",
-				zap.Uint64("height", height),
-				zap.Uint64("localOffset", localOffset),
-				zap.Uint32("blockSize", indexEntry.Size),
-				zap.Error(err),
+				luxlog.Uint64("height", height),
+				luxlog.Uint64("localOffset", localOffset),
+				luxlog.Uint32("blockSize", indexEntry.Size),
+				luxlog.Err(err),
 			)
 			return nil, fmt.Errorf("failed to read block header and data: %w", err)
 		}
@@ -526,8 +525,8 @@ func (s *Database) HasBlock(height BlockHeight) (bool, error) {
 			return false, nil
 		}
 		s.log.Error("Failed to check if block exists: failed to read index entry",
-			zap.Uint64("height", height),
-			zap.Error(err),
+			luxlog.Uint64("height", height),
+			luxlog.Err(err),
 		)
 		return false, err
 	}
@@ -714,8 +713,8 @@ func (s *Database) recover() error {
 // recoverUnindexedBlocks scans data files from the given offset and recovers blocks that were written but not indexed.
 func (s *Database) recoverUnindexedBlocks(startOffset, endOffset uint64) error {
 	s.log.Info("Recovery: data files are ahead of index; recovering unindexed blocks.",
-		zap.Uint64("startOffset", startOffset),
-		zap.Uint64("endOffset", endOffset),
+		luxlog.Uint64("startOffset", startOffset),
+		luxlog.Uint64("endOffset", endOffset),
 	)
 
 	// Start scan from where the index left off.
@@ -739,9 +738,9 @@ func (s *Database) recoverUnindexedBlocks(startOffset, endOffset uint64) error {
 			return err
 		}
 		s.log.Debug("Recovery: Successfully validated and indexed block",
-			zap.Uint64("height", bh.Height),
-			zap.Uint32("blockSize", bh.Size),
-			zap.Uint64("dataOffset", currentScanOffset),
+			luxlog.Uint64("height", bh.Height),
+			luxlog.Uint32("blockSize", bh.Size),
+			luxlog.Uint64("dataOffset", currentScanOffset),
 		)
 		recoveredHeights = append(recoveredHeights, bh.Height)
 		blockTotalSize, err := safemath.Add(uint64(sizeOfBlockEntryHeader), uint64(bh.Size))
@@ -768,9 +767,9 @@ func (s *Database) recoverUnindexedBlocks(startOffset, endOffset uint64) error {
 
 	heights := s.getBlockHeights()
 	s.log.Info("Recovery: Scan finished",
-		zap.Int("recoveredBlocks", len(recoveredHeights)),
-		zap.Uint64("finalNextWriteOffset", s.nextDataWriteOffset.Load()),
-		zap.Uint64("maxBlockHeight", heights.maxBlockHeight),
+		luxlog.Int("recoveredBlocks", len(recoveredHeights)),
+		luxlog.Uint64("finalNextWriteOffset", s.nextDataWriteOffset.Load()),
+		luxlog.Uint64("maxBlockHeight", heights.maxBlockHeight),
 	)
 	return nil
 }
@@ -859,7 +858,7 @@ func (s *Database) listDataFiles() (map[int]string, int, error) {
 		var index int
 		n, err := fmt.Sscanf(file.Name(), dataFileNameFormat, &index)
 		if err != nil || n != 1 {
-			s.log.Debug("non-data file found in data directory", zap.String("fileName", file.Name()), zap.Error(err))
+			s.log.Debug("non-data file found in data directory", luxlog.String("fileName", file.Name()), luxlog.Err(err))
 			continue
 		}
 		dataFiles[index] = filepath.Join(s.config.DataDir, file.Name())
@@ -958,15 +957,15 @@ func (s *Database) logConfigAndHeaderMismatches() {
 	if s.config.MinimumHeight != s.header.MinHeight {
 		s.log.Info(
 			"MinimumHeight in config does not match the index header. The MinimumHeight in the index header will be used.",
-			zap.Uint64("configMinimumHeight", s.config.MinimumHeight),
-			zap.Uint64("headerMinimumHeight", s.header.MinHeight),
+			luxlog.Uint64("configMinimumHeight", s.config.MinimumHeight),
+			luxlog.Uint64("headerMinimumHeight", s.header.MinHeight),
 		)
 	}
 	if s.config.MaxDataFileSize != s.header.MaxDataFileSize {
 		s.log.Info(
 			"MaxDataFileSize in config does not match the index header. The MaxDataFileSize in the index header will be used.",
-			zap.Uint64("configMaxDataFileSize", s.config.MaxDataFileSize),
-			zap.Uint64("headerMaxDataFileSize", s.header.MaxDataFileSize),
+			luxlog.Uint64("configMaxDataFileSize", s.config.MaxDataFileSize),
+			luxlog.Uint64("headerMaxDataFileSize", s.header.MaxDataFileSize),
 		)
 	}
 }
@@ -1003,17 +1002,17 @@ func (s *Database) getOrOpenDataFile(fileIndex int) (*os.File, error) {
 	handle, err := os.OpenFile(filePath, os.O_RDWR|os.O_CREATE, defaultFilePermissions)
 	if err != nil {
 		s.log.Error("Failed to open data file",
-			zap.Int("fileIndex", fileIndex),
-			zap.String("filePath", filePath),
-			zap.Error(err),
+			luxlog.Int("fileIndex", fileIndex),
+			luxlog.String("filePath", filePath),
+			luxlog.Err(err),
 		)
 		return nil, fmt.Errorf("failed to open data file %s: %w", filePath, err)
 	}
 	s.fileCache.Put(fileIndex, handle)
 
 	s.log.Debug("Opened data file",
-		zap.Int("fileIndex", fileIndex),
-		zap.String("filePath", filePath),
+		luxlog.Int("fileIndex", fileIndex),
+		luxlog.String("filePath", filePath),
 	)
 
 	return handle, nil

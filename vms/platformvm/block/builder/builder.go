@@ -4,7 +4,6 @@
 package builder
 
 import (
-	"go.uber.org/zap"
 
 	"context"
 	"errors"
@@ -198,8 +197,8 @@ func (b *builder) WaitForEvent(ctx context.Context) (vmcore.Message, error) {
 			// Log the error but don't crash - use exponential backoff
 			if consecutiveErrors <= 5 {
 				logger.Error("block builder failed to calculate next staker change time",
-					zap.Error(err),
-					zap.Int("consecutiveErrors", consecutiveErrors),
+					log.Err(err),
+					log.Int("consecutiveErrors", consecutiveErrors),
 				)
 			}
 			// Use exponential backoff with max of 30 seconds
@@ -515,7 +514,7 @@ func packEtnaBlockTxs(
 			// below, and keep packing.
 			logger.Debug("transaction failed complexity",
 				log.Stringer("txID", tx.ID()),
-				zap.Error(err),
+				log.Err(err),
 			)
 			mempool.Remove(tx)
 			mempool.MarkDropped(tx.ID(), err)
@@ -606,7 +605,7 @@ func executeTx(
 	if err != nil {
 		logger.Debug("transaction failed warp verification",
 			log.Stringer("txID", txID),
-			zap.Error(err),
+			log.Err(err),
 		)
 
 		mempool.MarkDropped(txID, err)
@@ -627,7 +626,7 @@ func executeTx(
 	if err != nil {
 		logger.Debug("transaction failed execution",
 			log.Stringer("txID", txID),
-			zap.Error(err),
+			log.Err(err),
 		)
 
 		mempool.MarkDropped(txID, err)
@@ -639,7 +638,7 @@ func executeTx(
 		// transaction to be included.
 		logger.Warn("transaction conflicts with prior transaction",
 			log.Stringer("txID", txID),
-			zap.Error(err),
+			log.Err(err),
 		)
 
 		mempool.MarkDropped(txID, blockexecutor.ErrConflictingBlockTxs)
@@ -648,7 +647,7 @@ func executeTx(
 	if err := manager.VerifyUniqueInputs(parentID, txInputs); err != nil {
 		logger.Debug("transaction conflicts with ancestor's import transaction",
 			log.Stringer("txID", txID),
-			zap.Error(err),
+			log.Err(err),
 		)
 
 		mempool.MarkDropped(txID, err)
@@ -658,7 +657,7 @@ func executeTx(
 
 	logger.Debug("successfully executed transaction",
 		log.Stringer("txID", txID),
-		zap.Error(err),
+		log.Err(err),
 	)
 	txDiff.AddTx(tx, status.Committed)
 	return true, txDiff.Apply(stateDiff)

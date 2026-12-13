@@ -4,7 +4,6 @@
 package throttling
 
 import (
-	"go.uber.org/zap"
 
 	"context"
 	"time"
@@ -134,7 +133,7 @@ func (t *inboundMsgByteThrottler) Acquire(ctx context.Context, msgSize uint64, n
 		totalWeight, err := t.vdrs.TotalWeight(constants.PrimaryNetworkID)
 		if err != nil {
 			t.log.Error("couldn't get total weight of primary network",
-				zap.Error(err),
+				log.Err(err),
 			)
 		} else {
 			vdrAllocationSize = uint64(float64(t.maxVdrBytes) * float64(weight) / float64(totalWeight))

@@ -4,7 +4,6 @@
 package network
 
 import (
-	"go.uber.org/zap"
 
 	"context"
 	"fmt"
@@ -109,7 +108,7 @@ func (g *gossipMempool) Add(tx *txs.Tx) error {
 	if err := g.txVerifier.VerifyTx(tx); err != nil {
 		g.log.Debug("transaction failed verification",
 			log.Stringer("txID", txID),
-			zap.Error(err),
+			log.Err(err),
 		)
 
 		g.Mempool.MarkDropped(txID, err)

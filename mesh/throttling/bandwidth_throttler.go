@@ -8,7 +8,6 @@ import (
 	"sync"
 	"time"
 
-	"go.uber.org/zap"
 	"golang.org/x/time/rate"
 
 	"github.com/luxfi/ids"
@@ -131,7 +130,7 @@ func (t *bandwidthThrottlerImpl) Acquire(
 		t.log.Debug("error while waiting for throttler",
 			"messageSize", msgSize,
 			"nodeID", nodeID,
-			zap.Error(err),
+			log.Err(err),
 		)
 	}
 }

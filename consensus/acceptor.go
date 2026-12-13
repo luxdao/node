@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"sync"
 
-	"go.uber.org/zap"
 
 	"github.com/luxfi/ids"
 	"github.com/luxfi/log"
@@ -75,10 +74,10 @@ func (a *acceptorGroup) Accept(rt *runtime.Runtime, containerID ids.ID, containe
 	for acceptorName, acceptor := range a.acceptors[rt.ChainID] {
 		if err := acceptor.Accept(rt, containerID, container); err != nil {
 			a.log.Error("failed accepting container",
-				zap.String("acceptorName", acceptorName),
-				zap.Stringer("chainID", rt.ChainID),
-				zap.Stringer("containerID", containerID),
-				zap.Error(err),
+				log.String("acceptorName", acceptorName),
+				log.Stringer("chainID", rt.ChainID),
+				log.Stringer("containerID", containerID),
+				log.Err(err),
 			)
 			if acceptor.dieOnError {
 				return fmt.Errorf("acceptor %s on chain %s erred while accepting %s: %w", acceptorName, rt.ChainID, containerID, err)
