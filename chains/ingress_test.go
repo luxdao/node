@@ -302,9 +302,11 @@ func TestUnsolicitedRepliesFromOutsidersAreRefused(t *testing.T) {
 	peers := set.NewSet[ids.NodeID](1)
 	peers.Add(asked)
 	f.bh.asks.note(peers, 41)
-	if !f.bh.admit(asked, 41, handler.Context, payload) || !f.bh.admit(asked, 41, handler.AcceptedFrontier, fake[:]) {
+	f.bh.asks.note(peers, 43)
+	if !f.bh.admit(asked, 41, handler.Context, payload) || !f.bh.admit(asked, 43, handler.AcceptedFrontier, fake[:]) {
 		t.Fatal("a requested reply from a non-validator was refused")
 	}
+	f.bh.asks.note(peers, 44)
 	if f.bh.admit(asked, 42, handler.Context, payload) || f.bh.admit(ids.GenerateTestNodeID(), 41, handler.Context, payload) {
 		t.Fatal("a reply under another request id or from another peer was admitted")
 	}
@@ -345,29 +347,25 @@ func TestStrikeBookIsBoundedAndNeverRefusesANewcomer(t *testing.T) {
 	}
 }
 
-// TestL1ValidatorIsJudgedByItsOwnSet: an L1 whose set loads after the chain was built
-// is enforced under that set; an L1-only validator is never judged by the primary set
-// once its own exists; and until it exists the primary set applies.
-func TestL1ValidatorIsJudgedByItsOwnSet(t *testing.T) {
+// TestRosterReadsExactlyTheNetworkItIsGiven: the gate reads the one set buildChain
+// hands the engine, windower, verifier and stake source — no second resolution.
+func TestRosterReadsExactlyTheNetworkItIsGiven(t *testing.T) {
 	l1 := ids.GenerateTestID()
 	vdrs := validators.NewManager()
 	primaryVdr, l1Vdr := ids.GenerateTestNodeID(), ids.GenerateTestNodeID()
 	if err := vdrs.AddStaker(constants.PrimaryNetworkID, primaryVdr, nil, ids.GenerateTestID(), 1); err != nil {
 		t.Fatal(err)
 	}
-	r := roster{set: vdrs, networkID: l1}
-
-	if !r.admits(primaryVdr) || r.admits(l1Vdr) {
-		t.Fatal("before the L1 set loads the primary set must apply")
-	}
 	if err := vdrs.AddStaker(l1, l1Vdr, nil, ids.GenerateTestID(), 1); err != nil {
 		t.Fatal(err)
 	}
-	if !r.admits(l1Vdr) {
-		t.Fatal("an L1-only validator was refused after its set loaded")
+	onPrimary := roster{set: vdrs, networkID: constants.PrimaryNetworkID}
+	onL1 := roster{set: vdrs, networkID: l1}
+	if !onPrimary.admits(primaryVdr) || onPrimary.admits(l1Vdr) {
+		t.Fatal("a roster on the primary network must read only the primary set")
 	}
-	if r.admits(primaryVdr) {
-		t.Fatal("a primary-only validator was admitted on an L1 with its own set")
+	if !onL1.admits(l1Vdr) || onL1.admits(primaryVdr) {
+		t.Fatal("a roster on an L1 must read only that L1's set, never fall back to the primary set")
 	}
 }
 

@@ -1412,9 +1412,9 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 				log.Stringer("fallbackNetworkID", networkID),
 			)
 		}
-		// The ingress/egress gate reads the chain's OWN set and applies the same primary
-		// fallback at every lookup, so a set that loads after this build is enforced.
-		members := roster{set: m.Validators, networkID: ownNetworkID}
+		// The ingress/egress gate reads the SAME effective network id as the engine,
+		// windower, verifier and stake source below.
+		members := roster{set: m.Validators, networkID: networkID}
 
 		// engineVM is the VM the consensus engine, the WaitForEvent bridge, the
 		// block handler, and HTTP registration all use. For a wrapped chain it is

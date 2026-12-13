@@ -27,6 +27,7 @@ package chains
 
 import (
 	"sync"
+	gatomic "sync/atomic"
 	"time"
 
 	"golang.org/x/time/rate"
@@ -44,36 +45,22 @@ import (
 // roster is the current validator set of one chain's network, as the engine reads it.
 // The zero value (no manager) admits everyone.
 //
-// networkID is the chain's OWN validator-set id. A sovereign L1 whose set is empty
-// is read under the primary network instead, the same fallback buildChain gives its
-// engine, but decided at every lookup rather than once at build: an L1 whose set
-// loads after the chain is built (restart ordering) is enforced under its own set the
-// moment it exists, and an L1-only validator is never judged against the primary set
-// once its own is known.
+// networkID is the EFFECTIVE network id buildChain resolves once and hands to the
+// engine, the proposer windower, the BLS verifier and the stake source: this gate
+// reads the very same set, so it can never refuse a node the engine counts, nor
+// admit one the engine does not.
 type roster struct {
 	set       validators.Manager
 	networkID ids.ID
 }
 
-// resolve names the set in force now.
-func (r roster) resolve() ids.ID {
-	if r.networkID != constants.PrimaryNetworkID && r.set.Count(r.networkID) == 0 {
-		return constants.PrimaryNetworkID
-	}
-	return r.networkID
-}
-
 // admits reports whether nodeID may take part in consensus on this network. True
-// when no set is wired or the set in force is still empty (see the file comment).
+// when no set is wired or the set is still empty (see the file comment).
 func (r roster) admits(nodeID ids.NodeID) bool {
-	if r.set == nil {
+	if r.set == nil || r.set.Count(r.networkID) == 0 {
 		return true
 	}
-	net := r.resolve()
-	if r.set.Count(net) == 0 {
-		return true
-	}
-	return r.set.GetLight(net, nodeID) > 0
+	return r.set.GetLight(r.networkID, nodeID) > 0
 }
 
 const (
@@ -181,6 +168,8 @@ type askBook struct {
 	mu   sync.Mutex
 	sent map[askKey]time.Time
 	now  func() time.Time // nil: time.Now
+	// evicted counts asks displaced at the bound.
+	evicted gatomic.Uint64
 }
 
 func (a *askBook) clock() time.Time {
@@ -190,7 +179,9 @@ func (a *askBook) clock() time.Time {
 	return time.Now()
 }
 
-// note records that requestID went to every peer in peers.
+// note records that requestID went to every peer in peers. At the bound the oldest
+// entries are evicted to make room (counted in evicted), so a newly sent request is
+// always answerable.
 func (a *askBook) note(peers set.Set[ids.NodeID], requestID uint32) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -198,27 +189,35 @@ func (a *askBook) note(peers set.Set[ids.NodeID], requestID uint32) {
 	if a.sent == nil {
 		a.sent = make(map[askKey]time.Time)
 	}
-	if len(a.sent)+peers.Len() > maxAsks {
-		for k, at := range a.sent {
-			if now.Sub(at) > askTTL {
-				delete(a.sent, k)
-			}
-		}
-	}
 	for _, p := range peers.List() {
 		if len(a.sent) >= maxAsks {
-			return
+			var oldest askKey
+			var at time.Time
+			first := true
+			for k, t := range a.sent {
+				if first || t.Before(at) {
+					oldest, at, first = k, t, false
+				}
+			}
+			delete(a.sent, oldest)
+			a.evicted.Add(1)
 		}
 		a.sent[askKey{p, requestID}] = now
 	}
 }
 
-// asked reports whether requestID was sent to peer within askTTL.
-func (a *askBook) asked(peer ids.NodeID, requestID uint32) bool {
+// consume reports whether requestID was sent to peer within askTTL, and forgets it:
+// a request id answers once, so a peer cannot replay one reply.
+func (a *askBook) consume(peer ids.NodeID, requestID uint32) bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	at, ok := a.sent[askKey{peer, requestID}]
-	return ok && a.clock().Sub(at) <= askTTL
+	k := askKey{peer, requestID}
+	at, ok := a.sent[k]
+	if !ok {
+		return false
+	}
+	delete(a.sent, k)
+	return a.clock().Sub(at) <= askTTL
 }
 
 // part is what an inbound message asks of this node.
@@ -278,7 +277,7 @@ func (b *blockHandler) admit(nodeID ids.NodeID, requestID uint32, op handler.Op,
 	case partRead:
 		return b.strikes.allow(nodeID)
 	case partReply:
-		if b.asks.asked(nodeID, requestID) {
+		if b.asks.consume(nodeID, requestID) {
 			return true
 		}
 	}

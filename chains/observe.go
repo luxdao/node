@@ -62,6 +62,7 @@ func (b *blockHandler) observe(ctx context.Context, m metric.Metrics) {
 		read func() uint64
 	}{
 		{"speak_refused", b.diag.speakRefused.Load},
+		{"asks_evicted", b.asks.evicted.Load},
 		{"no_wire", b.diag.noWire.Load},
 		{"deduped", b.diag.dedup.Load},
 		{"expired", b.diag.reaped.Load},
