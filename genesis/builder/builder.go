@@ -1126,3 +1126,27 @@ func splitAllocations(allocations []genesiscfg.Allocation, numSplits int) [][]ge
 
 	return append(allNodeAllocations, currentNodeAllocation)
 }
+
+// SecurityProfileFromFile is the SecurityProfile pin an operator's own genesis
+// file carries: the genesis is the chain's definition, so for a network this
+// binary ships no config for, its pin is the file's.
+func SecurityProfileFromFile(filepath string) (*genesiscfg.SecurityProfile, error) {
+	config, err := genesiscfg.GetConfigFile(filepath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to load genesis file %s: %w", filepath, err)
+	}
+	return config.SecurityProfile, nil
+}
+
+// SecurityProfileFromFlag is SecurityProfileFromFile for base64 genesis content.
+func SecurityProfileFromFlag(genesisContent string) (*genesiscfg.SecurityProfile, error) {
+	data, err := base64.StdEncoding.DecodeString(genesisContent)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode base64 genesis content: %w", err)
+	}
+	var config genesiscfg.Config
+	if err := json.Unmarshal(data, &config); err != nil {
+		return nil, fmt.Errorf("failed to parse genesis config: %w", err)
+	}
+	return config.SecurityProfile, nil
+}

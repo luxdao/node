@@ -2104,6 +2104,15 @@ func GetNodeConfig(v *viper.Viper) (node.Config, error) {
 	if err := nodeConfig.StakingConfig.Grandfather.Pin(sha256.Sum256(nodeConfig.GenesisBytes)); err != nil {
 		return node.Config{}, fmt.Errorf("staker bindings do not belong to this genesis: %w", err)
 	}
+	switch {
+	case v.IsSet(GenesisFileContentKey):
+		nodeConfig.GenesisSecurityProfile, err = builder.SecurityProfileFromFlag(v.GetString(GenesisFileContentKey))
+	case v.IsSet(GenesisFileKey):
+		nodeConfig.GenesisSecurityProfile, err = builder.SecurityProfileFromFile(getExpandedArg(v, GenesisFileKey))
+	}
+	if err != nil {
+		return node.Config{}, fmt.Errorf("unable to read the genesis security profile: %w", err)
+	}
 
 	// StateSync Configs
 	nodeConfig.StateSyncConfig, err = getStateSyncConfig(v)

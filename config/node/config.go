@@ -9,6 +9,7 @@ import (
 	"net/netip"
 	"time"
 
+	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/benchlist"
 	"github.com/luxfi/node/chains"
@@ -171,7 +172,11 @@ type Config struct {
 
 	// Genesis information
 	GenesisBytes []byte `json:"-"`
-	UTXOAssetID  ids.ID `json:"utxoAssetID"`
+
+	// GenesisSecurityProfile is the pin in the operator's own --genesis-file or
+	// --genesis-file-content, nil when the genesis is the one this binary ships.
+	GenesisSecurityProfile *genesiscfg.SecurityProfile `json:"-"`
+	UTXOAssetID            ids.ID                      `json:"utxoAssetID"`
 
 	// ID of the network this node should connect to
 	NetworkID uint32 `json:"networkID"`

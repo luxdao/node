@@ -1035,6 +1035,13 @@ func (n *Node) initSecurityProfile() error {
 	// — downgrade included. builder.GetConfig ships it instead.
 	cfg, err := builder.GetConfig(n.Config.NetworkID)
 	if err != nil {
+		// A network this binary ships nothing for is defined by the genesis the
+		// operator supplied, so its pin is the chain's pin. Ignoring it would boot
+		// a strict-PQ chain in classical-compat mode without saying so. A shipped
+		// network never takes its pin from a file: that is the downgrade above.
+		if n.Config.GenesisSecurityProfile != nil {
+			return n.applySecurityProfile(n.Config.GenesisSecurityProfile)
+		}
 		n.Log.Warn("genesis config not found — node boots in classical-compat mode: " + err.Error())
 		return nil
 	}
