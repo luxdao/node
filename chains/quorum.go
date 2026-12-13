@@ -290,6 +290,12 @@ func (v *blsVoteVerifier) VerifyVote(nodeID ids.NodeID, message []byte, sig []by
 		v.sample(&v.nNoVdr, "voter not in the validator set at this epoch height", nodeID, epochHeight)
 		return false
 	}
+	return v.verifyWith(out, nodeID, message, sig, epochHeight)
+}
+
+// verifyWith checks sig against out's BLS key, the entry the caller already
+// resolved from the set at epochHeight.
+func (v *blsVoteVerifier) verifyWith(out *validators.GetValidatorOutput, nodeID ids.NodeID, message, sig []byte, epochHeight uint64) bool {
 	if len(out.PublicKey) == 0 {
 		v.sample(&v.nNoPK, "voter has no BLS public key at this epoch height", nodeID, epochHeight)
 		return false

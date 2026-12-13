@@ -366,7 +366,8 @@ type ManagerConfig struct {
 	Grandfather *binding.Roster
 	// PQKeys is the P-chain registry of validators' ML-DSA keys and EpochClock the
 	// P-chain time at a height; both feed the ML-DSA vote lane, which is inert
-	// until upgrade.PQSchedule names an activation.
+	// until upgrade.PQScheduleFor names an activation. A schedule with no
+	// EpochClock refuses to start.
 	PQKeys     PQKeyOf
 	EpochClock EpochClock
 	// ProposerWindowDuration overrides the proposervm proposer-slot spacing (0 ⇒
@@ -1700,22 +1701,12 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 			voteVerifier.log = chainLog
 			netCfg.VoteVerifier = voteVerifier
 			stakeSource := newValidatorStakeSource(vdrState, networkID)
-			var blsSigner consensuschain.VoteSigner
-			if s := newBLSVoteSigner(m.StakingBLSKey); s != nil {
-				blsSigner = s
+			lanesVerifier, lanesSigner, lanesErr := m.voteLanes(upgrade.PQScheduleFor(m.NetworkID), vdrState, networkID, voteVerifier, stakeSource)
+			if lanesErr != nil {
+				return nil, fmt.Errorf("refusing to start K>1 quorum chain %s: %w", chainParams.ID, lanesErr)
 			}
-			netCfg.VoteSigner = blsSigner
-			if sched := upgrade.PQSchedule(m.NetworkID); !sched.PQ.IsZero() {
-				rules := newLaneRules(vdrState, networkID, sched, m.EpochClock, pqKeyChain{m.PQKeys, rosterPQKeys{m.Grandfather}})
-				dual := newDualVoteVerifier(voteVerifier, rules)
-				netCfg.VoteVerifier = dual
-				stakeSource.lanes = rules
-				var pqSigner consensuschain.VoteSigner
-				if s := newMLDSAVoteSigner(m.StakingMLDSASigner, m.NodeID, networkID); s != nil {
-					pqSigner = s
-				}
-				netCfg.VoteSigner = newLaneVoteSigner(blsSigner, pqSigner, sched)
-			}
+			netCfg.VoteVerifier = lanesVerifier
+			netCfg.VoteSigner = lanesSigner
 			// Stake-weighted finality: require a ⅔-of-stake supermajority,
 			// not just the α-of-K count, so a low-stake coalition cannot finalize.
 			netCfg.StakeSource = stakeSource
