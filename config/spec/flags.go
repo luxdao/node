@@ -1109,6 +1109,13 @@ func allFlags() []FlagSpec {
 			Category:    CategoryStaking,
 		},
 		{
+			Key:         "staking-grandfather-migrated",
+			Type:        TypeBool,
+			Default:     false,
+			Description: "This node's stake is under its own ML-DSA NodeID: derive that NodeID instead of the bound certificate NodeID, and keep the roster for peers that are still bound",
+			Category:    CategoryStaking,
+		},
+		{
 			Key:         "staking-grandfather-roster-digest",
 			Type:        TypeString,
 			Default:     "",

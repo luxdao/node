@@ -169,7 +169,6 @@ type testChain struct {
 }
 
 func (c *testChain) chain(r *Roster) Chain {
-	other := ids.BuildTestNodeID([]byte("not bound"))
 	return Chain{
 		Time:   func(context.Context) (time.Time, error) { return time.Unix(c.now.Load(), 0), nil },
 		Height: func(context.Context) (uint64, error) { return uint64(c.now.Load()), nil },
@@ -183,7 +182,9 @@ func (c *testChain) chain(r *Roster) Chain {
 				out[id] = 1
 			}
 			if !c.held.Load() {
-				out[other] = 1000
+				for i := range 3*len(out) + 3 {
+					out[ids.BuildTestNodeID([]byte{0xff, byte(i)})] = 1000
+				}
 			}
 			return out, nil
 		},
@@ -229,7 +230,6 @@ func TestResolve(t *testing.T) {
 	got, gf, _ = r.Resolve(ctx, pub)
 	require.True(t, gf)
 	require.Equal(t, id, got)
-	require.Zero(t, tc.asked.Load(), "before the sunset the stake is not read")
 
 	// The sunset passes and the bound stake is under a fifth: the key is only
 	// its own NodeID.
@@ -272,38 +272,158 @@ func TestResolve(t *testing.T) {
 	require.ErrorIs(t, err, tc.stakeErr)
 }
 
-// A tenth is the line: over it the sunset does not fire, at or under it it does.
+// The sunset is held while the bound stake is over a tenth, or while the seats
+// left would not clear the voter count.
 func TestHeldThreshold(t *testing.T) {
 	ctx := context.Background()
 	var bs []Binding
-	for range 3 {
+	for range 2 {
 		c, _ := staker(t)
 		bs = append(bs, *sign(t, c, mldsaPub(t), 100))
 	}
 	r, err := NewRoster(testNet, bs)
 	require.NoError(t, err)
-	bound := r.Sunsets()
-	other := ids.BuildTestNodeID([]byte("other"))
-	for _, tc := range []struct {
-		boundW, otherW uint64
-		held           bool
-	}{{1, 9, false}, {2, 9, true}, {1, 5, true}, {1, 8, true}, {0, 5, false}} {
+	var bound []ids.NodeID
+	for id := range r.Sunsets() {
+		bound = append(bound, id)
+	}
+	for i, tc := range []struct {
+		boundW  uint64 // weight of each bound seat
+		others  int    // other seats, each of weight 1000
+		boundNo int    // bound seats still staked
+		held    bool
+	}{
+		{1, 6, 1, false},  // 1/7 seats bound, tiny stake: fires
+		{1, 3, 1, true},   // 4 seats left of 4 needed+1: held by count
+		{800, 6, 1, true}, // under the count rule but over a tenth of stake: held
+		{1, 8, 2, false},  // 2 bound of 10, 8 left >= 8
+		{1, 7, 2, true},   // 2 bound of 9, 7 left < 8
+		{1, 0, 0, false},  // no bound seat stakes: nothing to hold
+	} {
 		r.Attach(Chain{
 			Time:   func(context.Context) (time.Time, error) { return time.Unix(1, 0), nil },
 			Height: func(context.Context) (uint64, error) { return 1, nil },
 			Stake: func(context.Context, uint64) (map[ids.NodeID]uint64, error) {
-				out := map[ids.NodeID]uint64{other: tc.otherW}
-				for id := range bound {
+				out := map[ids.NodeID]uint64{}
+				for _, id := range bound[:tc.boundNo] {
 					out[id] = tc.boundW
-					break // exactly one bound staker holds the bound weight
+				}
+				for j := range tc.others {
+					out[ids.BuildTestNodeID([]byte{0xee, byte(j)})] = 1000
 				}
 				return out, nil
 			},
 		})
-		r.heldOK = false
-		held, _, err := r.Held(ctx, uint64(tc.boundW*100+tc.otherW))
+		r.snaps = nil
+		held, _, err := r.Held(ctx, uint64(i))
 		require.NoError(t, err)
 		require.Equal(t, tc.held, held, "%+v", tc)
+	}
+}
+
+// A bound NodeID that holds no stake has left: its key speaks as itself, so
+// stake that moved to the key's own NodeID can vote. An empty validator set
+// says nothing.
+func TestBoundNodeIDWithNoStakeReleasesItsKey(t *testing.T) {
+	ctx := context.Background()
+	c, id := staker(t)
+	pub := mldsaPub(t)
+	own, _, _ := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, pub)
+	r, err := NewRoster(testNet, []Binding{*sign(t, c, pub, 1_000)})
+	require.NoError(t, err)
+	require.NoError(t, r.Pin(testGenesis))
+	stake := map[ids.NodeID]uint64{ids.BuildTestNodeID([]byte("x")): 5}
+	r.Attach(Chain{
+		Time:   func(context.Context) (time.Time, error) { return time.Unix(1, 0), nil },
+		Height: func(context.Context) (uint64, error) { return 1, nil },
+		Stake:  func(context.Context, uint64) (map[ids.NodeID]uint64, error) { return stake, nil },
+	})
+	got, gf, err := r.ResolveAt(ctx, pub, time.Unix(1, 0), 1)
+	require.NoError(t, err)
+	require.False(t, gf, "before the sunset, the bound NodeID holds nothing: the key is its own")
+	require.Equal(t, own, got)
+
+	stake[id] = 7
+	got, gf, _ = r.ResolveAt(ctx, pub, time.Unix(1, 0), 2)
+	require.True(t, gf)
+	require.Equal(t, id, got)
+
+	got, gf, _ = r.ResolveAt(ctx, pub, time.Unix(1, 0), 3) // still staked at 3
+	require.True(t, gf)
+	require.Equal(t, id, got)
+	delete(stake, id)
+	got, gf, _ = r.ResolveAt(ctx, pub, time.Unix(1, 0), 4)
+	require.False(t, gf)
+	require.Equal(t, own, got)
+
+	empty := map[ids.NodeID]uint64{}
+	stake = empty
+	got, gf, _ = r.ResolveAt(ctx, pub, time.Unix(1, 0), 5)
+	require.True(t, gf, "an empty validator set is no information")
+	require.Equal(t, id, got)
+}
+
+// Five equal genesis validators migrate one at a time by reusing their bound
+// keys: each step leaves the chain able to finalize.
+func TestMigrationSequenceKeepsQuorum(t *testing.T) {
+	ctx := context.Background()
+	var bs []Binding
+	var pubs [][]byte
+	var gids, owns []ids.NodeID
+	for range 5 {
+		c, id := staker(t)
+		pub := mldsaPub(t)
+		own, _, _ := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, pub)
+		bs = append(bs, *sign(t, c, pub, 100))
+		pubs, gids, owns = append(pubs, pub), append(gids, id), append(owns, own)
+	}
+	r, err := NewRoster(testNet, bs)
+	require.NoError(t, err)
+	require.NoError(t, r.Pin(testGenesis))
+	stake := map[ids.NodeID]uint64{}
+	for _, id := range gids {
+		stake[id] = 100
+	}
+	r.Attach(Chain{
+		Time:   func(context.Context) (time.Time, error) { return time.Unix(1, 0), nil },
+		Height: func(context.Context) (uint64, error) { return 1, nil },
+		Stake:  func(context.Context, uint64) (map[ids.NodeID]uint64, error) { return stake, nil },
+	})
+	h := uint64(0)
+	// The votes the chain sees: each key votes as the NodeID it resolves to,
+	// and counts only if that NodeID holds stake.
+	voters := func(at time.Time) int {
+		h++
+		n := 0
+		for _, pub := range pubs {
+			id, _, err := r.ResolveAt(ctx, pub, at, h)
+			require.NoError(t, err)
+			if stake[id] > 0 {
+				n++
+			}
+		}
+		return n
+	}
+	for _, at := range []time.Time{time.Unix(50, 0), time.Unix(500, 0)} { // before and after the sunset
+		for i := range 5 {
+			require.Equal(t, 5, voters(at), "before migrating validator %d at %v", i, at)
+			// The stake moves to the key's own NodeID.
+			stake[owns[i]] = 100
+			delete(stake, gids[i])
+			require.GreaterOrEqual(t, voters(at), 4, "after moving validator %d at %v", i, at)
+			// Put it back for the next pass.
+			delete(stake, owns[i])
+			stake[gids[i]] = 100
+		}
+		for i := range 5 { // all five migrated
+			stake[owns[i]] = 100
+			delete(stake, gids[i])
+		}
+		require.Equal(t, 5, voters(at), "all migrated at %v", at)
+		for i := range 5 {
+			delete(stake, owns[i])
+			stake[gids[i]] = 100
+		}
 	}
 }
 

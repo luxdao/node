@@ -69,6 +69,13 @@ func loadGrandfather(v *viper.Viper, networkID uint32, kms kmsKeys, leaf *x509.C
 		if own != bound {
 			return nil, fmt.Errorf("this node's ML-DSA key is bound to %s but its staking certificate is %s", bound, own)
 		}
+		// The stake has moved to the key's own NodeID: keep the roster for the
+		// peers still bound, and derive this node's NodeID from the key.
+		if v.GetBool(StakingGrandfatherMigratedKey) {
+			roster.Release(mldsaPub)
+		}
+	} else if v.GetBool(StakingGrandfatherMigratedKey) {
+		return nil, fmt.Errorf("%s is set but this node's ML-DSA key is not bound in the roster", StakingGrandfatherMigratedKey)
 	} else if _, ok := roster.Key(own); ok && leaf != nil {
 		return nil, fmt.Errorf("this node holds the staking certificate of %s, whose bound ML-DSA key is not the one it loaded; a genesis staker does not run as a stranger", own)
 	}

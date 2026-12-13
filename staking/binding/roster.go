@@ -53,11 +53,9 @@ type Roster struct {
 	chain     atomic.Pointer[Chain]
 	digest    [32]byte
 
-	heldMu     sync.Mutex
-	heldHeight uint64
-	held       bool
-	heldMille  int
-	heldOK     bool
+	snapMu   sync.Mutex
+	snaps    map[uint64]*snapshot
+	released atomic.Pointer[string] // this node's own key, once it has moved to its own NodeID
 }
 
 // NewRoster refuses a roster in which one NodeID has two keys or one key has two
@@ -181,14 +179,71 @@ func (r *Roster) Sunsets() map[ids.NodeID]time.Time {
 	return out
 }
 
-// Held reports whether the sunset must not take effect at height, with the
-// bound stake's share in parts per thousand. A sunset takes every bound
-// validator out of consensus at once, so it may fire only when the rest of the
-// stake can finalize alone: consensus runs at up to 80% agreement, so it is held
-// while the bound stake is more than a tenth of the total, which leaves the rest a
-// margin over the 80% that consensus needs; a fifth would leave none. Moving the
-// share only chooses when the sunset fires, which migration does by design. The answer is a function of the chain at height
-// alone, so every node gives a block the same one.
+// snapshot is what the roster needs of the validator set at one height.
+type snapshot struct {
+	held      bool
+	boundMile int
+	// gone is the bound NodeIDs that hold no stake at the height.
+	gone set.Set[ids.NodeID]
+}
+
+const maxSnapshots = 16
+
+func (r *Roster) snapshot(ctx context.Context, c *Chain, height uint64) (*snapshot, error) {
+	r.snapMu.Lock()
+	defer r.snapMu.Unlock()
+	if s, ok := r.snaps[height]; ok {
+		return s, nil
+	}
+	stake, err := c.Stake(ctx, height)
+	if err != nil {
+		return nil, fmt.Errorf("binding: validator stake at %d: %w", height, err)
+	}
+	var total, bound, seats, boundSeats uint64
+	for id, w := range stake {
+		if w == 0 {
+			continue
+		}
+		total += w
+		seats++
+		if _, ok := r.byNode[id]; ok {
+			bound += w
+			boundSeats++
+		}
+	}
+	s := &snapshot{gone: set.Set[ids.NodeID]{}}
+	if total > 0 {
+		// A bound NodeID with no stake has left: its key now speaks as itself.
+		// An empty validator set is no information, not a departure.
+		for id := range r.byNode {
+			if stake[id] == 0 {
+				s.gone.Add(id)
+			}
+		}
+		// The sunset takes every bound seat out of consensus at once, so it may
+		// fire only when what remains can still finalize. By stake: the bound
+		// share is at most a tenth, leaving a margin over the 80% agreement
+		// consensus needs. By count: finality needs alpha = floor(2n/3)+1 distinct
+		// voters of the n validators, so the seats left must exceed alpha by one.
+		// Either failing holds the sunset. Moving either only chooses when it
+		// fires, which migration does by design.
+		s.held = bound > total/10 || seats-boundSeats < seats*2/3+2
+		hi, lo := bits.Mul64(bound, 1000)
+		if hi < total {
+			q, _ := bits.Div64(hi, lo, total)
+			s.boundMile = int(q)
+		}
+	}
+	if r.snaps == nil || len(r.snaps) >= maxSnapshots {
+		r.snaps = make(map[uint64]*snapshot, maxSnapshots)
+	}
+	r.snaps[height] = s
+	return s, nil
+}
+
+// Held reports whether the sunset must not take effect at height, with the bound
+// stake's share in parts per thousand. The answer is a function of the chain at
+// height alone, so every node gives a block the same one.
 func (r *Roster) Held(ctx context.Context, height uint64) (held bool, boundPerMille int, err error) {
 	if r == nil {
 		return false, 0, nil
@@ -197,34 +252,30 @@ func (r *Roster) Held(ctx context.Context, height uint64) (held bool, boundPerMi
 	if c == nil {
 		return true, 1000, nil
 	}
-	r.heldMu.Lock()
-	defer r.heldMu.Unlock()
-	if r.heldOK && r.heldHeight == height {
-		return r.held, r.heldMille, nil
-	}
-	stake, err := c.Stake(ctx, height)
+	s, err := r.snapshot(ctx, c, height)
 	if err != nil {
-		return false, 0, fmt.Errorf("binding: validator stake at %d: %w", height, err)
+		return false, 0, err
 	}
-	var total, bound uint64
-	for id, w := range stake {
-		total += w
-		if _, ok := r.byNode[id]; ok {
-			bound += w
-		}
+	return s.held, s.boundMile, nil
+}
+
+// Release marks mldsa, this node's own key, as having moved to its own ML-DSA
+// NodeID: Bound no longer names it, so the node derives that NodeID, while the
+// roster still resolves every other binding for its peers.
+func (r *Roster) Release(mldsa []byte) {
+	if r != nil {
+		s := string(mldsa)
+		r.released.Store(&s)
 	}
-	// bound*10 > total, without overflow.
-	held = total > 0 && bound > total/10
-	if total > 0 {
-		hi, lo := bits.Mul64(bound, 1000)
-		if hi < total {
-			q, _ := bits.Div64(hi, lo, total)
-			boundPerMille = int(q)
-		}
+}
+
+// Released reports whether mldsa has been released.
+func (r *Roster) Released(mldsa []byte) bool {
+	if r == nil {
+		return false
 	}
-	r.heldMille = boundPerMille
-	r.heldHeight, r.held, r.heldOK = height, held, true
-	return held, boundPerMille, nil
+	p := r.released.Load()
+	return p != nil && *p == string(mldsa)
 }
 
 // OwnNodeIDs are the ML-DSA NodeIDs the bound keys speak as once their
@@ -278,6 +329,9 @@ func (r *Roster) Bound(mldsa []byte) (ids.NodeID, bool) {
 	if r == nil {
 		return ids.EmptyNodeID, false
 	}
+	if r.Released(mldsa) {
+		return ids.EmptyNodeID, false
+	}
 	if b, ok := r.byKey[string(mldsa)]; ok {
 		return b.NodeID, true
 	}
@@ -322,14 +376,20 @@ func (r *Roster) ResolveAt(ctx context.Context, mldsa []byte, at time.Time, heig
 	if r.genesis.Load() == nil {
 		return ids.EmptyNodeID, false, ErrUnpinned
 	}
-	if at.IsZero() || at.Before(time.Unix(b.Sunset, 0)) {
+	c := r.chain.Load()
+	if at.IsZero() || c == nil {
 		return b.NodeID, true, nil
 	}
-	held, _, err := r.Held(ctx, height)
+	s, err := r.snapshot(ctx, c, height)
 	if err != nil {
 		return ids.EmptyNodeID, false, err
 	}
-	if held {
+	// The bound NodeID holds no stake: the key is no longer speaking for it, and
+	// stake that moved to the key's own NodeID must be able to vote.
+	if s.gone.Contains(b.NodeID) {
+		return own, false, nil
+	}
+	if at.Before(time.Unix(b.Sunset, 0)) || s.held {
 		return b.NodeID, true, nil
 	}
 	return own, false, nil

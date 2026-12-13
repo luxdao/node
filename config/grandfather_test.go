@@ -99,6 +99,20 @@ func TestLoadGrandfather(t *testing.T) {
 		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
 		require.ErrorContains(t, err, "not the pinned")
 	})
+	t.Run("migrated releases this node's key", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), flags("--"+StakingGrandfatherMigratedKey+"=true"))
+		require.NoError(t, err)
+		r, err := loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
+		require.NoError(t, err)
+		_, bound := r.Bound(pub)
+		require.False(t, bound, "the node derives its own ML-DSA NodeID")
+		require.Equal(t, 1, r.Len(), "the roster still resolves every binding for peers")
+		// A key that is not bound cannot claim to have migrated.
+		mine, err := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
+		require.NoError(t, err)
+		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), other.Leaf, mine.PublicKey.Bytes())
+		require.ErrorContains(t, err, StakingGrandfatherMigratedKey)
+	})
 	t.Run("another network", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
