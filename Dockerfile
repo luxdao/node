@@ -68,14 +68,16 @@ ENV GOFLAGS="-mod=mod"
 # resolve via go mod. The token is injected as a BuildKit secret from the
 # CI workflow; locally, set DOCKER_BUILDKIT=1 and pass
 # `--secret id=ghtok,src=$HOME/.gh-token`. If the secret is absent the
-# build still attempts the download (works when all deps are public).
+# build still attempts the download, which works only for public modules: luxfi
+# repositories are not readable anonymously, so a build of this image needs a
+# github.com/luxfi read credential supplied as ghtok.
 COPY go.mod .
 COPY go.sum .
-# Every module this builds from is PUBLIC — go.mod names nothing under
-# lux-private/ or luxcpp/ — so the module download authenticates to nothing and
-# fetches anonymously. The credential below is scoped to the two private orgs
-# only, so that a private module added later resolves without this step having
-# to be rediscovered, while github.com at large stays anonymous.
+# The credential below is scoped to the orgs that need it: lux-private/ and
+# luxcpp/ always, and luxfi/, zap-proto/ and hanzoai/ only when the token has
+# just been accepted by github.com/luxfi. luxfi repositories are not readable
+# anonymously, so without it the module download fails; github.com at large
+# stays anonymous.
 #
 # Scoping is the point, not tidiness. Three release builds failed here:
 #
@@ -226,13 +228,13 @@ RUN . ./build_env.sh && \
     /build/build/luxd --version
 
 # ============= EVM plugin + C-Chain repair tool ================
-# The C-Chain itself runs in-process: node/vms.go registers evm.Factory, and
+# The C-Chain runs in-process: node/vms.go registers evm.Factory, and
 # vms/registry Reload skips a plugin file whose VM ID already has a factory, so
-# THIS file is never loaded as the C-Chain. It is baked because app chains use
-# an EVM VM that is not registered in-process (VM ID ag3GReYP..., hanzo, zoo,
-# pars, spc, osage): the deploy's startup copies this file to that ID in the
-# plugin directory. It is built from the luxfi/evm pin luxd links, so plugin and
-# node share one vm/api line.
+# this file is not loaded as the C-Chain. It is baked because the v1.37.18 image
+# carried it and nothing here has shown it unused on a cluster: the plugin is
+# believed unused, and removing it waits for a read-only look at the mainnet
+# plugin volume. It is built from the luxfi/evm pin luxd links, so its module
+# graph is luxd's own.
 #
 # repair-cchain, the fail-closed offline tool that reconciles a legacy
 # pre-certification accepted tip, builds from the same pin. It is inert during
@@ -290,7 +292,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # log / resting book / markets, served beside the writes with ZERO consensus
 # impact. Needed to VERIFY a fill replicated identically across validators (query
 # every node, diff the trade rows + head root) and to feed markets-display (native
-# fills are trade: rows). Bump with every dex release that changes the VM, with go.mod's pin.
+# fills are trade: rows). Bump with every dex release that changes the VM.
 #
 # v1.5.15 -> v1.14.4 IS A LINEAGE CHANGE, NOT A PATCH. v1.5.15 is not an ancestor
 # of main (278 commits diverged) and its pkg/dchain has NO atomic.go and NO
@@ -372,12 +374,13 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # genesis.go and state.go do not differ between v1.14.25 and v1.14.31, and all
 # twelve genesis vectors including TestGenesisLiveFleets pass at v1.14.31. So the
 # founding values published for the re-foundation are unchanged by this bump.
-# The dex version is the one luxd's go.mod pins (the same rule the chains stage
-# used), so the D-Chain plugin and the node cannot name different dex releases.
+# DEX_REF is pinned here, not derived from go.mod. go.mod lists luxfi/dex v1.14.38
+# as an indirect requirement, but v1.14.31..v1.14.38 is 25 commits that change
+# block execution (open_market rebinding is rejected, and commit 33157d5 changes
+# the order-signing digest and is described as coordinated). Moving the D-Chain
+# plugin across them needs its own change with an activation plan.
+ARG DEX_REF=v1.14.31
 RUN --mount=type=cache,target=/root/.cache/go-build \
-    DEX_REF="$(awk '$1=="github.com/luxfi/dex"{print $2; exit}' /build/go.mod)" && \
-    if [ -z "${DEX_REF}" ]; then echo "go.mod names no luxfi/dex version" >&2; exit 1; fi && \
-    echo "building dexd from go.mod pin ${DEX_REF}" && \
     mkdir -p /luxd/build/plugins && \
     git clone --depth 1 --branch ${DEX_REF} https://github.com/luxfi/dex.git /tmp/dex && \
     find /tmp/dex -name go.sum -exec sed -i -E '/^github.com\/(luxfi|hanzoai)\//d' {} + && \
@@ -442,19 +445,18 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 
 # Image gate. The release image is these files copied out of this stage, so what
 # the image carries is decided here, and a failure stops the build before a tag
-# can publish it. It covers the two plugins that actually load: the EVM plugin
-# (app chains) and dexd (D-Chain). The other chain VMs are linked into luxd and
-# are covered by luxd's own build.
+# can publish it. It covers the two plugins this image bakes: the EVM plugin and
+# dexd (D-Chain). The other chain VMs are linked into luxd and are covered by
+# luxd's own build.
 #   1. both plugin files exist and are non-empty;
 #   2. each carries Go build info (a binary without it fails the gate);
-#   3. the EVM plugin was built against the same luxfi/vm as luxd, so it speaks
-#      luxd's api/vm line.
+#   3. the EVM plugin was built against the same luxfi/vm as luxd, so it was
+#      built from luxd's own module line.
 # dexd's luxfi/vm is printed, not compared: luxfi/dex carries its own vm line
 # and the node talks to it over the versioned plugin protocol. Not covered: the
 # final image's layout (the COPY lines put these files there) and executing
 # the plugins, which needs the target architecture.
-RUN DEX_REF="$(awk '$1=="github.com/luxfi/dex"{print $2; exit}' /build/go.mod)" && \
-    vm_of() { go version -m "$1" 2>/dev/null | awk '$1=="dep" && $2=="github.com/luxfi/vm"{print $3; exit}'; } && \
+RUN vm_of() { go version -m "$1" 2>/dev/null | awk '$1=="dep" && $2=="github.com/luxfi/vm"{print $3; exit}'; } && \
     node_vm="$(vm_of /build/build/luxd)" && \
     [ -n "$node_vm" ] || { echo "FATAL: luxd carries no luxfi/vm build info"; exit 1; } && \
     evm=/luxd/build/plugins/mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6 && \
@@ -485,7 +487,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Pure Go fallbacks are used when the library is absent.
 RUN ldconfig 2>/dev/null || true
 
-# The two plugins that load: the EVM plugin (app chains) and dexd (D-Chain).
+# The two plugins baked: the EVM plugin and dexd. Only dexd is known to load.
 COPY --from=builder \
     /luxd/build/plugins/mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6 \
     /luxd/build/plugins/mDVT5EWMumBp3LCqvKwuyZQeY1VXr1jvjGNAt8nL4UFiXvqXr \

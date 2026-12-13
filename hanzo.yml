@@ -4,7 +4,7 @@
 # A v* tag publishes ghcr.io/luxfi/node:<tag>; no branch tag. (hanzoai/ci's imgtags
 # also writes :latest on a release; deploy pins stay semver.)
 #
-# No `args:`: GO_VERSION, ACCEL_VERSION, CEVM_VERSION are the
+# No `args:`: GO_VERSION, ACCEL_VERSION, CEVM_VERSION, DEX_REF are the
 # Dockerfile's own pinned defaults, so the tagged tree is the whole input.
 # The Dockerfile keeps its optional `ghtok` BuildKit secret mount. luxfi
 # repositories are NOT readable anonymously (github.com answers 404 without a
