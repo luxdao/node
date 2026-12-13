@@ -321,14 +321,12 @@ func TestHeldThreshold(t *testing.T) {
 	}
 }
 
-// A bound NodeID that holds no stake has left: its key speaks as itself, so
-// stake that moved to the key's own NodeID can vote. An empty validator set
-// says nothing.
-func TestBoundNodeIDWithNoStakeReleasesItsKey(t *testing.T) {
+// Staking a roster NodeID, or letting its stake end, never moves a key: anyone
+// may stake any NodeID, so no chain state but the sunset ends a binding.
+func TestBoundKeyIgnoresWhoStakesItsNodeID(t *testing.T) {
 	ctx := context.Background()
 	c, id := staker(t)
 	pub := mldsaPub(t)
-	own, _, _ := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, pub)
 	r, err := NewRoster(testNet, []Binding{*sign(t, c, pub, 1_000)})
 	require.NoError(t, err)
 	require.NoError(t, r.Pin(testGenesis))
@@ -338,92 +336,16 @@ func TestBoundNodeIDWithNoStakeReleasesItsKey(t *testing.T) {
 		Height: func(context.Context) (uint64, error) { return 1, nil },
 		Stake:  func(context.Context, uint64) (map[ids.NodeID]uint64, error) { return stake, nil },
 	})
-	got, gf, err := r.ResolveAt(ctx, pub, time.Unix(1, 0), 1)
-	require.NoError(t, err)
-	require.False(t, gf, "before the sunset, the bound NodeID holds nothing: the key is its own")
-	require.Equal(t, own, got)
-
-	stake[id] = 7
-	got, gf, _ = r.ResolveAt(ctx, pub, time.Unix(1, 0), 2)
-	require.True(t, gf)
-	require.Equal(t, id, got)
-
-	got, gf, _ = r.ResolveAt(ctx, pub, time.Unix(1, 0), 3) // still staked at 3
-	require.True(t, gf)
-	require.Equal(t, id, got)
-	delete(stake, id)
-	got, gf, _ = r.ResolveAt(ctx, pub, time.Unix(1, 0), 4)
-	require.False(t, gf)
-	require.Equal(t, own, got)
-
-	empty := map[ids.NodeID]uint64{}
-	stake = empty
-	got, gf, _ = r.ResolveAt(ctx, pub, time.Unix(1, 0), 5)
-	require.True(t, gf, "an empty validator set is no information")
-	require.Equal(t, id, got)
-}
-
-// Five equal genesis validators migrate one at a time by reusing their bound
-// keys: each step leaves the chain able to finalize.
-func TestMigrationSequenceKeepsQuorum(t *testing.T) {
-	ctx := context.Background()
-	var bs []Binding
-	var pubs [][]byte
-	var gids, owns []ids.NodeID
-	for range 5 {
-		c, id := staker(t)
-		pub := mldsaPub(t)
-		own, _, _ := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, pub)
-		bs = append(bs, *sign(t, c, pub, 100))
-		pubs, gids, owns = append(pubs, pub), append(gids, id), append(owns, own)
-	}
-	r, err := NewRoster(testNet, bs)
-	require.NoError(t, err)
-	require.NoError(t, r.Pin(testGenesis))
-	stake := map[ids.NodeID]uint64{}
-	for _, id := range gids {
-		stake[id] = 100
-	}
-	r.Attach(Chain{
-		Time:   func(context.Context) (time.Time, error) { return time.Unix(1, 0), nil },
-		Height: func(context.Context) (uint64, error) { return 1, nil },
-		Stake:  func(context.Context, uint64) (map[ids.NodeID]uint64, error) { return stake, nil },
-	})
-	h := uint64(0)
-	// The votes the chain sees: each key votes as the NodeID it resolves to,
-	// and counts only if that NodeID holds stake.
-	voters := func(at time.Time) int {
-		h++
-		n := 0
-		for _, pub := range pubs {
-			id, _, err := r.ResolveAt(ctx, pub, at, h)
-			require.NoError(t, err)
-			if stake[id] > 0 {
-				n++
-			}
+	for h, withStake := range []bool{false, true, false} {
+		if withStake {
+			stake[id] = 7
+		} else {
+			delete(stake, id)
 		}
-		return n
-	}
-	for _, at := range []time.Time{time.Unix(50, 0), time.Unix(500, 0)} { // before and after the sunset
-		for i := range 5 {
-			require.Equal(t, 5, voters(at), "before migrating validator %d at %v", i, at)
-			// The stake moves to the key's own NodeID.
-			stake[owns[i]] = 100
-			delete(stake, gids[i])
-			require.GreaterOrEqual(t, voters(at), 4, "after moving validator %d at %v", i, at)
-			// Put it back for the next pass.
-			delete(stake, owns[i])
-			stake[gids[i]] = 100
-		}
-		for i := range 5 { // all five migrated
-			stake[owns[i]] = 100
-			delete(stake, gids[i])
-		}
-		require.Equal(t, 5, voters(at), "all migrated at %v", at)
-		for i := range 5 {
-			delete(stake, owns[i])
-			stake[gids[i]] = 100
-		}
+		got, gf, err := r.ResolveAt(ctx, pub, time.Unix(1, 0), uint64(h+1))
+		require.NoError(t, err)
+		require.True(t, gf)
+		require.Equal(t, id, got)
 	}
 }
 

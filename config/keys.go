@@ -117,9 +117,6 @@ const (
 	// The SHA-256 the roster must have, hex. A node whose roster differs from
 	// the one every other validator holds would verify blocks differently.
 	StakingGrandfatherDigestKey = "staking-grandfather-roster-digest"
-	// This node's stake is under its own ML-DSA NodeID; it still holds the roster
-	// for the peers that are bound.
-	StakingGrandfatherMigratedKey = "staking-grandfather-migrated"
 	// Strict-PQ handshake KEM (FIPS 203 ML-KEM-768). Peer-facing public
 	// key is published in the validator-set entry so peers can encapsulate
 	// to it for session-key establishment with no classical fallback.

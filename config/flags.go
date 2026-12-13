@@ -303,7 +303,6 @@ func addNodeFlags(fs *pflag.FlagSet) {
 	fs.String(StakingMLDSAPubKeyContentKey, "", "Base64-encoded ML-DSA-65 staking public key (FIPS 204 PEM)")
 	fs.String(StakingGrandfatherFileKey, "", "Path to a JSON array of genesis-staker bindings that carry a certificate NodeID onto a strict post-quantum profile. Ignored if "+StakingGrandfatherContentKey+" is specified")
 	fs.String(StakingGrandfatherContentKey, "", "Base64-encoded JSON array of genesis-staker bindings")
-	fs.Bool(StakingGrandfatherMigratedKey, false, "This node's stake is under its own ML-DSA NodeID: derive that NodeID instead of the bound certificate NodeID, and keep the roster for peers that are still bound")
 	fs.String(StakingGrandfatherDigestKey, "", "Hex SHA-256 digest the staker bindings must have; the node refuses to start on any other roster. The digest is logged at boot")
 	fs.String(HandshakeMLKEMKeyPathKey, defaultHandshakeMLKEMKeyPath, fmt.Sprintf("Path to the ML-KEM-768 handshake private key (FIPS 203 PEM). Ignored if %s is specified", HandshakeMLKEMKeyContentKey))
 	fs.String(HandshakeMLKEMKeyContentKey, "", "Base64-encoded ML-KEM-768 handshake private key (FIPS 203 PEM)")

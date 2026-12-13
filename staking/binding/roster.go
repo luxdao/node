@@ -53,9 +53,8 @@ type Roster struct {
 	chain     atomic.Pointer[Chain]
 	digest    [32]byte
 
-	snapMu   sync.Mutex
-	snaps    map[uint64]*snapshot
-	released atomic.Pointer[string] // this node's own key, once it has moved to its own NodeID
+	snapMu sync.Mutex
+	snaps  map[uint64]*snapshot
 }
 
 // NewRoster refuses a roster in which one NodeID has two keys or one key has two
@@ -183,8 +182,6 @@ func (r *Roster) Sunsets() map[ids.NodeID]time.Time {
 type snapshot struct {
 	held      bool
 	boundMile int
-	// gone is the bound NodeIDs that hold no stake at the height.
-	gone set.Set[ids.NodeID]
 }
 
 const maxSnapshots = 16
@@ -211,15 +208,8 @@ func (r *Roster) snapshot(ctx context.Context, c *Chain, height uint64) (*snapsh
 			boundSeats++
 		}
 	}
-	s := &snapshot{gone: set.Set[ids.NodeID]{}}
+	s := &snapshot{}
 	if total > 0 {
-		// A bound NodeID with no stake has left: its key now speaks as itself.
-		// An empty validator set is no information, not a departure.
-		for id := range r.byNode {
-			if stake[id] == 0 {
-				s.gone.Add(id)
-			}
-		}
 		// The sunset takes every bound seat out of consensus at once, so it may
 		// fire only when what remains can still finalize. By stake: the bound
 		// share is at most a tenth, leaving a margin over the 80% agreement
@@ -257,25 +247,6 @@ func (r *Roster) Held(ctx context.Context, height uint64) (held bool, boundPerMi
 		return false, 0, err
 	}
 	return s.held, s.boundMile, nil
-}
-
-// Release marks mldsa, this node's own key, as having moved to its own ML-DSA
-// NodeID: Bound no longer names it, so the node derives that NodeID, while the
-// roster still resolves every other binding for its peers.
-func (r *Roster) Release(mldsa []byte) {
-	if r != nil {
-		s := string(mldsa)
-		r.released.Store(&s)
-	}
-}
-
-// Released reports whether mldsa has been released.
-func (r *Roster) Released(mldsa []byte) bool {
-	if r == nil {
-		return false
-	}
-	p := r.released.Load()
-	return p != nil && *p == string(mldsa)
 }
 
 // OwnNodeIDs are the ML-DSA NodeIDs the bound keys speak as once their
@@ -329,9 +300,6 @@ func (r *Roster) Bound(mldsa []byte) (ids.NodeID, bool) {
 	if r == nil {
 		return ids.EmptyNodeID, false
 	}
-	if r.Released(mldsa) {
-		return ids.EmptyNodeID, false
-	}
 	if b, ok := r.byKey[string(mldsa)]; ok {
 		return b.NodeID, true
 	}
@@ -383,11 +351,6 @@ func (r *Roster) ResolveAt(ctx context.Context, mldsa []byte, at time.Time, heig
 	s, err := r.snapshot(ctx, c, height)
 	if err != nil {
 		return ids.EmptyNodeID, false, err
-	}
-	// The bound NodeID holds no stake: the key is no longer speaking for it, and
-	// stake that moved to the key's own NodeID must be able to vote.
-	if s.gone.Contains(b.NodeID) {
-		return own, false, nil
 	}
 	if at.Before(time.Unix(b.Sunset, 0)) || s.held {
 		return b.NodeID, true, nil
