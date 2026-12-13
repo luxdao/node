@@ -106,8 +106,11 @@ RUN --mount=type=secret,id=ghtok,required=false \
         # a header scoped to luxfi/ must be one GitHub accepts: a token that cannot
         # read repositories turns each public luxfi fetch into a 401. Present it
         # there only when it has just fetched a public luxfi repository with it.
+        # The same holds for the other orgs go.mod pulls private modules from.
         if git -c http."https://github.com/".extraheader="$auth" ls-remote https://github.com/luxfi/node HEAD >/dev/null 2>&1; then \
             git config --global http."https://github.com/luxfi/".extraheader "$auth"; \
+            git config --global http."https://github.com/zap-proto/".extraheader "$auth"; \
+            git config --global http."https://github.com/hanzoai/".extraheader "$auth"; \
         else \
             echo "WARN: ghtok is not accepted for github.com/luxfi; private luxfi modules will not resolve"; \
         fi; \
