@@ -239,7 +239,7 @@ func (b *blockHandler) applyPollResponse(ctx context.Context, resp NovaPollRespo
 // the wire actually carries: an UNSIGNED Chits. It is not a vote, cannot be
 // counted toward a quorum, and must never be described as one.
 func (g *networkGossiper) SendPollResponse(chainID ids.ID, toNodeID ids.NodeID, requestID uint32, preferredID ids.ID) error {
-	if g.silenced() || g.net == nil || g.msgCreator == nil {
+	if g.silenced("chits") || g.net == nil || g.msgCreator == nil {
 		return nil
 	}
 

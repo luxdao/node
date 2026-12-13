@@ -1404,21 +1404,17 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 		//     constants.PrimaryNetworkID (ids.Empty), NOT their individual chain ID.
 		//   - a sovereign L1 uses its OWN validator-set ID (chainParams.ChainID ==
 		//     its EVM chainID), falling back to primary ONLY if that set is empty.
-		networkID := chainParams.ChainID
-		isNative := ids.IsNativeChain(chainParams.ID)
-		if isNative {
-			networkID = constants.PrimaryNetworkID
+		ownNetworkID, networkID := chainNetworkIDs(m.Validators, chainParams)
+		if networkID != ownNetworkID {
+			chainLog.Warn("no validators found for network ID; falling back to primary network validators",
+				log.Stringer("chainID", chainParams.ID),
+				log.Stringer("networkID", ownNetworkID),
+				log.Stringer("fallbackNetworkID", networkID),
+			)
 		}
-		if m.Validators != nil && networkID != constants.PrimaryNetworkID {
-			if m.Validators.Count(networkID) == 0 {
-				chainLog.Warn("no validators found for network ID; falling back to primary network validators",
-					log.Stringer("chainID", chainParams.ID),
-					log.Stringer("networkID", networkID),
-					log.Stringer("fallbackNetworkID", constants.PrimaryNetworkID),
-				)
-				networkID = constants.PrimaryNetworkID
-			}
-		}
+		// The ingress/egress gate reads the chain's OWN set and applies the same primary
+		// fallback at every lookup, so a set that loads after this build is enforced.
+		members := roster{set: m.Validators, networkID: ownNetworkID}
 
 		// engineVM is the VM the consensus engine, the WaitForEvent bridge, the
 		// block handler, and HTTP registration all use. For a wrapped chain it is
@@ -1603,7 +1599,7 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 		chainLog.Info("[CONSENSUS DEBUG] Creating consensus engine for chain",
 			log.Stringer("chainID", chainParams.ID),
 			log.Stringer("chainParams.ChainID", chainParams.ChainID),
-			log.Bool("isNativeChain", isNative),
+			log.Bool("isNativeChain", ids.IsNativeChain(chainParams.ID)),
 			log.Stringer("networkIDForValidators", networkID),
 			log.Stringer("PrimaryNetworkID", constants.PrimaryNetworkID),
 		)
@@ -1621,9 +1617,7 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 		// followers finalize on the cert). Without a verifier a K>1 engine refuses
 		// to Start; without the gossiper Mode() reports degraded and value-DEX is
 		// refused. For K==1 these stay nil (no quorum, no signatures).
-		members := roster{set: m.Validators, networkID: networkID}
-		gossiper := &networkGossiper{net: m.Net, msgCreator: m.MsgCreator, networkID: networkID, log: chainLog,
-			mayPropose: func() bool { return members.admits(m.NodeID) }}
+		gossiper := newNetworkGossiper(m.Net, m.MsgCreator, networkID, chainLog, members, m.NodeID)
 		// catchup is the behind-follower self-heal wire. The engine signals through
 		// it (chain.Catchup) when a gossiped child references a parent we lack; it
 		// routes to the blockHandler's GetAncestors transport. The handler wraps the
@@ -1885,8 +1879,7 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 		// vote before tallying it. Passing it here tells the handler that an inbound
 		// unsigned Chits can never become a counted vote on this chain, so it must
 		// not be converted into one (nova_poll.go).
-		bh := newBlockHandler(blockBuilder, engineVM, chainLog, consensusEngine, m.Net, m.MsgCreator, chainParams.ID, networkID, beacons, m.NodeID, expectsStakedBeacons, consensusParams.K > 1)
-		bh.members = members
+		bh := newBlockHandler(blockBuilder, engineVM, chainLog, consensusEngine, m.Net, m.MsgCreator, chainParams.ID, networkID, beacons, m.NodeID, expectsStakedBeacons, consensusParams.K > 1, members)
 		// Gate this native chain's bootstrap frontier-TRUST on the P-chain having finished its
 		// initial sync, so the staked beacon set (and thus the stake-majority floor denominator)
 		// is the TRUE full validator set, not a partial mid-replay set. Wired ONLY for native
@@ -3192,6 +3185,9 @@ type blockHandler struct {
 	// bucket per peer outside it. Both zero-valued make a handler that admits all.
 	members roster
 	strikes strikeBook
+	asks    askBook
+	// memberWas is the membership observe last saw; only observe touches it.
+	memberKnown, memberWas bool
 
 	servingMu    sync.Mutex
 	servingPeers set.Set[ids.NodeID]
@@ -3406,8 +3402,9 @@ type contextRequest struct {
 // CONSTRUCTOR parameter, not a field set afterwards, because its zero value is
 // the permissive K==1 legacy path: a site that forgot to state it would silently
 // resurrect the unsigned-Chits-to-Vote braid on a quorum chain.
-func newBlockHandler(vm consensuschain.BlockBuilder, connector chain.ChainVM, logger log.Logger, engine *consensuschain.Runtime, net mesh.Network, msgCreator message.OutboundMsgBuilder, chainID ids.ID, networkID ids.ID, beacons validators.Manager, selfNodeID ids.NodeID, expectsStakedBeacons bool, signedVotesRequired bool) *blockHandler {
+func newBlockHandler(vm consensuschain.BlockBuilder, connector chain.ChainVM, logger log.Logger, engine *consensuschain.Runtime, net mesh.Network, msgCreator message.OutboundMsgBuilder, chainID ids.ID, networkID ids.ID, beacons validators.Manager, selfNodeID ids.NodeID, expectsStakedBeacons bool, signedVotesRequired bool, members roster) *blockHandler {
 	return &blockHandler{
+		members:              members,
 		vm:                   vm,
 		connector:            connector,
 		logger:               logger,
@@ -3793,6 +3790,7 @@ func (b *blockHandler) requestContext(ctx context.Context, nodeID ids.NodeID, bl
 		return
 	}
 
+	b.asks.note(nodeSet, requestID)
 	sentTo := b.net.Send(msg, nodeSet, b.networkID, 0)
 	if sentTo.Len() == 0 {
 		// GetAncestors reached ZERO peers: the node holds a verified cert for a block it
@@ -4674,6 +4672,7 @@ func (b *blockHandler) pollFrontierOnce(ctx context.Context) {
 		b.logger.Warn("frontier poll: failed to build GetAcceptedFrontier", log.Err(err))
 		return
 	}
+	b.asks.note(sample, requestID)
 	sentTo := b.net.Send(msg, sample, b.networkID, 0)
 	b.logger.Info("frontier poll sent",
 		log.Uint32("requestID", requestID),
@@ -5203,7 +5202,7 @@ func (b *blockHandler) Stop(ctx context.Context) {
 func (b *blockHandler) HandleInbound(ctx context.Context, msg handler.Message) error {
 	// The one door for peer-originated proposals, queries and votes: a sender outside
 	// the validator set is refused here, before any of the cases below runs.
-	if !b.admit(msg.NodeID, msg.Op, msg.Message) {
+	if !b.admit(msg.NodeID, msg.RequestID, msg.Op, msg.Message) {
 		return nil
 	}
 	// Dispatch based on Op type
@@ -5560,11 +5559,28 @@ type networkGossiper struct {
 	// check lives here once: a node with no stake sends none, whatever its engine
 	// built or signed. nil admits (tests, and a handler with no validator manager).
 	mayPropose func() bool
+	silent     gatomic.Uint64
 }
 
-// silenced reports whether this node must stay quiet: it holds no stake.
-func (g *networkGossiper) silenced() bool {
-	return g.mayPropose != nil && !g.mayPropose()
+// silenced reports whether this node must stay quiet: it holds no stake. what names
+// the message that did not leave, so a node that stops speaking says so.
+func (g *networkGossiper) silenced(what string) bool {
+	if g.mayPropose == nil || g.mayPropose() {
+		return false
+	}
+	if n, loud := catchupSample(&g.silent); loud && g.log != nil {
+		g.log.Warn("quorum: message NOT sent — this node holds no stake in the validator set",
+			log.String("message", what),
+			log.Uint64("count", n))
+	}
+	return true
+}
+
+// newNetworkGossiper is the only constructor: the egress gate is bound to the same
+// roster the ingress gate reads, so one cannot be wired without the other.
+func newNetworkGossiper(net mesh.Network, mc message.OutboundMsgBuilder, networkID ids.ID, logger log.Logger, members roster, self ids.NodeID) *networkGossiper {
+	return &networkGossiper{net: net, msgCreator: mc, networkID: networkID, log: logger,
+		mayPropose: func() bool { return members.admits(self) }}
 }
 
 // Compile-time check that networkGossiper implements Gossiper
@@ -5584,7 +5600,7 @@ var _ consensuschain.QuorumGossiper = (*networkGossiper)(nil)
 // collects α distinct signed votes can assemble + gossip the cert, so finality
 // no longer hinges on one node's inbound Chits.
 func (g *networkGossiper) BroadcastVote(chainID ids.ID, networkID ids.ID, blockID ids.ID, voteBytes []byte) int {
-	if g.silenced() {
+	if g.silenced("vote") {
 		return 0
 	}
 	// Every return of 0 here is a vote that never left this node. Said silently
@@ -5648,7 +5664,7 @@ func (g *networkGossiper) GossipCert(chainID ids.ID, networkID ids.ID, blockID i
 
 // GossipPut broadcasts a Put message with block data to validators.
 func (g *networkGossiper) GossipPut(chainID ids.ID, networkID ids.ID, blockData []byte) int {
-	if g.silenced() {
+	if g.silenced("proposal") {
 		return 0
 	}
 	if g.net == nil || g.msgCreator == nil {
@@ -5670,7 +5686,7 @@ func (g *networkGossiper) GossipPut(chainID ids.ID, networkID ids.ID, blockData 
 // SendPullQuery sends a PullQuery (blockID only) to validators requesting votes.
 // Prefer SendPushQuery when block bytes are available for immediate peer verification.
 func (g *networkGossiper) SendPullQuery(chainID ids.ID, networkID ids.ID, blockID ids.ID, validators []ids.NodeID) int {
-	if g.silenced() {
+	if g.silenced("pull query") {
 		return 0
 	}
 	if g.net == nil || g.msgCreator == nil {
@@ -5697,7 +5713,7 @@ func (g *networkGossiper) SendPullQuery(chainID ids.ID, networkID ids.ID, blockI
 // PushQuery includes the block data so peers can immediately verify and vote,
 // unlike PullQuery which only sends the blockID requiring a separate fetch.
 func (g *networkGossiper) SendPushQuery(chainID ids.ID, networkID ids.ID, blockData []byte, validators []ids.NodeID) int {
-	if g.silenced() {
+	if g.silenced("push query") {
 		return 0
 	}
 	if g.net == nil || g.msgCreator == nil {

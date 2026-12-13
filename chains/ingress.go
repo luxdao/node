@@ -31,26 +31,49 @@ import (
 
 	"golang.org/x/time/rate"
 
+	consensuschain "github.com/luxfi/consensus/engine/chain"
+
 	"github.com/luxfi/consensus/networking/handler"
+	"github.com/luxfi/constants"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/log"
+	"github.com/luxfi/math/set"
 	"github.com/luxfi/validators"
 )
 
-// roster is the current validator set of one network, as the engine reads it.
+// roster is the current validator set of one chain's network, as the engine reads it.
 // The zero value (no manager) admits everyone.
+//
+// networkID is the chain's OWN validator-set id. A sovereign L1 whose set is empty
+// is read under the primary network instead, the same fallback buildChain gives its
+// engine, but decided at every lookup rather than once at build: an L1 whose set
+// loads after the chain is built (restart ordering) is enforced under its own set the
+// moment it exists, and an L1-only validator is never judged against the primary set
+// once its own is known.
 type roster struct {
 	set       validators.Manager
 	networkID ids.ID
 }
 
+// resolve names the set in force now.
+func (r roster) resolve() ids.ID {
+	if r.networkID != constants.PrimaryNetworkID && r.set.Count(r.networkID) == 0 {
+		return constants.PrimaryNetworkID
+	}
+	return r.networkID
+}
+
 // admits reports whether nodeID may take part in consensus on this network. True
-// when no set is wired or the set is still empty (see the file comment).
+// when no set is wired or the set in force is still empty (see the file comment).
 func (r roster) admits(nodeID ids.NodeID) bool {
-	if r.set == nil || r.set.Count(r.networkID) == 0 {
+	if r.set == nil {
 		return true
 	}
-	return r.set.GetLight(r.networkID, nodeID) > 0
+	net := r.resolve()
+	if r.set.Count(net) == 0 {
+		return true
+	}
+	return r.set.GetLight(net, nodeID) > 0
 }
 
 const (
@@ -61,18 +84,27 @@ const (
 	// strikeCost is what one refused proposal or vote costs the peer. Eight in a
 	// burst empties the bucket; sync requests then wait on the refill.
 	strikeCost = 8
-	// maxStrikePeers bounds the book. A non-validator past it is refused sync
-	// service rather than remembered: the book must not become the memory a flood
-	// of fresh ids can spend.
+	// maxStrikePeers bounds the book. At the bound the least recently seen peer is
+	// evicted to make room, so the book is a cache of recent offenders and never a
+	// reason to refuse a newcomer.
 	maxStrikePeers = 1024
+	// askTTL is how long a request this node sent stays answerable.
+	askTTL = time.Minute
+	// maxAsks bounds the ask book.
+	maxAsks = 4096
 )
+
+type strikeEntry struct {
+	lim  *rate.Limiter
+	seen time.Time
+}
 
 // strikeBook holds one token bucket per non-validator peer. Validators never
 // appear in it. golang.org/x/time/rate is the limiter mesh/throttling uses for
 // bandwidth and connections.
 type strikeBook struct {
 	mu    sync.Mutex
-	peers map[ids.NodeID]*rate.Limiter
+	peers map[ids.NodeID]*strikeEntry
 	now   func() time.Time // nil: time.Now
 }
 
@@ -83,20 +115,31 @@ func (s *strikeBook) clock() time.Time {
 	return time.Now()
 }
 
-// limiter returns nodeID's bucket, or nil when the book is full. Caller holds mu.
-func (s *strikeBook) limiter(nodeID ids.NodeID) *rate.Limiter {
-	if l, ok := s.peers[nodeID]; ok {
-		return l
+// limiter returns nodeID's bucket, evicting the least recently seen peer when the
+// book is full. Caller holds mu. A message handled after forget re-creates its
+// entry; eviction, not forget, is what bounds the book.
+func (s *strikeBook) limiter(nodeID ids.NodeID, now time.Time) *rate.Limiter {
+	if e, ok := s.peers[nodeID]; ok {
+		e.seen = now
+		return e.lim
 	}
 	if s.peers == nil {
-		s.peers = make(map[ids.NodeID]*rate.Limiter)
+		s.peers = make(map[ids.NodeID]*strikeEntry)
 	}
 	if len(s.peers) >= maxStrikePeers {
-		return nil
+		var oldest ids.NodeID
+		var at time.Time
+		first := true
+		for id, e := range s.peers {
+			if first || e.seen.Before(at) {
+				oldest, at, first = id, e.seen, false
+			}
+		}
+		delete(s.peers, oldest)
 	}
-	l := rate.NewLimiter(rate.Limit(strikeRefill), strikeBurst)
-	s.peers[nodeID] = l
-	return l
+	e := &strikeEntry{lim: rate.NewLimiter(rate.Limit(strikeRefill), strikeBurst), seen: now}
+	s.peers[nodeID] = e
+	return e.lim
 }
 
 // strike charges nodeID for one refused proposal or vote. The debt is capped at
@@ -104,11 +147,8 @@ func (s *strikeBook) limiter(nodeID ids.NodeID) *rate.Limiter {
 func (s *strikeBook) strike(nodeID ids.NodeID) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	l := s.limiter(nodeID)
-	if l == nil {
-		return
-	}
 	now := s.clock()
+	l := s.limiter(nodeID, now)
 	if l.TokensAt(now) > -strikeBurst {
 		l.ReserveN(now, strikeCost)
 	}
@@ -118,8 +158,8 @@ func (s *strikeBook) strike(nodeID ids.NodeID) {
 func (s *strikeBook) allow(nodeID ids.NodeID) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	l := s.limiter(nodeID)
-	return l != nil && l.AllowN(s.clock(), 1)
+	now := s.clock()
+	return s.limiter(nodeID, now).AllowN(now, 1)
 }
 
 func (s *strikeBook) forget(nodeID ids.NodeID) {
@@ -128,37 +168,100 @@ func (s *strikeBook) forget(nodeID ids.NodeID) {
 	s.mu.Unlock()
 }
 
+// askKey names one request this node sent to one peer.
+type askKey struct {
+	peer ids.NodeID
+	req  uint32
+}
+
+// askBook remembers the requests this node sent, so a REPLY (Ancestors, frontier)
+// from a peer outside the validator set is processed only if this node asked that
+// peer under that request id. Validators' replies never consult it.
+type askBook struct {
+	mu   sync.Mutex
+	sent map[askKey]time.Time
+	now  func() time.Time // nil: time.Now
+}
+
+func (a *askBook) clock() time.Time {
+	if a.now != nil {
+		return a.now()
+	}
+	return time.Now()
+}
+
+// note records that requestID went to every peer in peers.
+func (a *askBook) note(peers set.Set[ids.NodeID], requestID uint32) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	now := a.clock()
+	if a.sent == nil {
+		a.sent = make(map[askKey]time.Time)
+	}
+	if len(a.sent)+peers.Len() > maxAsks {
+		for k, at := range a.sent {
+			if now.Sub(at) > askTTL {
+				delete(a.sent, k)
+			}
+		}
+	}
+	for _, p := range peers.List() {
+		if len(a.sent) >= maxAsks {
+			return
+		}
+		a.sent[askKey{p, requestID}] = now
+	}
+}
+
+// asked reports whether requestID was sent to peer within askTTL.
+func (a *askBook) asked(peer ids.NodeID, requestID uint32) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	at, ok := a.sent[askKey{peer, requestID}]
+	return ok && a.clock().Sub(at) <= askTTL
+}
+
 // part is what an inbound message asks of this node.
 type part uint8
 
 const (
-	// partOther is a reply to something this node asked, or anything outside
-	// consensus. Never gated here: replies are correlated by request id downstream.
+	// partOther is anything outside consensus, or a reply already correlated
+	// downstream (Accepted, state-summary rounds). Never gated here.
 	partOther part = iota
 	// partSpeak is a proposal, a query or a vote: a validator act.
 	partSpeak
 	// partRead only reads this node (serves blocks, summaries, certs).
 	partRead
+	// partReply answers a request this node sent. A non-validator's is processed
+	// only if this node asked it, under that id.
+	partReply
 )
 
-// partOf classifies an inbound message. payload is consulted only for Gossip,
-// whose envelope says whether it carries a vote, a cert or a plain block.
-func partOf(op handler.Op, payload []byte) part {
+// partOf classifies an inbound message. payload and quorum are consulted only for
+// Gossip, whose envelope says whether it carries a vote, a cert or a plain block:
+// a cert is a read only when the engine is in quorum-finality mode, the one mode
+// that routes it to certificate verification instead of block parsing.
+func partOf(op handler.Op, payload []byte, quorum bool) part {
 	switch op {
 	case handler.Put, handler.PushQuery, handler.PullQuery, handler.Vote:
 		return partSpeak
 	case handler.Gossip:
-		// A cert proves itself against stake and is how a follower finalizes, so an
-		// archive may relay one. A vote or a plain block is a validator act.
-		if kind, _, _, err := decodeQuorumGossip(payload); err == nil && kind == quorumKindCert {
+		if kind, _, _, err := decodeQuorumGossip(payload); quorum && err == nil && kind == quorumKindCert {
 			return partRead
 		}
 		return partSpeak
 	case handler.GetAcceptedFrontier, handler.GetAccepted, handler.GetContext,
 		handler.GetStateSummaryFrontier, handler.GetAcceptedStateSummary:
 		return partRead
+	case handler.Context, handler.AcceptedFrontier:
+		return partReply
 	}
 	return partOther
+}
+
+// quorumMode reports whether this chain's engine routes gossiped votes and certs.
+func (b *blockHandler) quorumMode() bool {
+	return b.engine != nil && b.engine.Mode() == consensuschain.ModeQuorumFinality
 }
 
 // admit decides, at the cheapest point that knows the sender and the op, whether
@@ -166,13 +269,18 @@ func partOf(op handler.Op, payload []byte) part {
 // decode and chain lookup in the router, one set lookup and one bucket operation
 // here. It is never parsed as a block, never VM-verified, never tracked, never
 // handed to the engine, never answered.
-func (b *blockHandler) admit(nodeID ids.NodeID, op handler.Op, payload []byte) bool {
-	p := partOf(op, payload)
+func (b *blockHandler) admit(nodeID ids.NodeID, requestID uint32, op handler.Op, payload []byte) bool {
+	p := partOf(op, payload, b.quorumMode())
 	if p == partOther || b.members.admits(nodeID) {
 		return true
 	}
-	if p == partRead {
+	switch p {
+	case partRead:
 		return b.strikes.allow(nodeID)
+	case partReply:
+		if b.asks.asked(nodeID, requestID) {
+			return true
+		}
 	}
 	b.strikes.strike(nodeID)
 	if n, loud := catchupSample(&b.diag.speakRefused); loud {
@@ -187,4 +295,20 @@ func (b *blockHandler) admit(nodeID ids.NodeID, op handler.Op, payload []byte) b
 // isValidator reports whether this node is in its chain's current validator set.
 func (b *blockHandler) isValidator() bool {
 	return b.members.admits(b.selfNodeID)
+}
+
+// chainNetworkIDs names the validator set a chain is read under. own is the chain's
+// own set (the primary network for native chains, its validator-set id for a
+// sovereign L1); effective is own, or the primary network when an L1's set is empty
+// at build time.
+func chainNetworkIDs(vdrs validators.Manager, chainParams ChainParameters) (own, effective ids.ID) {
+	own = chainParams.ChainID
+	if ids.IsNativeChain(chainParams.ID) {
+		own = constants.PrimaryNetworkID
+	}
+	effective = own
+	if vdrs != nil && own != constants.PrimaryNetworkID && vdrs.Count(own) == 0 {
+		effective = constants.PrimaryNetworkID
+	}
+	return own, effective
 }

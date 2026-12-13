@@ -113,9 +113,8 @@ func TestSeatsIgnoreNonValidatorBlocks(t *testing.T) {
 	vm := &tipVM{tip: ids.GenerateTestID()}
 	net := &sendRecorder{}
 	mb := &chitsBuilder{}
-	bh := newBlockHandler(vm, nil, log.Noop(), nil, net, mb, ids.Empty, networkID, mgr, seats[0], true, true)
+	bh := newBlockHandler(vm, nil, log.Noop(), nil, net, mb, ids.Empty, networkID, mgr, seats[0], true, true, roster{set: mgr, networkID: networkID})
 
-	bh.members = roster{set: mgr, networkID: networkID}
 	ctx := context.Background()
 	deadline := time.Now().Add(time.Second)
 	_ = deadline

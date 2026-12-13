@@ -65,6 +65,7 @@ func TestBlockHandlerConnectedWithVersionDeliversRealVersion(t *testing.T) {
 		ids.NodeID{}, // selfNodeID
 		false,        // expectsStakedBeacons
 		true,         // signedVotesRequired
+		roster{},     // members
 	)
 
 	nodeID := ids.GenerateTestNodeID()
@@ -89,7 +90,7 @@ func TestBlockHandlerConnectedDedupsButStillCarriesVersion(t *testing.T) {
 	require := require.New(t)
 
 	rc := &recordingConnector{}
-	bh := newBlockHandler(nil, rc, log.Noop(), nil, nil, nil, ids.Empty, ids.Empty, nil, ids.NodeID{}, false, true)
+	bh := newBlockHandler(nil, rc, log.Noop(), nil, nil, nil, ids.Empty, ids.Empty, nil, ids.NodeID{}, false, true, roster{})
 
 	nodeID := ids.GenerateTestNodeID()
 	peerVersion := &version.Application{Name: "lux", Major: 1, Minor: 36, Patch: 27}

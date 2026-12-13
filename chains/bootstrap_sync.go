@@ -836,6 +836,7 @@ func (b *blockHandler) collectFrontierReplies(ctx context.Context, connected []i
 	}
 	sample := set.NewSet[ids.NodeID](len(connected))
 	sample.Add(connected...)
+	b.asks.note(sample, requestID)
 	b.net.Send(msg, sample, b.networkID, 0)
 
 	replies := make([]BeaconReply, 0, len(connected))
@@ -1037,6 +1038,7 @@ func (b *blockHandler) fetchBootstrapAncestors(ctx context.Context, blockID ids.
 	if err != nil {
 		return nil, err
 	}
+	b.asks.note(sample, requestID)
 	b.net.Send(msg, sample, b.networkID, 0)
 
 	deadline := time.After(bootstrapAncestorsTimeout)

@@ -12,6 +12,7 @@ package chains
 import (
 	"context"
 	"encoding/binary"
+	validators "github.com/luxfi/validators"
 	"testing"
 	"time"
 
@@ -207,5 +208,30 @@ func TestCatchupCountsAnUnparsableBlock(t *testing.T) {
 
 	if got := b.diag.blockUnparsed.Load(); got != 1 {
 		t.Errorf("blockUnparsed = %d, want 1 — an entry that did not parse must be counted where it is dropped", got)
+	}
+}
+
+// TestObserveReportsMembershipAndRefusals: a node that stopped proposing and voting
+// because it holds no stake, and the proposals it refused from strangers, are visible
+// on a scrape.
+func TestObserveReportsMembershipAndRefusals(t *testing.T) {
+	netID := ids.GenerateTestID()
+	vdrs := validators.NewManager()
+	if err := vdrs.AddStaker(netID, ids.GenerateTestNodeID(), nil, ids.GenerateTestID(), 1); err != nil {
+		t.Fatal(err)
+	}
+	b := &blockHandler{members: roster{set: vdrs, networkID: netID}, selfNodeID: ids.GenerateTestNodeID()}
+	b.diag.speakRefused.Store(7)
+
+	if got := sample(t, b, "validator"); got[""] != 0 {
+		t.Errorf("validator = %v for a node outside the set, want 0", got[""])
+	}
+	if got := sample(t, b, "catchup_outcomes"); got["speak_refused"] != 7 {
+		t.Errorf("speak_refused = %v, want 7", got["speak_refused"])
+	}
+	in := &blockHandler{members: roster{set: vdrs, networkID: netID}, selfNodeID: ids.GenerateTestNodeID()}
+	_ = vdrs.AddStaker(netID, in.selfNodeID, nil, ids.GenerateTestID(), 1)
+	if got := sample(t, in, "validator"); got[""] != 1 {
+		t.Errorf("validator = %v for a node in the set, want 1", got[""])
 	}
 }

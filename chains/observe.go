@@ -7,6 +7,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/luxfi/log"
 	"github.com/luxfi/metric"
 )
 
@@ -47,6 +48,9 @@ func (b *blockHandler) observe(ctx context.Context, m metric.Metrics) {
 	unparsed := m.NewGauge("blocks_unparsed",
 		"blocks received that did not parse, cumulative since start; a rise means blocks are being dropped")
 
+	member := m.NewGauge("validator",
+		"1 while this node is in the chain's current validator set (it proposes and votes), 0 while it is not (it follows only)")
+
 	// Cumulative since start, so a rise means the arm was taken. The names are the
 	// question each answers: did we ask, were we served, did a reply arrive, and
 	// what did the frontier decide.
@@ -57,6 +61,7 @@ func (b *blockHandler) observe(ctx context.Context, m metric.Metrics) {
 		name string
 		read func() uint64
 	}{
+		{"speak_refused", b.diag.speakRefused.Load},
 		{"no_wire", b.diag.noWire.Load},
 		{"deduped", b.diag.dedup.Load},
 		{"expired", b.diag.reaped.Load},
@@ -94,6 +99,20 @@ func (b *blockHandler) observe(ctx context.Context, m metric.Metrics) {
 		}
 
 		unparsed.Set(float64(b.diag.blockUnparsed.Load()))
+
+		in := b.isValidator()
+		if in {
+			member.Set(1)
+		} else {
+			member.Set(0)
+		}
+		// One line per flip, either direction: a node that stops proposing and voting,
+		// or starts, says so once.
+		if b.memberKnown && in != b.memberWas {
+			b.logger.Warn("this node's validator-set membership changed",
+				log.Bool("validator", in), log.Stringer("nodeID", b.selfNodeID))
+		}
+		b.memberKnown, b.memberWas = true, in
 
 		if b.bsActive.Load() {
 			syncing.Set(1)

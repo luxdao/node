@@ -38,7 +38,7 @@ func TestHandlerLinesNameTheirChain(t *testing.T) {
 	logger, buf := capture()
 	chainID := ids.GenerateTestID()
 
-	bh := newBlockHandler(nil, nil, speaksFor(logger, chainID), nil, nil, nil, chainID, ids.Empty, nil, ids.NodeID{}, false, true)
+	bh := newBlockHandler(nil, nil, speaksFor(logger, chainID), nil, nil, nil, chainID, ids.Empty, nil, ids.NodeID{}, false, true, roster{})
 	bh.requestContext(context.Background(), ids.NodeID{}, ids.GenerateTestID())
 
 	out := buf.String()
@@ -66,7 +66,7 @@ func TestFrontierLinesNameTheirChain(t *testing.T) {
 	logger, buf := capture()
 	chainID := ids.GenerateTestID()
 
-	bh := newBlockHandler(nil, nil, speaksFor(logger, chainID), nil, noPeers{}, nil, chainID, ids.Empty, nil, ids.NodeID{}, false, true)
+	bh := newBlockHandler(nil, nil, speaksFor(logger, chainID), nil, noPeers{}, nil, chainID, ids.Empty, nil, ids.NodeID{}, false, true, roster{})
 	bh.pollFrontierOnce(context.Background())
 
 	out := buf.String()
@@ -86,7 +86,7 @@ func TestHandlerLinesNameTheOwnChainNotAnother(t *testing.T) {
 	other := ids.GenerateTestID()
 
 	logger, buf := capture()
-	bh := newBlockHandler(nil, nil, speaksFor(logger, mine), nil, nil, nil, mine, ids.Empty, nil, ids.NodeID{}, false, true)
+	bh := newBlockHandler(nil, nil, speaksFor(logger, mine), nil, nil, nil, mine, ids.Empty, nil, ids.NodeID{}, false, true, roster{})
 	bh.requestContext(context.Background(), ids.NodeID{}, ids.GenerateTestID())
 
 	out := buf.String()

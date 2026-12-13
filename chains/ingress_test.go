@@ -16,10 +16,12 @@ import (
 	consensuschain "github.com/luxfi/consensus/engine/chain"
 	"github.com/luxfi/consensus/engine/chain/block"
 	"github.com/luxfi/consensus/networking/handler"
+	"github.com/luxfi/constants"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/log"
 	"github.com/luxfi/math/set"
 	"github.com/luxfi/node/message"
+	"github.com/luxfi/node/proto/p2p"
 	validators "github.com/luxfi/validators"
 )
 
@@ -61,6 +63,9 @@ func (m *ingressMsg) AcceptedFrontier(_ ids.ID, _ uint32, id ids.ID) (message.Ou
 	return nil, nil
 }
 
+func (*ingressMsg) GetAncestors(ids.ID, uint32, time.Duration, ids.ID, p2p.EngineType) (message.OutboundMessage, error) {
+	return nil, nil
+}
 func (*ingressMsg) Put(ids.ID, uint32, []byte) (message.OutboundMessage, error) { return nil, nil }
 func (*ingressMsg) PushQuery(ids.ID, uint32, time.Duration, []byte, uint64) (message.OutboundMessage, error) {
 	return nil, nil
@@ -120,6 +125,8 @@ func newIngressFixture(t *testing.T, selfValidator bool) *ingressFixture {
 		VM:           f.vm,
 		Params:       &p,
 		VoteVerifier: newBLSVoteVerifier(state, netID),
+		StakeSource:  newValidatorStakeSource(state, netID),
+		Gossiper:     newNetworkGossiper(&pollStubNet{}, &ingressMsg{}, netID, log.NewNoOpLogger(), roster{}, selfID),
 	}
 	f.rt = consensuschain.NewRuntime(cfg)
 	if err := f.rt.Start(context.Background(), true); err != nil {
@@ -193,7 +200,7 @@ func TestSeatDropsNonValidatorProposalsAndVotesUnprocessed(t *testing.T) {
 		t.Fatalf("refusals counted = %d, want %d", n, len(f.speakOps()))
 	}
 	// The peer is rate-limited: the bucket those attempts drained no longer serves it.
-	if f.bh.admit(outsider, handler.GetAcceptedFrontier, nil) {
+	if f.bh.admit(outsider, 0, handler.GetAcceptedFrontier, nil) {
 		t.Fatal("a peer that spammed proposals and votes is still served at full rate")
 	}
 }
@@ -226,7 +233,7 @@ func TestNonValidatorServingIsRateLimitedNotRefused(t *testing.T) {
 
 	served := 0
 	for i := 0; i < 10*strikeBurst; i++ {
-		if f.bh.admit(archive, handler.GetContext, nil) {
+		if f.bh.admit(archive, 0, handler.GetContext, nil) {
 			served++
 		}
 	}
@@ -234,22 +241,175 @@ func TestNonValidatorServingIsRateLimitedNotRefused(t *testing.T) {
 		t.Fatalf("a non-validator was served %d requests in one instant, want its bucket of %d", served, strikeBurst)
 	}
 	*f.clock = f.clock.Add(2 * time.Second)
-	if !f.bh.admit(archive, handler.GetContext, nil) {
+	if !f.bh.admit(archive, 0, handler.GetContext, nil) {
 		t.Fatal("the bucket did not refill")
 	}
 	for i := 0; i < 10*strikeBurst; i++ {
-		if !f.bh.admit(f.members[0], handler.GetContext, nil) {
+		if !f.bh.admit(f.members[0], 0, handler.GetContext, nil) {
 			t.Fatal("a validator was rate-limited")
 		}
 	}
 	// A cert may be relayed by an archive; a vote may not.
 	cert := encodeQuorumGossip(quorumKindCert, ids.GenerateTestID(), []byte("cert"))
-	if !f.bh.admit(ids.GenerateTestNodeID(), handler.Gossip, cert) {
-		t.Fatal("a cert relayed by a non-validator was refused")
+	if f.rt.Mode() != consensuschain.ModeQuorumFinality {
+		t.Fatalf("the fixture is not in quorum mode (%d); the cert cases would prove nothing", f.rt.Mode())
 	}
-	// Replies this node asked for are never gated here.
-	if !f.bh.admit(archive, handler.Context, nil) || !f.bh.admit(archive, handler.AcceptedFrontier, nil) {
-		t.Fatal("a reply was gated")
+	if !f.bh.admit(ids.GenerateTestNodeID(), 0, handler.Gossip, cert) {
+		t.Fatal("a cert relayed by a non-validator was refused in quorum mode")
+	}
+	// Outside quorum mode Gossip hands a cert-shaped payload to Put as a block, so it is
+	// a proposal-shaped message and a non-validator may not send it.
+	k1 := &blockHandler{logger: log.NewNoOpLogger(), members: f.bh.members}
+	if k1.admit(ids.GenerateTestNodeID(), 0, handler.Gossip, cert) {
+		t.Fatal("a non-validator's cert-shaped gossip reached Put outside quorum mode")
+	}
+	// Accepted is correlated downstream by its round and is not gated here.
+	if !f.bh.admit(archive, 0, handler.Accepted, nil) {
+		t.Fatal("an Accepted reply was gated")
+	}
+}
+
+// TestUnsolicitedRepliesFromOutsidersAreRefused: a reply (Ancestors, frontier) from a
+// peer outside the validator set is processed only if this node asked that peer under
+// that request id. Anything else is refused unparsed and charged to the peer.
+func TestUnsolicitedRepliesFromOutsidersAreRefused(t *testing.T) {
+	f := newIngressFixture(t, true)
+	ctx := context.Background()
+	outsider := ids.GenerateTestNodeID()
+
+	var u32 [4]byte
+	raw := f.blk.Bytes()
+	u32[3] = byte(len(raw))
+	payload := append(u32[:], raw...)
+	fake := ids.GenerateTestID()
+	for i := 0; i < 200; i++ {
+		_ = f.bh.HandleInbound(ctx, handler.Message{NodeID: outsider, RequestID: 777, Op: handler.Context, Message: payload})
+	}
+	for i := 0; i < 50; i++ {
+		_ = f.bh.HandleInbound(ctx, handler.Message{NodeID: outsider, RequestID: 9, Op: handler.AcceptedFrontier, Message: fake[:]})
+	}
+	time.Sleep(100 * time.Millisecond)
+	parsed, verified, pending, _, sent := f.work()
+	if parsed != 0 || verified != 0 || pending || sent != 0 {
+		t.Fatalf("unsolicited replies did work: parsed=%d verified=%d pending=%v sent=%d", parsed, verified, pending, sent)
+	}
+	if n := f.bh.diag.speakRefused.Load(); n != 250 {
+		t.Fatalf("refusals = %d, want 250", n)
+	}
+
+	// The same reply to a request this node sent that very peer is processed.
+	asked := ids.GenerateTestNodeID()
+	peers := set.NewSet[ids.NodeID](1)
+	peers.Add(asked)
+	f.bh.asks.note(peers, 41)
+	if !f.bh.admit(asked, 41, handler.Context, payload) || !f.bh.admit(asked, 41, handler.AcceptedFrontier, fake[:]) {
+		t.Fatal("a requested reply from a non-validator was refused")
+	}
+	if f.bh.admit(asked, 42, handler.Context, payload) || f.bh.admit(ids.GenerateTestNodeID(), 41, handler.Context, payload) {
+		t.Fatal("a reply under another request id or from another peer was admitted")
+	}
+	// Validators are never asked to prove it.
+	if !f.bh.admit(f.members[0], 0, handler.Context, payload) || !f.bh.admit(f.members[0], 0, handler.AcceptedFrontier, fake[:]) {
+		t.Fatal("a validator's reply was refused")
+	}
+	// An ask expires.
+	later := time.Now().Add(2 * askTTL)
+	f.bh.asks.now = func() time.Time { return later }
+	if f.bh.admit(asked, 41, handler.Context, payload) {
+		t.Fatal("an expired ask still admits a reply")
+	}
+}
+
+// TestStrikeBookIsBoundedAndNeverRefusesANewcomer: the book evicts its least recently
+// seen peer at the cap instead of refusing a fresh one, and an entry recreated after
+// forget (a message handled after Disconnected) cannot grow it past the cap.
+func TestStrikeBookIsBoundedAndNeverRefusesANewcomer(t *testing.T) {
+	var s strikeBook
+	now := time.Unix(1_700_000_000, 0)
+	s.now = func() time.Time { return now }
+	for i := 0; i < 3*maxStrikePeers; i++ {
+		id := ids.GenerateTestNodeID()
+		s.strike(id)
+		s.forget(id)
+		s.strike(id) // the late message re-creating the entry
+		now = now.Add(time.Millisecond)
+	}
+	if len(s.peers) > maxStrikePeers {
+		t.Fatalf("book holds %d peers, cap is %d", len(s.peers), maxStrikePeers)
+	}
+	if !s.allow(ids.GenerateTestNodeID()) {
+		t.Fatal("a fresh non-validator was refused service because the book was full")
+	}
+	if len(s.peers) > maxStrikePeers {
+		t.Fatal("admitting a newcomer grew the book past its cap")
+	}
+}
+
+// TestL1ValidatorIsJudgedByItsOwnSet: an L1 whose set loads after the chain was built
+// is enforced under that set; an L1-only validator is never judged by the primary set
+// once its own exists; and until it exists the primary set applies.
+func TestL1ValidatorIsJudgedByItsOwnSet(t *testing.T) {
+	l1 := ids.GenerateTestID()
+	vdrs := validators.NewManager()
+	primaryVdr, l1Vdr := ids.GenerateTestNodeID(), ids.GenerateTestNodeID()
+	if err := vdrs.AddStaker(constants.PrimaryNetworkID, primaryVdr, nil, ids.GenerateTestID(), 1); err != nil {
+		t.Fatal(err)
+	}
+	r := roster{set: vdrs, networkID: l1}
+
+	if !r.admits(primaryVdr) || r.admits(l1Vdr) {
+		t.Fatal("before the L1 set loads the primary set must apply")
+	}
+	if err := vdrs.AddStaker(l1, l1Vdr, nil, ids.GenerateTestID(), 1); err != nil {
+		t.Fatal(err)
+	}
+	if !r.admits(l1Vdr) {
+		t.Fatal("an L1-only validator was refused after its set loaded")
+	}
+	if r.admits(primaryVdr) {
+		t.Fatal("a primary-only validator was admitted on an L1 with its own set")
+	}
+}
+
+// TestChainNetworkIDs pins which set a chain is read under, native and L1.
+func TestChainNetworkIDs(t *testing.T) {
+	l1 := ids.GenerateTestID()
+	vdrs := validators.NewManager()
+	own, eff := chainNetworkIDs(vdrs, ChainParameters{ID: ids.GenerateTestID(), ChainID: l1})
+	if own != l1 || eff != constants.PrimaryNetworkID {
+		t.Fatalf("empty L1: own=%s effective=%s", own, eff)
+	}
+	if err := vdrs.AddStaker(l1, ids.GenerateTestNodeID(), nil, ids.GenerateTestID(), 1); err != nil {
+		t.Fatal(err)
+	}
+	own, eff = chainNetworkIDs(vdrs, ChainParameters{ID: ids.GenerateTestID(), ChainID: l1})
+	if own != l1 || eff != l1 {
+		t.Fatalf("loaded L1: own=%s effective=%s", own, eff)
+	}
+	own, eff = chainNetworkIDs(vdrs, ChainParameters{ID: constants.PlatformChainID, ChainID: constants.PrimaryNetworkID})
+	if own != constants.PrimaryNetworkID || eff != constants.PrimaryNetworkID {
+		t.Fatalf("native chain: own=%s effective=%s", own, eff)
+	}
+}
+
+// TestGossiperIsBoundToTheRoster: the one constructor ties egress to the same roster
+// the ingress gate reads; a roster that excludes this node silences it, one that
+// includes it does not.
+func TestGossiperIsBoundToTheRoster(t *testing.T) {
+	netID, self := ids.GenerateTestID(), ids.GenerateTestNodeID()
+	vdrs := validators.NewManager()
+	_ = vdrs.AddStaker(netID, ids.GenerateTestNodeID(), nil, ids.GenerateTestID(), 1)
+	out := &pollStubNet{peers: set.Of(ids.GenerateTestNodeID())}
+	g := newNetworkGossiper(out, &ingressMsg{}, netID, log.NewNoOpLogger(), roster{set: vdrs, networkID: netID}, self)
+	if n := g.BroadcastVote(ids.GenerateTestID(), netID, ids.GenerateTestID(), []byte("v")); n != 0 || len(out.gossiped) != 0 {
+		t.Fatal("a gossiper built over a roster that excludes the node still voted")
+	}
+	if g.silent.Load() == 0 {
+		t.Fatal("the silenced vote left no trace")
+	}
+	_ = vdrs.AddStaker(netID, self, nil, ids.GenerateTestID(), 1)
+	if n := g.BroadcastVote(ids.GenerateTestID(), netID, ids.GenerateTestID(), []byte("v")); n == 0 {
+		t.Fatal("the node was silenced after it joined the set")
 	}
 }
 
@@ -265,7 +425,7 @@ func TestEmptyValidatorSetAdmitsEveryone(t *testing.T) {
 	} {
 		b := &blockHandler{logger: log.NewNoOpLogger(), members: r, selfNodeID: stranger}
 		for _, op := range []handler.Op{handler.Put, handler.PushQuery, handler.PullQuery, handler.Vote, handler.Gossip} {
-			if !b.admit(stranger, op, nil) {
+			if !b.admit(stranger, 0, op, nil) {
 				t.Fatalf("%s: op %d refused", name, op)
 			}
 		}
@@ -275,7 +435,7 @@ func TestEmptyValidatorSetAdmitsEveryone(t *testing.T) {
 	}
 	// One validator is enough to enforce.
 	b := &blockHandler{logger: log.NewNoOpLogger(), members: roster{set: populated(t, netID), networkID: netID}}
-	if b.admit(stranger, handler.Put, nil) {
+	if b.admit(stranger, 0, handler.Put, nil) {
 		t.Fatal("a populated set admitted a stranger's block")
 	}
 }
@@ -361,7 +521,7 @@ func TestArchiveFollowsWithoutVoting(t *testing.T) {
 	if sent != 0 {
 		t.Fatalf("an archive sent %d messages while following", sent)
 	}
-	if !f.bh.admit(f.members[0], handler.GetAcceptedFrontier, nil) {
+	if !f.bh.admit(f.members[0], 0, handler.GetAcceptedFrontier, nil) {
 		t.Fatal("an archive refused a validator's sync request")
 	}
 }
@@ -440,5 +600,29 @@ func TestChitsAndFrontierReportTheFinalizedTip(t *testing.T) {
 	}
 	if mc.frontier[0] != finalized.ID() {
 		t.Fatalf("frontier reply named %s, want the finalized tip %s", mc.frontier[0], finalized.ID())
+	}
+}
+
+// TestRequestedReplyFromANonValidatorIsAdmitted: a catch-up request this node sends
+// (requestContext) is remembered, so the Ancestors reply from a non-validator archive
+// that was asked is processed, and the same reply from one that was not is refused.
+func TestRequestedReplyFromANonValidatorIsAdmitted(t *testing.T) {
+	f := newIngressFixture(t, true)
+	f.bh.pendingContext = make(map[ids.ID]contextRequest)
+	archive := ids.GenerateTestNodeID()
+	want := ids.GenerateTestID()
+	f.bh.requestContext(context.Background(), archive, want)
+
+	f.bh.contextRequestMu.Lock()
+	req, ok := f.bh.pendingContext[want]
+	f.bh.contextRequestMu.Unlock()
+	if !ok {
+		t.Fatal("requestContext recorded no pending request")
+	}
+	if !f.bh.admit(archive, req.requestID, handler.Context, []byte{0, 0, 0, 1, 0}) {
+		t.Fatal("the archive's reply to our own request was refused")
+	}
+	if f.bh.admit(ids.GenerateTestNodeID(), req.requestID, handler.Context, []byte{0, 0, 0, 1, 0}) {
+		t.Fatal("a reply to our request from a peer we never asked was admitted")
 	}
 }
