@@ -354,6 +354,10 @@ func verifyAddPermissionlessValidatorTx(
 		)
 	}
 
+	if err := verifyDerivedStake(backend.Config, backend.Runtime.NetworkID, currentTimestamp, tx); err != nil {
+		return err
+	}
+
 	if tx.Chain() != constants.PrimaryNetworkID {
 		if err := verifyChainValidatorPrimaryNetworkRequirements(chainState, tx.Validator()); err != nil {
 			return err

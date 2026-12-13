@@ -29,7 +29,7 @@ func fixed(k *staking.KMSStakingKeys) kmsKeys {
 }
 
 func TestLoadGrandfather(t *testing.T) {
-	const netID = 1
+	const netID = 7
 	staker, err := staking.NewTLSCert()
 	require.NoError(t, err)
 	other, err := staking.NewTLSCert()
@@ -192,4 +192,73 @@ func TestLoadStakingMLDSA_FromKMS(t *testing.T) {
 	_, got, _, _, err := loadStakingMLDSA(v, fixed(kms))
 	require.NoError(t, err)
 	require.NotEqual(t, key.PublicKey.Bytes(), got)
+}
+
+// H4: on a network whose rules compile in a roster digest, the node runs that
+// roster or does not start; no flag moves the pin.
+func TestLoadRosterCompiledDigest(t *testing.T) {
+	const netID = 7
+	staker, err := staking.NewTLSCert()
+	require.NoError(t, err)
+	key, err := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
+	require.NoError(t, err)
+	pub := key.PublicKey.Bytes()
+	b, err := binding.Sign(netID, [32]byte{}, staker.PrivateKey.(crypto.Signer), staker.Leaf.Raw, pub, 1000)
+	require.NoError(t, err)
+	raw, err := json.Marshal([]binding.Binding{*b})
+	require.NoError(t, err)
+	roster, err := binding.NewRoster(netID, []binding.Binding{*b})
+	require.NoError(t, err)
+	d := roster.Digest()
+	compiled := func(id uint32) ([32]byte, bool) { return d, id == netID }
+	elsewhere := func(id uint32) ([32]byte, bool) { return [32]byte{1}, id == netID }
+	supplied := fixed(&staking.KMSStakingKeys{PQBindings: string(raw)})
+	hexd := hex.EncodeToString(d[:])
+
+	t.Run("the compiled roster loads with no flag", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), nil)
+		require.NoError(t, err)
+		r, err := loadRoster(v, netID, compiled, supplied, staker.Leaf, pub)
+		require.NoError(t, err)
+		require.Equal(t, 1, r.Len())
+	})
+	t.Run("no roster at all is refused", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), nil)
+		require.NoError(t, err)
+		_, err = loadRoster(v, netID, compiled, nil, staker.Leaf, pub)
+		require.ErrorContains(t, err, "requires the genesis roster")
+	})
+	t.Run("a roster other than the compiled one is refused", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), nil)
+		require.NoError(t, err)
+		_, err = loadRoster(v, netID, elsewhere, supplied, staker.Leaf, pub)
+		require.ErrorContains(t, err, "not the pinned")
+	})
+	t.Run("a flag cannot pin another digest", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), []string{"--" + StakingGrandfatherDigestKey + "=" + strings.Repeat("00", 32)})
+		require.NoError(t, err)
+		_, err = loadRoster(v, netID, compiled, supplied, staker.Leaf, pub)
+		require.ErrorContains(t, err, "compiled into this network's rules")
+	})
+	t.Run("a flag that agrees is harmless", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), []string{"--" + StakingGrandfatherDigestKey + "=" + strings.ToUpper(hexd)})
+		require.NoError(t, err)
+		_, err = loadRoster(v, netID, compiled, supplied, staker.Leaf, pub)
+		require.NoError(t, err)
+	})
+	t.Run("another network keeps its own rules", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), nil)
+		require.NoError(t, err)
+		r, err := loadRoster(v, netID+1, compiled, nil, staker.Leaf, pub)
+		require.NoError(t, err)
+		require.Nil(t, r)
+	})
+	t.Run("mainnet and testnet have a compiled pin", func(t *testing.T) {
+		for _, id := range []uint32{1, 2} {
+			v, err := BuildViper(BuildFlagSet(), nil)
+			require.NoError(t, err)
+			_, err = loadGrandfather(v, id, nil, staker.Leaf, pub)
+			require.ErrorContains(t, err, "requires the genesis roster", "network %d", id)
+		}
+	})
 }

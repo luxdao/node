@@ -63,6 +63,7 @@ import (
 	"github.com/luxfi/node/vms"
 	"github.com/luxfi/node/vms/platformvm"
 	platformvmgenesis "github.com/luxfi/node/vms/platformvm/genesis"
+	"github.com/luxfi/node/vms/platformvm/pqkey"
 	"github.com/luxfi/node/vms/platformvm/stakingparams"
 	"github.com/luxfi/node/vms/rpcchainvm/runtime"
 	"github.com/luxfi/node/vms/txs/auth"
@@ -1578,6 +1579,13 @@ func (n *Node) initVMs() error {
 	}
 	n.Log.Info("initializing VMs")
 
+	// The P-chain judges blocks by the roster compiled into its rules for this
+	// network, never by whatever the node was configured with.
+	roster, err := pqkey.Pinned(n.Config.NetworkID, n.Config.StakingConfig.Grandfather)
+	if err != nil {
+		return fmt.Errorf("genesis roster: %w", err)
+	}
+
 	vdrs := n.vdrs
 
 	// Strict-PQ bootstrap escape hatch: the genesis-funded P-chain
@@ -1604,7 +1612,7 @@ func (n *Node) initVMs() error {
 	}
 
 	// Register the VMs that Lux supports
-	err := errors.Join(
+	err = errors.Join(
 		n.VMManager.RegisterFactory(context.Background(), constants.PlatformVMID, &platformvm.Factory{
 			Internal: platformconfig.Internal{
 				Chains:                 n.chainManager,
@@ -1627,7 +1635,7 @@ func (n *Node) initVMs() error {
 				UpgradeConfig:          n.Config.UpgradeConfig,
 				UseCurrentHeight:       n.Config.UseCurrentHeight,
 				PQSchedule:             upgrade.PQScheduleFor(n.Config.NetworkID),
-				Grandfather:            n.Config.StakingConfig.Grandfather,
+				Grandfather:            roster,
 			},
 		}),
 		// C-Chain (EVM) loaded as plugin via ZAP transport from plugin-dir

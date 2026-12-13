@@ -33,6 +33,7 @@ var (
 	errInvalidSigner           = errors.New("invalid signer")
 	errMultipleStakedAssets    = errors.New("multiple staked assets")
 	errValidatorWeightMismatch = errors.New("validator weight mismatch")
+	errPartialStakeProof       = errors.New("stake key and its proof are both set or both empty")
 )
 
 // AddPermissionlessValidatorTx is an unsigned addPermissionlessValidatorTx.
@@ -41,7 +42,8 @@ var (
 //
 // Wire: zap header + object{ envelope@0..76, Validator@77, Chain@121,
 // Signer@153, StakeOuts@298, ValidatorRewardsOwner@314,
-// DelegatorRewardsOwner@334, DelegationShares@354 }.
+// DelegatorRewardsOwner@334, DelegationShares@354, StakeKey:ptr@358,
+// StakeKeyPoP:ptr@366 }.
 type AddPermissionlessValidatorTx struct {
 	spendingTx
 }
@@ -59,12 +61,21 @@ const (
 	offAPVDelRewardsLocktime       = offAPVDelRewardsThreshold + 4   // 338: delegator rewards owner locktime (u64)
 	offAPVDelRewardsAddrs          = offAPVDelRewardsLocktime + 8    // 346: delegator rewards owner addr array ptr (8B)
 	offAPVDelegationShares         = offAPVDelRewardsAddrs + 8       // 354: delegation shares (u32)
-	addPermissionlessValidatorSize = offAPVDelegationShares + 4      // 358
+	offAPVStakeKey                 = offAPVDelegationShares + 4      // 358: ML-DSA key of a derived NodeID (ptr)
+	offAPVStakeKeyPoP              = offAPVStakeKey + 8              // 366: that key's proof for this stake (ptr)
+	addPermissionlessValidatorSize = offAPVStakeKeyPoP + 8           // 374
 )
 
 // NewAddPermissionlessValidatorTx builds the tx into a fresh zap buffer.
 func NewAddPermissionlessValidatorTx(base *lux.BaseTx, validator Validator, chain ids.ID, sig signer.Signer, stakeOuts []*lux.TransferableOutput, validatorRewardsOwner fx.Owner, delegatorRewardsOwner fx.Owner, delegationShares uint32) (*AddPermissionlessValidatorTx, error) {
-	b := zap.NewBuilder(zap.HeaderSize + 1024 + addPermissionlessValidatorSize)
+	return NewAddPermissionlessValidatorTxWithKey(base, validator, chain, sig, stakeOuts, validatorRewardsOwner, delegatorRewardsOwner, delegationShares, nil, nil)
+}
+
+// NewAddPermissionlessValidatorTxWithKey is NewAddPermissionlessValidatorTx for
+// a validator whose NodeID is derived from the ML-DSA key stakeKey, which
+// signed this stake (stakePoP, pqkey.ProveStake).
+func NewAddPermissionlessValidatorTxWithKey(base *lux.BaseTx, validator Validator, chain ids.ID, sig signer.Signer, stakeOuts []*lux.TransferableOutput, validatorRewardsOwner fx.Owner, delegatorRewardsOwner fx.Owner, delegationShares uint32, stakeKey, stakePoP []byte) (*AddPermissionlessValidatorTx, error) {
+	b := zap.NewBuilder(zap.HeaderSize + 1024 + addPermissionlessValidatorSize + len(stakeKey) + len(stakePoP))
 	p, err := writeSpending(b, base)
 	if err != nil {
 		return nil, err
@@ -94,6 +105,8 @@ func NewAddPermissionlessValidatorTx(base *lux.BaseTx, validator Validator, chai
 	setOwner(ob, offAPVValRewardsThreshold, offAPVValRewardsLocktime, offAPVValRewardsAddrs, valThreshold, valLocktime, valAddrOff, valAddrCount)
 	setOwner(ob, offAPVDelRewardsThreshold, offAPVDelRewardsLocktime, offAPVDelRewardsAddrs, delThreshold, delLocktime, delAddrOff, delAddrCount)
 	ob.SetUint32(offAPVDelegationShares, delegationShares)
+	ob.SetBytes(offAPVStakeKey, stakeKey)
+	ob.SetBytes(offAPVStakeKeyPoP, stakePoP)
 	ob.FinishAsRoot()
 
 	msg, _ := zap.Parse(b.Finish())
@@ -132,6 +145,17 @@ func (tx *AddPermissionlessValidatorTx) DelegatorRewardsOwner() fx.Owner {
 // DelegationShares is the fee (times 10,000) charged to delegators.
 func (tx *AddPermissionlessValidatorTx) DelegationShares() uint32 {
 	return tx.root().Uint32(offAPVDelegationShares)
+}
+
+// StakeKey is the ML-DSA key the validator's NodeID derives from; empty unless
+// the stake proves it.
+func (tx *AddPermissionlessValidatorTx) StakeKey() []byte {
+	return append([]byte(nil), tx.root().Bytes(offAPVStakeKey)...)
+}
+
+// StakeKeyPoP is StakeKey's signature over this stake.
+func (tx *AddPermissionlessValidatorTx) StakeKeyPoP() []byte {
+	return append([]byte(nil), tx.root().Bytes(offAPVStakeKeyPoP)...)
 }
 
 // ---- Staker / ValidatorTx / ScheduledStaker interface ----
@@ -215,6 +239,8 @@ func (tx *AddPermissionlessValidatorTx) SyntacticVerify(rt *runtime.Runtime) err
 		return errNoStake
 	case tx.DelegationShares() > reward.PercentDenominator:
 		return errTooManyShares
+	case (len(tx.root().Bytes(offAPVStakeKey)) == 0) != (len(tx.root().Bytes(offAPVStakeKeyPoP)) == 0):
+		return errPartialStakeProof
 	}
 
 	if err := verifyBaseTx(tx.baseTx(), rt); err != nil {

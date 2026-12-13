@@ -73,7 +73,7 @@ type diff struct {
 	addedTxs map[ids.ID]*txAndStatus
 
 	// map of modified UTXOID -> *UTXO if the UTXO is nil, it has been removed
-	pqKeys        map[ids.NodeID][]byte
+	pqKeys        map[ids.NodeID][][]byte
 	modifiedUTXOs map[ids.ID]*lux.UTXO
 }
 
@@ -718,8 +718,10 @@ func (d *diff) Apply(baseState Chain) error {
 			baseState.AddRewardUTXO(txID, utxo)
 		}
 	}
-	for nodeID, key := range d.pqKeys {
-		baseState.PutPQKey(nodeID, key)
+	for nodeID, keys := range d.pqKeys {
+		for _, key := range keys {
+			baseState.PutPQKey(nodeID, key)
+		}
 	}
 	for utxoID, utxo := range d.modifiedUTXOs {
 		if utxo != nil {

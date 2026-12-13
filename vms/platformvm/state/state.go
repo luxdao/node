@@ -407,7 +407,7 @@ type state struct {
 	rewardUTXOsCache cache.Cacher[ids.ID, []*lux.UTXO] // txID -> []*UTXO
 	rewardUTXODB     database.Database
 
-	addedPQKeys   map[ids.NodeID][]byte
+	addedPQKeys   map[ids.NodeID][][]byte
 	pqKeysDB      database.Database
 	pqKeyOwnersDB database.Database
 	modifiedUTXOs map[ids.ID]*lux.UTXO // map of modified UTXOID -> *UTXO; if the UTXO is nil, it has been removed
@@ -810,7 +810,7 @@ func New(
 		rewardUTXOsCache: rewardUTXOsCache,
 
 		modifiedUTXOs: make(map[ids.ID]*lux.UTXO),
-		addedPQKeys:   make(map[ids.NodeID][]byte),
+		addedPQKeys:   make(map[ids.NodeID][][]byte),
 		pqKeysDB:      prefixdb.New(PQKeysPrefix, baseDB),
 		pqKeyOwnersDB: prefixdb.New(PQKeyOwnersPrefix, baseDB),
 		utxoDB:        utxoDB,

@@ -24,11 +24,13 @@ var (
 
 // RegisterPQKeyTx binds an ML-DSA-65 key to a staker NodeID. It is a spending
 // tx (the envelope pays the fee); the delta fields are the key, its proof of
-// possession, and either the staking certificate with its key's signature or,
-// for a NodeID derived from the key, neither; pqkey.Registration checks which.
+// possession, and one of: the staking certificate with its key's signature, for
+// a NodeID derived from the key neither, or, to replace the NodeID's current
+// key, that key's signature (OldSig); pqkey.Registration checks which.
 //
 // Wire: zap header + object{ envelope@0..76, NodeID:20B@77, Key:ptr@97,
-// PoP:ptr@105, Cert:ptr@113, CertSig:ptr@121 } (kind=kindRegisterPQKey).
+// PoP:ptr@105, Cert:ptr@113, CertSig:ptr@121, OldSig:ptr@129 }
+// (kind=kindRegisterPQKey).
 type RegisterPQKeyTx struct {
 	spendingTx
 }
@@ -39,12 +41,23 @@ const (
 	offRegPoP     = 105
 	offRegCert    = 113
 	offRegCertSig = 121
-	sizeRegister  = 129
+	offRegOldSig  = 129
+	sizeRegister  = 137
 )
 
 // NewRegisterPQKeyTx builds the tx into a fresh zap buffer.
 func NewRegisterPQKeyTx(base *lux.BaseTx, nodeID ids.NodeID, key, pop, cert, certSig []byte) (*RegisterPQKeyTx, error) {
-	b := zap.NewBuilder(zap.HeaderSize + 512 + sizeRegister + len(key) + len(pop) + len(cert) + len(certSig))
+	return newRegisterPQKeyTx(base, nodeID, key, pop, cert, certSig, nil)
+}
+
+// NewRotatePQKeyTx builds the tx that replaces nodeID's key by key, authorized
+// by the current key's signature oldSig.
+func NewRotatePQKeyTx(base *lux.BaseTx, nodeID ids.NodeID, key, pop, oldSig []byte) (*RegisterPQKeyTx, error) {
+	return newRegisterPQKeyTx(base, nodeID, key, pop, nil, nil, oldSig)
+}
+
+func newRegisterPQKeyTx(base *lux.BaseTx, nodeID ids.NodeID, key, pop, cert, certSig, oldSig []byte) (*RegisterPQKeyTx, error) {
+	b := zap.NewBuilder(zap.HeaderSize + 512 + sizeRegister + len(key) + len(pop) + len(cert) + len(certSig) + len(oldSig))
 	p, err := writeSpending(b, base)
 	if err != nil {
 		return nil, err
@@ -56,6 +69,7 @@ func NewRegisterPQKeyTx(base *lux.BaseTx, nodeID ids.NodeID, key, pop, cert, cer
 	ob.SetBytes(offRegPoP, pop)
 	ob.SetBytes(offRegCert, cert)
 	ob.SetBytes(offRegCertSig, certSig)
+	ob.SetBytes(offRegOldSig, oldSig)
 	ob.FinishAsRoot()
 	msg, err := zap.Parse(b.Finish())
 	if err != nil {
@@ -86,6 +100,10 @@ func (tx *RegisterPQKeyTx) Cert() []byte { return tx.bytesAt(offRegCert) }
 // CertSig is the certificate key's signature over the registration.
 func (tx *RegisterPQKeyTx) CertSig() []byte { return tx.bytesAt(offRegCertSig) }
 
+// OldSig is the current key's signature over the replacement; empty unless the
+// tx replaces a key.
+func (tx *RegisterPQKeyTx) OldSig() []byte { return tx.bytesAt(offRegOldSig) }
+
 func (tx *RegisterPQKeyTx) SyntacticVerify(rt *runtime.Runtime) error {
 	switch {
 	case tx == nil:
@@ -96,6 +114,8 @@ func (tx *RegisterPQKeyTx) SyntacticVerify(rt *runtime.Runtime) error {
 		return fmt.Errorf("%w: %d bytes", ErrBadPQPoPLength, len(tx.root().Bytes(offRegPoP)))
 	case (len(tx.root().Bytes(offRegCert)) == 0) != (len(tx.root().Bytes(offRegCertSig)) == 0):
 		return ErrPartialCertificate
+	case len(tx.root().Bytes(offRegOldSig)) != 0 && len(tx.root().Bytes(offRegOldSig)) != mldsafx.MLDSA65SigLen:
+		return fmt.Errorf("%w: %d bytes", ErrBadPQPoPLength, len(tx.root().Bytes(offRegOldSig)))
 	}
 	return verifyBaseTx(tx.baseTx(), rt)
 }
