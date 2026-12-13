@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto"
 	"crypto/rand"
+	"github.com/luxfi/node/staking/binding/bindingtest"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -43,14 +44,15 @@ type pqNode struct {
 
 // pqNodes makes n genesis stakers and the roster that grandfathers them all.
 // The returned genesis declares every one of them.
-func pqNodes(t *testing.T, n int, sunset uint64) (*testDialer, []*testListener, []*pqNode, *binding.Roster, []byte) {
+func pqNodes(t *testing.T, n int, sunset int64) (*testDialer, []*testListener, []*pqNode, *binding.Roster, []byte) {
 	d, ls, nodes, bs, genesis := pqBindings(t, n, sunset)
 	roster, err := binding.NewRoster(nodes[0].cfg.NetworkID, bs)
 	require.NoError(t, err)
+	require.NoError(t, roster.Pin(bindingtest.Genesis))
 	return d, ls, nodes, roster, genesis
 }
 
-func pqBindings(t *testing.T, n int, sunset uint64) (*testDialer, []*testListener, []*pqNode, []binding.Binding, []byte) {
+func pqBindings(t *testing.T, n int, sunset int64) (*testDialer, []*testListener, []*pqNode, []binding.Binding, []byte) {
 	t.Helper()
 	dialer, listeners, nodeIDs, configs := newTestNetwork(t, n)
 	nodes := make([]*pqNode, n)
@@ -61,7 +63,7 @@ func pqBindings(t *testing.T, n int, sunset uint64) (*testDialer, []*testListene
 		require.NoError(t, err)
 		nodes[i] = &pqNode{cfg: configs[i], key: key, pub: key.PublicKey.Bytes(), id: nodeIDs[i]}
 		nodes[i].cert = configs[i].TLSConfig.Certificates[0].Certificate[0]
-		b, err := binding.Sign(configs[0].NetworkID, configs[i].TLSKey.(crypto.Signer), nodes[i].cert, nodes[i].pub, sunset)
+		b, err := binding.Sign(configs[0].NetworkID, bindingtest.Genesis, configs[i].TLSKey.(crypto.Signer), nodes[i].cert, nodes[i].pub, sunset)
 		require.NoError(t, err)
 		bs[i] = *b
 		decls[i] = declaration{nodeIDs[i], popFor(t, configs[i].BLSKey)}
@@ -318,18 +320,27 @@ func TestGrandfather_ClassicalOnlyPeerRefused(t *testing.T) {
 // its own NodeID, so a claim of the certificate NodeID is refused.
 func TestGrandfather_SunsetEndsBinding(t *testing.T) {
 	for _, tc := range []struct {
-		name   string
-		height uint64
-		want   bool
+		name string
+		now  int64
+		want bool
 	}{{"before", 999, true}, {"at sunset", 1_000, false}, {"after", 5_000, false}} {
 		t.Run(tc.name, func(t *testing.T) {
 			d, ls, nodes, roster, genesis := pqNodes(t, 2, 1_000)
 			nodes[0].strict(nodes[0].id, roster, genesis)
 			nodes[1].strict(nodes[1].id, roster, genesis)
-			roster.Attach(func(context.Context) (uint64, error) { return tc.height, nil })
+			roster.Attach(bindingtest.Chain(roster, func() time.Time { return bindingtest.Unix(tc.now) }, func() bool { return false }))
 			require.Equal(t, tc.want, pair(t, d, ls, nodes[0], nodes[1], refuseWait))
 		})
 	}
+}
+
+// Past the sunset the binding is kept while more than a tenth of the stake is bound.
+func TestGrandfather_SunsetHeldByStake(t *testing.T) {
+	d, ls, nodes, roster, genesis := pqNodes(t, 2, 1_000)
+	nodes[0].strict(nodes[0].id, roster, genesis)
+	nodes[1].strict(nodes[1].id, roster, genesis)
+	roster.Attach(bindingtest.Chain(roster, func() time.Time { return bindingtest.Unix(9_000) }, func() bool { return true }))
+	require.True(t, pair(t, d, ls, nodes[0], nodes[1], refuseWait))
 }
 
 // A key is one identity: while its binding stands it is not also its own NodeID.
@@ -339,7 +350,7 @@ func TestGrandfather_NoDoubleIdentity(t *testing.T) {
 	require.NoError(t, err)
 	nodes[0].strict(nodes[0].id, roster, genesis)
 	nodes[1].strict(own, nil, genesis) // claims its ML-DSA NodeID while still bound
-	roster.Attach(func(context.Context) (uint64, error) { return 10, nil })
+	roster.Attach(bindingtest.Chain(roster, func() time.Time { return bindingtest.Unix(10) }, func() bool { return false }))
 	require.False(t, pair(t, d, ls, nodes[0], nodes[1], refuseWait))
 }
 
@@ -347,9 +358,9 @@ func TestGrandfather_NoDoubleIdentity(t *testing.T) {
 // handshake again and is refused.
 func TestGrandfather_SunsetClosesOpenConnections(t *testing.T) {
 	dialer, listeners, nodes, roster, genesis := pqNodes(t, 2, 1_000)
-	var height atomic.Uint64
-	height.Store(10)
-	roster.Attach(func(context.Context) (uint64, error) { return height.Load(), nil })
+	var now atomic.Int64
+	now.Store(10)
+	roster.Attach(bindingtest.Chain(roster, func() time.Time { return bindingtest.Unix(now.Load()) }, func() bool { return false }))
 	ss := make([]*started, 2)
 	for i, n := range nodes {
 		n.strict(n.id, roster, genesis)
@@ -359,7 +370,7 @@ func TestGrandfather_SunsetClosesOpenConnections(t *testing.T) {
 	track(ss[0], ss[1], nodes[1])
 	require.True(t, eventually(connectWait, func() bool { return ss[0].peers().Contains(nodes[1].id) }))
 
-	height.Store(1_000)
+	now.Store(1_000)
 	ss[0].net.checkBindings()
 	require.True(t, eventually(connectWait, func() bool { return !ss[0].peers().Contains(nodes[1].id) }),
 		"the connection made under the binding outlived its sunset")

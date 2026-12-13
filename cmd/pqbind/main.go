@@ -18,17 +18,21 @@ import (
 	"bytes"
 	"crypto"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/tls"
+	"encoding/hex"
 	"encoding/pem"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"time"
 
 	"github.com/go-json-experiment/json"
 
 	"github.com/luxfi/crypto/mldsa"
+	"github.com/luxfi/node/genesis/builder"
 	"github.com/luxfi/node/staking/binding"
 )
 
@@ -41,11 +45,13 @@ func main() {
 
 func run(args []string, in io.Reader, out io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: pqbind keygen | sign | roster")
+		return errors.New("usage: pqbind keygen | genesis | sign | roster")
 	}
 	switch args[0] {
 	case "keygen":
 		return keygen(in, out)
+	case "genesis":
+		return genesisHash(args[1:], out)
 	case "sign":
 		return sign(args[1:], in, out)
 	case "roster":
@@ -98,12 +104,21 @@ func keygen(in io.Reader, out io.Writer) error {
 func sign(args []string, in io.Reader, out io.Writer) error {
 	fs := flag.NewFlagSet("sign", flag.ContinueOnError)
 	network := fs.Uint("network", 0, "network ID the binding is for")
-	sunset := fs.Uint64("sunset", 0, "P-chain height at which the binding stops")
+	sunset := fs.String("sunset", "", "RFC 3339 instant of P-chain time at which the binding stops")
+	gen := fs.String("genesis", "", "hex SHA-256 of the platform genesis bytes (see: pqbind genesis)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if *network == 0 || *sunset == 0 {
-		return errors.New("-network and -sunset are required")
+	if *network == 0 || *sunset == "" || *gen == "" {
+		return errors.New("-network, -genesis and -sunset are required")
+	}
+	until, err := time.Parse(time.RFC3339, *sunset)
+	if err != nil {
+		return fmt.Errorf("-sunset: %w", err)
+	}
+	g, err := parseHash(*gen)
+	if err != nil {
+		return err
 	}
 	s, err := readSecret(in)
 	if err != nil {
@@ -121,21 +136,56 @@ func sign(args []string, in io.Reader, out io.Writer) error {
 	if block == nil || block.Type != "ML-DSA-65 PUBLIC KEY" {
 		return errors.New("secret has no mldsa_public_key; run keygen first")
 	}
-	b, err := binding.Sign(uint32(*network), signer, pair.Certificate[0], block.Bytes, *sunset)
+	b, err := binding.Sign(uint32(*network), g, signer, pair.Certificate[0], block.Bytes, until.Unix())
 	if err != nil {
 		return err
 	}
 	return json.MarshalWrite(out, b)
 }
 
-func roster(args []string, out io.Writer) error {
-	fs := flag.NewFlagSet("roster", flag.ContinueOnError)
+// genesisHash prints the hex SHA-256 of the platform genesis bytes this binary
+// ships for a network: the value a binding commits to.
+func genesisHash(args []string, out io.Writer) error {
+	fs := flag.NewFlagSet("genesis", flag.ContinueOnError)
 	network := fs.Uint("network", 0, "network ID")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if *network == 0 || fs.NArg() == 0 {
-		return errors.New("usage: pqbind roster -network N binding.json ...")
+	cfg, err := builder.GetConfig(uint32(*network))
+	if err != nil {
+		return err
+	}
+	bytes, _, err := builder.FromConfig(cfg)
+	if err != nil {
+		return err
+	}
+	h := sha256.Sum256(bytes)
+	_, err = fmt.Fprintf(out, "%x\n", h[:])
+	return err
+}
+
+func parseHash(s string) ([32]byte, error) {
+	var h [32]byte
+	raw, err := hex.DecodeString(s)
+	if err != nil || len(raw) != 32 {
+		return h, errors.New("a genesis hash is 64 hex characters")
+	}
+	return [32]byte(raw), nil
+}
+
+func roster(args []string, out io.Writer) error {
+	fs := flag.NewFlagSet("roster", flag.ContinueOnError)
+	network := fs.Uint("network", 0, "network ID")
+	gen := fs.String("genesis", "", "hex SHA-256 of the platform genesis bytes")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *network == 0 || *gen == "" || fs.NArg() == 0 {
+		return errors.New("usage: pqbind roster -network N -genesis HASH binding.json ...")
+	}
+	g, err := parseHash(*gen)
+	if err != nil {
+		return err
 	}
 	var bs []binding.Binding
 	for _, path := range fs.Args() {
@@ -158,12 +208,15 @@ func roster(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
+	if err := roster.Pin(g); err != nil {
+		return err
+	}
 	var buf bytes.Buffer
 	if err := json.MarshalWrite(&buf, bs); err != nil {
 		return err
 	}
 	for _, b := range bs {
-		fmt.Fprintf(os.Stderr, "%s sunset=%d\n", b.NodeID, b.Sunset)
+		fmt.Fprintf(os.Stderr, "%s sunset=%s\n", b.NodeID, time.Unix(b.Sunset, 0).UTC().Format(time.RFC3339))
 	}
 	d := roster.Digest()
 	fmt.Fprintf(os.Stderr, "roster-digest=%x\n", d[:])

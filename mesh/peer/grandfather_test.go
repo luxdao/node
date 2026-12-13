@@ -6,7 +6,9 @@ package peer
 import (
 	"context"
 	"crypto"
+	"github.com/luxfi/node/staking/binding/bindingtest"
 	"net"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -29,13 +31,13 @@ type gfStaker struct {
 	binding binding.Binding
 }
 
-func newGFStaker(t *testing.T, sunset uint64) *gfStaker {
+func newGFStaker(t *testing.T, sunset int64) *gfStaker {
 	t.Helper()
 	cert, err := staking.NewTLSCert()
 	require.NoError(t, err)
 	id, err := NewLocalIdentity(ids.EmptyNodeID)
 	require.NoError(t, err)
-	b, err := binding.Sign(gfNetwork, cert.PrivateKey.(crypto.Signer), cert.Leaf.Raw, packMLDSAPub(id.Public), sunset)
+	b, err := binding.Sign(gfNetwork, bindingtest.Genesis, cert.PrivateKey.(crypto.Signer), cert.Leaf.Raw, packMLDSAPub(id.Public), sunset)
 	require.NoError(t, err)
 	id.NodeID = b.NodeID
 	return &gfStaker{nodeID: b.NodeID, id: id, binding: *b}
@@ -49,6 +51,7 @@ func gfRoster(t *testing.T, ss ...*gfStaker) *binding.Roster {
 	}
 	r, err := binding.NewRoster(gfNetwork, bs)
 	require.NoError(t, err)
+	require.NoError(t, r.Pin(bindingtest.Genesis))
 	return r
 }
 
@@ -121,14 +124,14 @@ func TestGrandfatherHandshake_NoRosterNoGrandfathering(t *testing.T) {
 func TestGrandfatherHandshake_Sunset(t *testing.T) {
 	a, b := newGFStaker(t, 100), newGFStaker(t, 100)
 	own := deriveStakingNodeID(t, a.id)
-	var height uint64 = 99
-	var heightErr error
+	var now atomic.Int64
+	now.Store(99)
 	r := gfRoster(t, a, b)
-	r.Attach(func(context.Context) (uint64, error) { return height, heightErr })
+	r.Attach(bindingtest.Chain(r, func() time.Time { return bindingtest.Unix(now.Load()) }, func() bool { return false }))
 
 	require.NoError(t, gfHandshake(t, r, a.id, b.id, a.nodeID).err, "in force")
 
-	height = 100
+	now.Store(100)
 	got := gfHandshake(t, r, a.id, b.id, a.nodeID)
 	require.ErrorContains(t, got.err, "its ML-DSA key resolves to "+own.String(), "sunset: the key is only its own NodeID")
 
@@ -138,15 +141,23 @@ func TestGrandfatherHandshake_Sunset(t *testing.T) {
 	require.NoError(t, got.err)
 	require.Equal(t, own, got.nodeID)
 
-	// A chain that cannot answer refuses a bound key; it does not guess...
+	// While a third of the stake is still bound the sunset does not fire.
 	a.id.NodeID = a.nodeID
-	height, heightErr = 5, context.DeadlineExceeded
-	got = gfHandshake(t, r, a.id, b.id, a.nodeID)
+	r2 := gfRoster(t, a, b)
+	r2.Attach(bindingtest.Chain(r2, func() time.Time { return bindingtest.Unix(5000) }, func() bool { return true }))
+	require.NoError(t, gfHandshake(t, r2, a.id, b.id, a.nodeID).err)
+
+	// A chain that cannot answer refuses a bound key; it does not guess...
+	r3 := gfRoster(t, a, b)
+	c := bindingtest.Chain(r3, func() time.Time { return bindingtest.Unix(5000) }, func() bool { return false })
+	c.Stake = func(context.Context, uint64) (map[ids.NodeID]uint64, error) { return nil, context.DeadlineExceeded }
+	r3.Attach(c)
+	got = gfHandshake(t, r3, a.id, b.id, a.nodeID)
 	require.ErrorContains(t, got.err, "resolve NodeID of peer ML-DSA key")
 
 	// ...and does not refuse anyone else.
 	stranger := boundIdentity(t)
-	require.NoError(t, gfHandshake(t, r, stranger, b.id, ids.GenerateTestNodeID()).err)
+	require.NoError(t, gfHandshake(t, r3, stranger, b.id, ids.GenerateTestNodeID()).err)
 }
 
 // Staking a validator under a key's own NodeID proves nothing about the key, so
@@ -154,8 +165,7 @@ func TestGrandfatherHandshake_Sunset(t *testing.T) {
 func TestGrandfatherHandshake_StakingUnderTheKeysNodeIDDoesNotEndTheBinding(t *testing.T) {
 	a, b := newGFStaker(t, 100), newGFStaker(t, 100)
 	r := gfRoster(t, a, b)
-	r.Attach(func(context.Context) (uint64, error) { return 5, nil })
-	// Another party stakes own(K) on chain. The roster has no way to hear of it.
+	r.Attach(bindingtest.Chain(r, func() time.Time { return bindingtest.Unix(5) }, func() bool { return false }))
 	got := gfHandshake(t, r, a.id, b.id, a.nodeID)
 	require.NoError(t, got.err)
 	require.Equal(t, a.nodeID, got.nodeID)

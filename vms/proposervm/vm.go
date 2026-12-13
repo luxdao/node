@@ -335,15 +335,15 @@ func (vm *VM) Initialize(
 // proposerOf is the NodeID that proposed blk, as the windower names validators.
 // A block signed with a grandfathered staker's ML-DSA key proposes under the
 // staker's certificate NodeID; every other block under its signer's own NodeID.
-// The binding is read at the P-chain height the windower elected from, so every
-// node resolves the same block alike. A block's P-chain height never reads node
+// The binding is read at the block's own timestamp and the P-chain height the
+// windower elected from, so every node resolves the same block alike. A block's P-chain height never reads node
 // state, which is what keeps verification the same on every node.
 func (vm *VM) proposerOf(ctx context.Context, blk statelessblock.SignedBlock, height uint64) (ids.NodeID, error) {
 	pub := blk.ProposerMLDSA()
 	if pub == nil || vm.Grandfather == nil {
 		return blk.Proposer(), nil
 	}
-	id, _, err := vm.Grandfather.ResolveAt(ctx, pub, height)
+	id, _, err := vm.Grandfather.ResolveAt(ctx, pub, blk.Timestamp(), height)
 	return id, err
 }
 

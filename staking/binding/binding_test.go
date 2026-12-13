@@ -12,6 +12,7 @@ import (
 	"crypto/x509"
 	"errors"
 	"math/big"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -24,6 +25,8 @@ import (
 )
 
 const testNet = uint32(1)
+
+var testGenesis = [32]byte{7}
 
 func staker(t testing.TB) (*tls.Certificate, ids.NodeID) {
 	t.Helper()
@@ -39,9 +42,9 @@ func mldsaPub(t testing.TB) []byte {
 	return k.PublicKey.Bytes()
 }
 
-func sign(t testing.TB, c *tls.Certificate, pub []byte, sunset uint64) *Binding {
+func sign(t testing.TB, c *tls.Certificate, pub []byte, sunset int64) *Binding {
 	t.Helper()
-	b, err := Sign(testNet, c.PrivateKey.(crypto.Signer), c.Leaf.Raw, pub, sunset)
+	b, err := Sign(testNet, testGenesis, c.PrivateKey.(crypto.Signer), c.Leaf.Raw, pub, sunset)
 	require.NoError(t, err)
 	return b
 }
@@ -51,7 +54,7 @@ func TestSignVerify(t *testing.T) {
 	pub := mldsaPub(t)
 	b := sign(t, c, pub, 1000)
 	require.Equal(t, id, b.NodeID)
-	require.NoError(t, b.Verify(testNet))
+	require.NoError(t, b.Verify(testNet, testGenesis))
 }
 
 // The staker keys on mainnet include RSA; the binding must hold for both.
@@ -61,18 +64,18 @@ func TestSignVerifyRSA(t *testing.T) {
 	tmpl := &x509.Certificate{SerialNumber: big.NewInt(0), NotBefore: time.Unix(0, 0), NotAfter: time.Unix(1<<33, 0)}
 	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
 	require.NoError(t, err)
-	b, err := Sign(testNet, key, der, mldsaPub(t), 5)
+	b, err := Sign(testNet, testGenesis, key, der, mldsaPub(t), 5)
 	require.NoError(t, err)
-	require.NoError(t, b.Verify(testNet))
+	require.NoError(t, b.Verify(testNet, testGenesis))
 }
 
 // A binding signed for one network is not a binding on another.
 func TestReplayAcrossNetworks(t *testing.T) {
 	c, _ := staker(t)
 	b := sign(t, c, mldsaPub(t), 1000)
-	require.Error(t, b.Verify(testNet+1))
+	require.Error(t, b.Verify(testNet+1, testGenesis))
 	b.NetworkID = testNet + 1 // relabel without re-signing
-	require.ErrorIs(t, b.Verify(testNet+1), ErrBadSignature)
+	require.ErrorIs(t, b.Verify(testNet+1, testGenesis), ErrBadSignature)
 }
 
 // No signed field can change without the certificate key.
@@ -91,7 +94,7 @@ func TestTamper(t *testing.T) {
 	} {
 		b := sign(t, c, pub, 1000)
 		mutate(b)
-		require.Error(t, b.Verify(testNet), name)
+		require.Error(t, b.Verify(testNet, testGenesis), name)
 	}
 }
 
@@ -100,20 +103,20 @@ func TestTamper(t *testing.T) {
 func TestForgeWithoutCertificateKey(t *testing.T) {
 	victim, victimID := staker(t)
 	attacker, _ := staker(t)
-	b, err := Sign(testNet, attacker.PrivateKey.(crypto.Signer), victim.Leaf.Raw, mldsaPub(t), 1000)
+	b, err := Sign(testNet, testGenesis, attacker.PrivateKey.(crypto.Signer), victim.Leaf.Raw, mldsaPub(t), 1000)
 	require.ErrorIs(t, err, ErrBadSignature)
 	require.Nil(t, b)
 
 	// Hand-built: victim's NodeID and cert, attacker's signature over the message.
-	forged := &Binding{NetworkID: testNet, NodeID: victimID, MLDSA: mldsaPub(t), Sunset: 1000, Cert: victim.Leaf.Raw}
+	forged := &Binding{NetworkID: testNet, Genesis: testGenesis, NodeID: victimID, MLDSA: mldsaPub(t), Sunset: 1000, Cert: victim.Leaf.Raw}
 	own := sign(t, attacker, forged.MLDSA, 1000)
 	forged.Sig = own.Sig
-	require.ErrorIs(t, forged.Verify(testNet), ErrBadSignature)
+	require.ErrorIs(t, forged.Verify(testNet, testGenesis), ErrBadSignature)
 }
 
 func TestMalformedKey(t *testing.T) {
 	c, _ := staker(t)
-	_, err := Sign(testNet, c.PrivateKey.(crypto.Signer), c.Leaf.Raw, []byte("short"), 1)
+	_, err := Sign(testNet, testGenesis, c.PrivateKey.(crypto.Signer), c.Leaf.Raw, []byte("short"), 1)
 	require.ErrorIs(t, err, ErrBadKey)
 }
 
@@ -156,6 +159,37 @@ func TestRoster(t *testing.T) {
 	})
 }
 
+// testChain is a P-chain at a settable second whose stake is the roster's
+// stakers plus, unless held, one validator that makes them under a fifth.
+type testChain struct {
+	now      atomic.Int64
+	held     atomic.Bool
+	asked    atomic.Int64
+	stakeErr error
+}
+
+func (c *testChain) chain(r *Roster) Chain {
+	other := ids.BuildTestNodeID([]byte("not bound"))
+	return Chain{
+		Time:   func(context.Context) (time.Time, error) { return time.Unix(c.now.Load(), 0), nil },
+		Height: func(context.Context) (uint64, error) { return uint64(c.now.Load()), nil },
+		Stake: func(context.Context, uint64) (map[ids.NodeID]uint64, error) {
+			c.asked.Add(1)
+			if c.stakeErr != nil {
+				return nil, c.stakeErr
+			}
+			out := map[ids.NodeID]uint64{}
+			for id := range r.Sunsets() {
+				out[id] = 1
+			}
+			if !c.held.Load() {
+				out[other] = 1000
+			}
+			return out, nil
+		},
+	}
+}
+
 func TestResolve(t *testing.T) {
 	ctx := context.Background()
 	c, id := staker(t)
@@ -164,6 +198,12 @@ func TestResolve(t *testing.T) {
 	require.NoError(t, err)
 	r, err := NewRoster(testNet, []Binding{*sign(t, c, pub, 100)})
 	require.NoError(t, err)
+
+	// A roster that has not been checked against a genesis resolves nothing.
+	_, _, err = r.Resolve(ctx, pub)
+	require.ErrorIs(t, err, ErrUnpinned)
+	require.ErrorIs(t, r.Pin([32]byte{1}), ErrWrongGenesis)
+	require.NoError(t, r.Pin(testGenesis))
 
 	stranger := mldsaPub(t)
 	strangerOwn, _, _ := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, stranger)
@@ -182,43 +222,89 @@ func TestResolve(t *testing.T) {
 	require.True(t, gf)
 	require.Equal(t, id, got)
 
-	height := uint64(10)
-	var heightErr error
-	asked := 0
-	r.Attach(func(context.Context) (uint64, error) { asked++; return height, heightErr })
+	tc := &testChain{}
+	tc.now.Store(10)
+	r.Attach(tc.chain(r))
 
 	got, gf, _ = r.Resolve(ctx, pub)
 	require.True(t, gf)
 	require.Equal(t, id, got)
+	require.Zero(t, tc.asked.Load(), "before the sunset the stake is not read")
 
-	// The sunset passes: the key is only its own NodeID.
-	height = 100
+	// The sunset passes and the bound stake is under a fifth: the key is only
+	// its own NodeID.
+	tc.now.Store(100)
 	got, gf, _ = r.Resolve(ctx, pub)
 	require.False(t, gf)
 	require.Equal(t, own, got)
-	height = 99
+	tc.now.Store(99)
 	got, gf, _ = r.Resolve(ctx, pub)
 	require.True(t, gf)
 	require.Equal(t, id, got)
 
-	// A block answers at its own height, not the node's.
-	got, gf, _ = r.ResolveAt(ctx, pub, 99)
+	// A block answers at its own time and height, not the node's.
+	got, gf, _ = r.ResolveAt(ctx, pub, time.Unix(99, 0), 99)
 	require.True(t, gf)
 	require.Equal(t, id, got)
-	got, gf, _ = r.ResolveAt(ctx, pub, 100)
+	got, gf, _ = r.ResolveAt(ctx, pub, time.Unix(100, 0), 100)
 	require.False(t, gf)
 	require.Equal(t, own, got)
+
+	// Past the sunset, the binding is kept while more than a tenth of the stake is bound.
+	tc.held.Store(true)
+	r2, _ := NewRoster(testNet, []Binding{*sign(t, c, pub, 100)})
+	require.NoError(t, r2.Pin(testGenesis))
+	r2.Attach(tc.chain(r2))
+	got, gf, err = r2.ResolveAt(ctx, pub, time.Unix(5000, 0), 5000)
+	require.NoError(t, err)
+	require.True(t, gf)
+	require.Equal(t, id, got)
 
 	// The chain is asked about a bound key and about no one else.
-	asked = 0
-	heightErr = errors.New("boom")
+	tc.asked.Store(0)
+	tc.stakeErr = errors.New("boom")
 	got, gf, err = r.Resolve(ctx, stranger)
 	require.NoError(t, err)
 	require.False(t, gf)
 	require.Equal(t, strangerOwn, got)
-	require.Zero(t, asked)
-	_, _, err = r.Resolve(ctx, pub)
-	require.ErrorIs(t, err, heightErr)
+	require.Zero(t, tc.asked.Load())
+	_, _, err = r.ResolveAt(ctx, pub, time.Unix(5000, 0), 6000)
+	require.ErrorIs(t, err, tc.stakeErr)
+}
+
+// A tenth is the line: over it the sunset does not fire, at or under it it does.
+func TestHeldThreshold(t *testing.T) {
+	ctx := context.Background()
+	var bs []Binding
+	for range 3 {
+		c, _ := staker(t)
+		bs = append(bs, *sign(t, c, mldsaPub(t), 100))
+	}
+	r, err := NewRoster(testNet, bs)
+	require.NoError(t, err)
+	bound := r.Sunsets()
+	other := ids.BuildTestNodeID([]byte("other"))
+	for _, tc := range []struct {
+		boundW, otherW uint64
+		held           bool
+	}{{1, 9, false}, {2, 9, true}, {1, 5, true}, {1, 8, true}, {0, 5, false}} {
+		r.Attach(Chain{
+			Time:   func(context.Context) (time.Time, error) { return time.Unix(1, 0), nil },
+			Height: func(context.Context) (uint64, error) { return 1, nil },
+			Stake: func(context.Context, uint64) (map[ids.NodeID]uint64, error) {
+				out := map[ids.NodeID]uint64{other: tc.otherW}
+				for id := range bound {
+					out[id] = tc.boundW
+					break // exactly one bound staker holds the bound weight
+				}
+				return out, nil
+			},
+		})
+		r.heldOK = false
+		held, _, err := r.Held(ctx, uint64(tc.boundW*100+tc.otherW))
+		require.NoError(t, err)
+		require.Equal(t, tc.held, held, "%+v", tc)
+	}
 }
 
 func TestDigestAndSunsets(t *testing.T) {
@@ -242,16 +328,25 @@ func TestDigestAndSunsets(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEqual(t, r1.Digest(), r4.Digest())
 
-	require.Equal(t, map[ids.NodeID]uint64{aID: 100, bID: 200}, r1.Sunsets())
+	require.Equal(t, map[ids.NodeID]time.Time{aID: time.Unix(100, 0).UTC(), bID: time.Unix(200, 0).UTC()}, r1.Sunsets())
 	var nilr *Roster
 	require.Equal(t, [32]byte{}, nilr.Digest())
 	require.Empty(t, nilr.Sunsets())
 }
 
-func TestSunsetMustBeAHeight(t *testing.T) {
+func TestSunsetMustBeATime(t *testing.T) {
 	c, _ := staker(t)
-	_, err := Sign(testNet, c.PrivateKey.(crypto.Signer), c.Leaf.Raw, mldsaPub(t), MaxSunset+1)
+	_, err := Sign(testNet, testGenesis, c.PrivateKey.(crypto.Signer), c.Leaf.Raw, mldsaPub(t), MaxSunset+1)
 	require.ErrorIs(t, err, ErrSunsetTooFar)
-	_, err = Sign(testNet, c.PrivateKey.(crypto.Signer), c.Leaf.Raw, mldsaPub(t), MaxSunset)
+	_, err = Sign(testNet, testGenesis, c.PrivateKey.(crypto.Signer), c.Leaf.Raw, mldsaPub(t), MaxSunset)
 	require.NoError(t, err)
+}
+
+// A binding made for one genesis is not valid for another.
+func TestBindingIsForOneGenesis(t *testing.T) {
+	c, _ := staker(t)
+	b := sign(t, c, mldsaPub(t), 1000)
+	require.ErrorIs(t, b.Verify(testNet, [32]byte{9}), ErrWrongGenesis)
+	b.Genesis = [32]byte{9} // relabel without re-signing
+	require.ErrorIs(t, b.Verify(testNet, [32]byte{9}), ErrBadSignature)
 }
