@@ -19,6 +19,7 @@ import (
 	"github.com/luxfi/node/mesh/dialer"
 	"github.com/luxfi/node/mesh/throttling"
 	"github.com/luxfi/node/mesh/tracker"
+	"github.com/luxfi/node/staking/binding"
 	"github.com/luxfi/util"
 	validators "github.com/luxfi/validators"
 	"github.com/luxfi/validators/uptime"
@@ -133,6 +134,10 @@ type Config struct {
 	// peer.NewLocalIdentityFromStakingKey and peer.adoptVerifiedPQIdentity.
 	StakingMLDSA    *mldsa.PrivateKey `json:"-"`
 	StakingMLDSAPub []byte            `json:"-"`
+
+	// Grandfather binds genesis stakers' ML-DSA keys to their certificate
+	// NodeIDs while the strict profile is on. Nil binds nothing.
+	Grandfather *binding.Roster `json:"-"`
 
 	MyIPPort           *utils.Atomic[netip.AddrPort] `json:"myIP"`
 	NetworkID          uint32                        `json:"networkID"`

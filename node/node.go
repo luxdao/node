@@ -700,6 +700,7 @@ func (n *Node) initNetworking(reg metric.Registerer) error {
 	// Nil on classical-compat chains, where the PQ handshake is skipped.
 	n.Config.NetworkConfig.StakingMLDSA = n.Config.StakingConfig.StakingMLDSA
 	n.Config.NetworkConfig.StakingMLDSAPub = n.Config.StakingConfig.StakingMLDSAPub
+	n.Config.NetworkConfig.Grandfather = n.Config.StakingConfig.Grandfather
 	n.Config.NetworkConfig.MyIPPort = atomicIP
 	n.Config.NetworkConfig.NetworkID = n.Config.NetworkID
 	n.Config.NetworkConfig.Validators = n.vdrs
@@ -1403,6 +1404,7 @@ func (n *Node) initChainManager(utxoAssetID ids.ID) error {
 			StakingTLSCert:         n.StakingTLSCert,
 			StakingMLDSASigner:     n.Config.StakingConfig.StakingMLDSA,
 			StakingMLDSAPub:        n.Config.StakingConfig.StakingMLDSAPub,
+			Grandfather:            n.Config.StakingConfig.Grandfather,
 			ProposerWindowDuration: n.Config.ProposerWindowDuration,
 			ProposerMinBlockDelay:  n.Config.ProposerMinBlockDelay,
 			StakingBLSKey:          n.Config.StakingSigningKey,

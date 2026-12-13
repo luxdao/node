@@ -1101,6 +1101,27 @@ func allFlags() []FlagSpec {
 			Description: "Base64-encoded ML-DSA-65 staking public key (FIPS 204 PEM)",
 			Category:    CategoryStaking,
 		},
+		{
+			Key:         "staking-grandfather-bindings-file",
+			Type:        TypeString,
+			Default:     "",
+			Description: "Path to a JSON array of genesis-staker bindings that carry a certificate NodeID onto a strict post-quantum profile. Ignored if staking-grandfather-bindings-file-content is specified",
+			Category:    CategoryStaking,
+		},
+		{
+			Key:         "staking-grandfather-roster-digest",
+			Type:        TypeString,
+			Default:     "",
+			Description: "Hex SHA-256 digest the staker bindings must have; the node refuses to start on any other roster. The digest is logged at boot",
+			Category:    CategoryStaking,
+		},
+		{
+			Key:         "staking-grandfather-bindings-file-content",
+			Type:        TypeString,
+			Default:     "",
+			Description: "Base64-encoded JSON array of genesis-staker bindings",
+			Category:    CategoryStaking,
+		},
 		// Strict-PQ handshake KEM (FIPS 203 ML-KEM-768). Peer-facing public
 		// key is published in the validator-set entry so peers can
 		// encapsulate to it for session-key establishment — the PQ replacement

@@ -30,6 +30,7 @@ require (
 	github.com/google/btree v1.1.3
 	github.com/google/renameio/v2 v2.0.2
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
+	github.com/hanzoai/kms/sdk/go v1.1.7
 	github.com/holiman/uint256 v1.3.2
 	github.com/huin/goupnp v1.3.0
 	github.com/jackpal/gateway v1.1.1
@@ -39,7 +40,7 @@ require (
 	github.com/luxfi/address v1.1.1
 	github.com/luxfi/api v1.1.14
 	github.com/luxfi/atomic v1.0.0
-	github.com/luxfi/chains v1.7.43
+	github.com/luxfi/chains v1.7.57
 	github.com/luxfi/codec v1.2.1
 	github.com/luxfi/compress v0.1.1
 	github.com/luxfi/concurrent v0.1.1
@@ -66,7 +67,7 @@ require (
 	github.com/luxfi/mock v0.1.1
 	github.com/luxfi/net v0.1.1
 	github.com/luxfi/p2p v1.22.1
-	github.com/luxfi/precompile v0.19.22
+	github.com/luxfi/precompile v0.19.29
 	github.com/luxfi/proto v1.4.10
 	github.com/luxfi/resource v0.1.1
 	github.com/luxfi/rpc v1.1.0
@@ -185,13 +186,14 @@ require (
 	github.com/golang/snappy v1.0.0 // indirect
 	github.com/google/flatbuffers v25.12.19+incompatible // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
+	github.com/google/go-sev-guest v0.14.1 // indirect
+	github.com/google/logger v1.1.1 // indirect
 	github.com/google/pprof v0.0.0-20260402051712-545e8a4df936 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gorilla/rpc v1.2.1 // indirect
 	github.com/grandcat/zeroconf v1.0.0 // indirect
 	github.com/gtank/merlin v0.1.1 // indirect
 	github.com/gtank/ristretto255 v0.2.0 // indirect
-	github.com/hanzoai/kms/sdk/go v1.1.7 // indirect
 	github.com/hanzoai/vfs v0.4.3 // indirect
 	github.com/hanzos3/crc64nvme v1.1.2 // indirect
 	github.com/hanzos3/go v1.0.2 // indirect
@@ -206,8 +208,9 @@ require (
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
 	github.com/luxfi/age v1.6.0 // indirect
-	github.com/luxfi/ai v0.1.0 // indirect
+	github.com/luxfi/ai v0.4.1 // indirect
 	github.com/luxfi/cache v1.3.5 // indirect
+	github.com/luxfi/cc v0.1.0 // indirect
 	github.com/luxfi/corona v0.10.4 // indirect
 	github.com/luxfi/crypto/ipa v1.2.4 // indirect
 	github.com/luxfi/dex v1.14.38 // indirect

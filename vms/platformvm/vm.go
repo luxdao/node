@@ -918,3 +918,11 @@ type noOpWarpSigner struct{}
 func (n *noOpWarpSigner) Sign(msg *warp.UnsignedMessage) ([]byte, error) {
 	return nil, nil
 }
+
+// LockedHeight is the P-chain height read under the VM lock, for callers on
+// other goroutines (the network layer) that must not race block acceptance.
+func (vm *VM) LockedHeight(ctx context.Context) (uint64, error) {
+	vm.lock.Lock()
+	defer vm.lock.Unlock()
+	return vm.State.GetCurrentHeight(ctx)
+}

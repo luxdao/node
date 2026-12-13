@@ -162,7 +162,7 @@ func TestHandshakeResp_EveryCrossAxisCheckHolds(t *testing.T) {
 		want error
 	}{
 		"a protocol version we do not speak": {
-			func(r *HandshakeResp) { r.ProtocolVersion = 0x02 }, ErrHandshakeBadVersion,
+			func(r *HandshakeResp) { r.ProtocolVersion = 0x01 }, ErrHandshakeBadVersion,
 		},
 		"version zero": {
 			func(r *HandshakeResp) { r.ProtocolVersion = 0x00 }, ErrHandshakeBadVersion,
@@ -281,18 +281,18 @@ func TestHandshake_InitiatorSignatureIsNotAResponderSignature(t *testing.T) {
 
 	// The initiator's signature verifies under the initiator context and
 	// nowhere else.
-	prefix := init.transcriptPrefix(roleInitiator)
+	prefix := cfg.channelBound(init.transcriptPrefix(roleInitiator))
 	require.True(mldsa65.Verify(initiator.Public, prefix,
-		[]byte("NODE_PQ_HANDSHAKE_V1/initiator"), init.Sig))
+		[]byte("NODE_PQ_HANDSHAKE_V2/initiator"), init.Sig))
 	require.False(mldsa65.Verify(initiator.Public, prefix,
-		[]byte("NODE_PQ_HANDSHAKE_V1/responder"), init.Sig),
+		[]byte("NODE_PQ_HANDSHAKE_V2/responder"), init.Sig),
 		"an initiator signature must not verify as a responder's")
 
-	respPrefix := resp.transcriptPrefix(init, roleResponder)
+	respPrefix := cfg.channelBound(resp.transcriptPrefix(init, roleResponder))
 	require.True(mldsa65.Verify(responder.Public, respPrefix,
-		[]byte("NODE_PQ_HANDSHAKE_V1/responder"), resp.Sig))
+		[]byte("NODE_PQ_HANDSHAKE_V2/responder"), resp.Sig))
 	require.False(mldsa65.Verify(responder.Public, respPrefix,
-		[]byte("NODE_PQ_HANDSHAKE_V1/initiator"), resp.Sig),
+		[]byte("NODE_PQ_HANDSHAKE_V2/initiator"), resp.Sig),
 		"a responder signature must not verify as an initiator's")
 }
 

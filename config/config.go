@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/go-json-experiment/json"
@@ -722,7 +723,7 @@ func getStakingTLSCertFromFile(v *viper.Viper) (tls.Certificate, error) {
 	return *cert, nil
 }
 
-func getStakingTLSCert(v *viper.Viper) (tls.Certificate, error) {
+func getStakingTLSCert(v *viper.Viper, kms kmsKeys) (tls.Certificate, error) {
 	if v.GetBool(StakingEphemeralCertEnabledKey) {
 		// Use an ephemeral staking key/cert
 		cert, err := staking.NewTLSCert()
@@ -739,8 +740,8 @@ func getStakingTLSCert(v *viper.Viper) (tls.Certificate, error) {
 		return tls.Certificate{}, errStakingKeyContentUnset
 	case v.IsSet(StakingTLSKeyContentKey) && v.IsSet(StakingCertContentKey):
 		return getStakingTLSCertFromFlag(v)
-	case v.IsSet(StakingKMSEndpointKey):
-		keys, err := fetchStakingKeys(v)
+	case kms != nil:
+		keys, err := kms()
 		if err != nil {
 			return tls.Certificate{}, fmt.Errorf("fetching staking keys from KMS: %w", err)
 		}
@@ -762,6 +763,27 @@ func getStakingTLSCert(v *viper.Viper) (tls.Certificate, error) {
 	}
 }
 
+// kmsKeys is the staking secret in KMS, read on first use and then remembered:
+// the certificate, the signer, the ML-DSA key and the bindings are one secret,
+// and one read keeps them from coming from two versions of it. A nil kmsKeys
+// has no KMS to ask.
+type kmsKeys func() (*staking.KMSStakingKeys, error)
+
+func lazyKMS(v *viper.Viper) kmsKeys {
+	if !v.IsSet(StakingKMSEndpointKey) {
+		return nil
+	}
+	var (
+		once sync.Once
+		keys *staking.KMSStakingKeys
+		err  error
+	)
+	return func() (*staking.KMSStakingKeys, error) {
+		once.Do(func() { keys, err = fetchStakingKeys(v) })
+		return keys, err
+	}
+}
+
 // fetchStakingKeys reads the staking secret from Hanzo KMS.
 func fetchStakingKeys(v *viper.Viper) (*staking.KMSStakingKeys, error) {
 	k, err := staking.NewKMS(staking.KMSConfig{
@@ -777,7 +799,7 @@ func fetchStakingKeys(v *viper.Viper) (*staking.KMSStakingKeys, error) {
 	return k.Fetch()
 }
 
-func getStakingSigner(v *viper.Viper) (bls.Signer, error) {
+func getStakingSigner(v *viper.Viper, kms kmsKeys) (bls.Signer, error) {
 	if v.GetBool(StakingEphemeralSignerEnabledKey) {
 		key, err := localsigner.New()
 		if err != nil {
@@ -799,8 +821,8 @@ func getStakingSigner(v *viper.Viper) (bls.Signer, error) {
 		return key, nil
 	}
 
-	if v.IsSet(StakingKMSEndpointKey) {
-		keys, err := fetchStakingKeys(v)
+	if kms != nil {
+		keys, err := kms()
 		if err != nil {
 			return nil, fmt.Errorf("fetching signer key from KMS: %w", err)
 		}
@@ -915,35 +937,73 @@ func pemBytesOrFile(v *viper.Viper, contentKey, pathKey, expectType string) ([]b
 	return body, path, err
 }
 
+// pemText decodes one PEM block of the given type from text. Empty text is an
+// error: the caller has already decided the field is present.
+func pemText(text, expectType string) ([]byte, error) {
+	block, _ := pem.Decode([]byte(text))
+	if block == nil {
+		return nil, errors.New("not PEM")
+	}
+	if block.Type != expectType {
+		return nil, fmt.Errorf("PEM type %q is not %s", block.Type, expectType)
+	}
+	return block.Bytes, nil
+}
+
 // loadStakingMLDSA returns the strict-PQ ML-DSA-65 keypair (if any).
 // Both private and public materials are optional at the config layer
 // — a missing pair means classical-compat mode. A strict-PQ chain
 // profile enforces presence at the validator-set boundary.
-func loadStakingMLDSA(v *viper.Viper) (*mldsa.PrivateKey, []byte, string, string, error) {
-	// A node that was not handed an identity makes one, exactly as it does
-	// for the classical staking TLS keypair. Only at the default paths and
-	// only when nothing was supplied: an explicit --staking-mldsa-key-file
-	// names a key the operator holds, and writing over that would replace a
-	// validator's identity on a restart.
-	if v.GetString(StakingMLDSAKeyContentKey) == "" &&
-		!v.IsSet(StakingMLDSAKeyPathKey) && !v.IsSet(StakingMLDSAPubKeyPathKey) {
-		privPath := getExpandedArg(v, StakingMLDSAKeyPathKey)
-		pubPath := getExpandedArg(v, StakingMLDSAPubKeyPathKey)
-		if privPath != "" && pubPath != "" {
-			if err := staking.InitNodePQKeyPair(privPath, pubPath); err != nil {
-				return nil, nil, privPath, pubPath, fmt.Errorf("couldn't generate staking ML-DSA keypair: %w", err)
-			}
+func loadStakingMLDSA(v *viper.Viper, kms kmsKeys) (*mldsa.PrivateKey, []byte, string, string, error) {
+	// Precedence, as for the TLS keypair: a content flag, then an explicit
+	// file, then the KMS secret the staking keys came from, then the default
+	// path. KMS holds the PEM text of the same files.
+	var privBytes, pubBytes []byte
+	var privPath, pubPath string
+	var err error
+	explicit := v.GetString(StakingMLDSAKeyContentKey) != "" || v.GetString(StakingMLDSAPubKeyContentKey) != "" ||
+		v.IsSet(StakingMLDSAKeyPathKey) || v.IsSet(StakingMLDSAPubKeyPathKey)
+	var held *staking.KMSStakingKeys
+	if !explicit && kms != nil {
+		if held, err = kms(); err != nil {
+			return nil, nil, "", "", fmt.Errorf("fetching staking keys from KMS: %w", err)
 		}
 	}
-	privBytes, privPath, err := pemBytesOrFile(v,
-		StakingMLDSAKeyContentKey, StakingMLDSAKeyPathKey, "ML-DSA-65 PRIVATE KEY")
-	if err != nil {
-		return nil, nil, privPath, "", fmt.Errorf("staking-mldsa-key: %w", err)
-	}
-	pubBytes, pubPath, err := pemBytesOrFile(v,
-		StakingMLDSAPubKeyContentKey, StakingMLDSAPubKeyPathKey, "ML-DSA-65 PUBLIC KEY")
-	if err != nil {
-		return nil, nil, privPath, pubPath, fmt.Errorf("staking-mldsa-pub-key: %w", err)
+	if held != nil && (held.MLDSASecretKey != "" || held.MLDSAPublicKey != "") {
+		privBytes, err = pemText(held.MLDSASecretKey, "ML-DSA-65 PRIVATE KEY")
+		if err != nil {
+			return nil, nil, "", "", fmt.Errorf("kms mldsa_secret_key: %w", err)
+		}
+		pubBytes, err = pemText(held.MLDSAPublicKey, "ML-DSA-65 PUBLIC KEY")
+		if err != nil {
+			return nil, nil, "", "", fmt.Errorf("kms mldsa_public_key: %w", err)
+		}
+		privPath, pubPath = "<from-kms>", "<from-kms>"
+	} else {
+		// A node that was not handed an identity makes one, exactly as it does
+		// for the classical staking TLS keypair. Only at the default paths and
+		// only when nothing was supplied: an explicit --staking-mldsa-key-file
+		// names a key the operator holds, and writing over that would replace a
+		// validator's identity on a restart.
+		if !explicit {
+			privPath := getExpandedArg(v, StakingMLDSAKeyPathKey)
+			pubPath := getExpandedArg(v, StakingMLDSAPubKeyPathKey)
+			if privPath != "" && pubPath != "" {
+				if err := staking.InitNodePQKeyPair(privPath, pubPath); err != nil {
+					return nil, nil, privPath, pubPath, fmt.Errorf("couldn't generate staking ML-DSA keypair: %w", err)
+				}
+			}
+		}
+		privBytes, privPath, err = pemBytesOrFile(v,
+			StakingMLDSAKeyContentKey, StakingMLDSAKeyPathKey, "ML-DSA-65 PRIVATE KEY")
+		if err != nil {
+			return nil, nil, privPath, "", fmt.Errorf("staking-mldsa-key: %w", err)
+		}
+		pubBytes, pubPath, err = pemBytesOrFile(v,
+			StakingMLDSAPubKeyContentKey, StakingMLDSAPubKeyPathKey, "ML-DSA-65 PUBLIC KEY")
+		if err != nil {
+			return nil, nil, privPath, pubPath, fmt.Errorf("staking-mldsa-pub-key: %w", err)
+		}
 	}
 	if len(privBytes) == 0 && len(pubBytes) == 0 {
 		return nil, nil, privPath, pubPath, nil
@@ -1018,11 +1078,12 @@ func getStakingConfig(v *viper.Viper, networkID uint32) (node.StakingConfig, err
 	}
 
 	var err error
-	config.StakingTLSCert, err = getStakingTLSCert(v)
+	kms := lazyKMS(v)
+	config.StakingTLSCert, err = getStakingTLSCert(v, kms)
 	if err != nil {
 		return node.StakingConfig{}, err
 	}
-	config.StakingSigningKey, err = getStakingSigner(v)
+	config.StakingSigningKey, err = getStakingSigner(v, kms)
 	if err != nil {
 		return node.StakingConfig{}, err
 	}
@@ -1033,7 +1094,7 @@ func getStakingConfig(v *viper.Viper, networkID uint32) (node.StakingConfig, err
 	// the validator-set boundary; that gate lives in consensus/config
 	// (the profile gate that owns the strict-PQ vs classical-compat
 	// dispatch), not here in node-config land.
-	mldsaPriv, mldsaPub, mldsaPrivPath, mldsaPubPath, err := loadStakingMLDSA(v)
+	mldsaPriv, mldsaPub, mldsaPrivPath, mldsaPubPath, err := loadStakingMLDSA(v, kms)
 	if err != nil {
 		return node.StakingConfig{}, err
 	}
@@ -1041,6 +1102,11 @@ func getStakingConfig(v *viper.Viper, networkID uint32) (node.StakingConfig, err
 	config.StakingMLDSAPub = mldsaPub
 	config.StakingMLDSAKeyPath = mldsaPrivPath
 	config.StakingMLDSAPubPath = mldsaPubPath
+
+	config.Grandfather, err = loadGrandfather(v, networkID, kms, config.StakingTLSCert.Leaf, mldsaPub)
+	if err != nil {
+		return node.StakingConfig{}, err
+	}
 
 	mlkemPriv, mlkemPub, mlkemPrivPath, mlkemPubPath, err := loadHandshakeMLKEM(v)
 	if err != nil {

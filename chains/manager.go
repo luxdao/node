@@ -68,6 +68,7 @@ import (
 	utilmetric "github.com/luxfi/metric"
 	"github.com/luxfi/node/network"
 	"github.com/luxfi/node/staking"
+	"github.com/luxfi/node/staking/binding"
 	"github.com/luxfi/node/trace"
 	"github.com/luxfi/node/upgrade"
 	"github.com/luxfi/node/vms"
@@ -360,6 +361,9 @@ type ManagerConfig struct {
 	// Proposer() matches the ML-DSA-keyed validator set. Nil ⇒ classical TLS-leaf.
 	StakingMLDSASigner *mldsa.PrivateKey
 	StakingMLDSAPub    []byte
+	// Grandfather binds genesis stakers' ML-DSA keys to their certificate
+	// NodeIDs on a strict-PQ profile. Nil binds nothing.
+	Grandfather *binding.Roster
 	// ProposerWindowDuration overrides the proposervm proposer-slot spacing (0 ⇒
 	// the 5s mainnet default). Small local/dev nets set it low for fast cadence.
 	ProposerWindowDuration time.Duration
@@ -1442,6 +1446,7 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 				StakingCertLeaf:        m.StakingTLSCert,
 				StakingMLDSASigner:     m.StakingMLDSASigner,
 				StakingMLDSAPub:        m.StakingMLDSAPub,
+				Grandfather:            m.Grandfather,
 				ProposerWindowDuration: m.ProposerWindowDuration,
 				Registerer:             proposervmReg,
 			})
@@ -1498,6 +1503,14 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 		if chainParams.ID == constants.PlatformChainID {
 			if vdrState, ok := vmImpl.(validators.State); ok {
 				m.validatorState = vdrState
+				// The roster now has the P-chain's height to read a sunset against.
+				height := vdrState.GetCurrentHeight
+				if locked, ok := vmImpl.(interface {
+					LockedHeight(context.Context) (uint64, error)
+				}); ok {
+					height = locked.LockedHeight // the network layer must not race block acceptance
+				}
+				m.Grandfather.Attach(height)
 				chainLog.Info("published P-Chain height-indexed validator state to chain manager",
 					log.Stringer("chainID", chainParams.ID))
 			} else {

@@ -76,6 +76,12 @@ type SignedBlock interface {
 	// Unsigned blocks (transition / single-validator) return false.
 	HasClassicalProposer() bool
 
+	// ProposerMLDSA is the raw ML-DSA-65 public key that signed this block, nil
+	// unless the proposer identity is ML-DSA. Proposer() is that key's own
+	// NodeID; a grandfathered staker's NodeID is the one a roster binds the key
+	// to, and only a node holding the roster can say which.
+	ProposerMLDSA() []byte
+
 	// Data Availability fields (v1.1 spec)
 	DARoot() [32]byte          // Root of DA commitments
 	WitnessRoot() [32]byte     // Root of witnesses/proofs
@@ -250,6 +256,13 @@ func (b *statelessBlock) Timestamp() time.Time {
 
 func (b *statelessBlock) Proposer() ids.NodeID {
 	return b.proposer
+}
+
+func (b *statelessBlock) ProposerMLDSA() []byte {
+	if b.mldsaPub == nil {
+		return nil
+	}
+	return b.mldsaPub.Bytes()
 }
 
 func (b *statelessBlock) HasClassicalProposer() bool {

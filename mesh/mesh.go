@@ -5,6 +5,7 @@ package mesh
 
 import (
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"math"
@@ -334,6 +335,10 @@ func NewNetwork(
 	// answers from the canonical fallback.
 	declaredStakers := 0
 
+	// declaredIDs are those validators' NodeIDs, whether or not their keys
+	// proved out: the set a grandfathering roster is allowed to name.
+	declaredIDs := set.NewSet[ids.NodeID](0)
+
 	// First, try to parse actual genesis bytes from node config using P-chain codec
 	if len(config.GenesisBytes) > 0 {
 		parsedGenesis, err := genesis.Parse(config.GenesisBytes)
@@ -350,6 +355,7 @@ func NewNetwork(
 				case *txs.AddPermissionlessValidatorTx:
 					validator := tx.Validator()
 					nodeID := validator.NodeID
+					declaredIDs.Add(nodeID)
 					weight := validator.Wght
 					if weight == 0 {
 						weight = 1
@@ -380,6 +386,7 @@ func NewNetwork(
 				case *txs.AddValidatorTx:
 					validator := tx.Validator()
 					nodeID := validator.NodeID
+					declaredIDs.Add(nodeID)
 					weight := validator.Wght
 					if weight == 0 {
 						weight = 1
@@ -435,6 +442,9 @@ func NewNetwork(
 		}
 		if err == nil && len(genesisConfig.InitialStakers) > 0 {
 			canonicalStakerCount = len(genesisConfig.InitialStakers)
+			for _, s := range genesisConfig.InitialStakers {
+				declaredIDs.Add(s.NodeID)
+			}
 			log.Info("using canonical genesis config for initial stakers",
 				zap.Int("count", canonicalStakerCount),
 			)
@@ -472,6 +482,27 @@ func NewNetwork(
 		log.Error(emptyValidatorSetReason(declaredStakers, canonicalStakerCount),
 			zap.Int("declared", declaredStakers),
 			zap.Int("canonicalDeclared", canonicalStakerCount),
+		)
+	}
+
+	// Grandfathering is for genesis stakers only, and only while a profile that
+	// needs it is on. A roster that names anyone else, or that is configured on
+	// a profile that never consults it, is a mistake to refuse now, not a
+	// binding to carry silently.
+	if config.Grandfather.Len() > 0 {
+		if !profileRequiresPQHandshake(config.SecurityProfile) {
+			return nil, fmt.Errorf("%d staker bindings are configured but this network's security profile does not use ML-DSA identities", config.Grandfather.Len())
+		}
+		if err := config.Grandfather.Restrict(declaredIDs); err != nil {
+			return nil, err
+		}
+		if bound, ok := config.Grandfather.Bound(config.StakingMLDSAPub); ok && bound != config.MyNodeID {
+			return nil, fmt.Errorf("this node's ML-DSA key is bound to %s but its NodeID is %s", bound, config.MyNodeID)
+		}
+		digest := config.Grandfather.Digest()
+		log.Warn("strict-PQ identities grandfathered onto genesis NodeIDs",
+			zap.Int("bindings", config.Grandfather.Len()),
+			zap.String("rosterDigest", hex.EncodeToString(digest[:])),
 		)
 	}
 
@@ -604,6 +635,7 @@ func NewNetwork(
 			Profile:            peer.ProfileStrictPQ,
 			KEMScheme:          kemSessionScheme(config.SecurityProfile),
 			ForbidClassicalKEM: true,
+			Roster:             config.Grandfather,
 		}
 		peerConfig.PQLocalIdentity = pqIdent
 		// Loud on purpose. This is the line that explains a peer count
@@ -1876,13 +1908,20 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 	// PQHandshakeConfig nil and skip this entirely.
 	var pq *peer.PQPreHandshake
 	if n.peerConfig.PQHandshakeConfig != nil && n.peerConfig.PQLocalIdentity != nil {
-		mldsaID, aeadKey, herr := peer.RunPQHandshakeConn(
-			tlsConn,
-			n.peerConfig.PQHandshakeConfig,
-			n.peerConfig.PQLocalIdentity,
-			isIngress,
-			n.peerConfig.MaxClockDifference,
-		)
+		channel, herr := peer.TLSChannel(tlsConn)
+		var mldsaID ids.NodeID
+		var aeadKey [32]byte
+		if herr == nil {
+			mldsaID, aeadKey, herr = peer.RunPQHandshakeConn(
+				tlsConn,
+				n.peerConfig.PQHandshakeConfig,
+				n.peerConfig.PQLocalIdentity,
+				isIngress,
+				n.peerConfig.MaxClockDifference,
+				nodeID,
+				channel,
+			)
+		}
 		if herr != nil {
 			_ = tlsConn.Close()
 			n.peerConfig.Log.Debug("PQ handshake failed during upgrade",
@@ -2147,6 +2186,13 @@ func (n *mesh) runTimers() {
 	pullGossipPeerlists := time.NewTicker(n.config.PeerListPullGossipFreq)
 	resetPeerListBloom := time.NewTicker(n.config.PeerListBloomResetFreq)
 	updateUptimes := time.NewTicker(n.config.UptimeMetricFreq)
+	// A binding has a sunset, so a connection made under one has a deadline too.
+	var bindingsC <-chan time.Time
+	if n.config.Grandfather.Len() > 0 {
+		t := time.NewTicker(bindingCheckFreq)
+		defer t.Stop()
+		bindingsC = t.C
+	}
 	defer func() {
 		resetPeerListBloom.Stop()
 		updateUptimes.Stop()
@@ -2166,6 +2212,8 @@ func (n *mesh) runTimers() {
 			} else {
 				n.peerConfig.Log.Debug("reset ip tracker bloom filter")
 			}
+		case <-bindingsC:
+			n.checkBindings()
 		case <-updateUptimes.C:
 			primaryUptime, err := n.NodeUptime()
 			if err != nil {
@@ -2175,6 +2223,42 @@ func (n *mesh) runTimers() {
 			}
 			n.metrics.nodeUptimeWeightedAverage.Set(primaryUptime.WeightedAveragePercentage)
 			n.metrics.nodeUptimeRewardingStake.Set(primaryUptime.RewardingStakePercentage)
+		}
+	}
+}
+
+const (
+	// bindingCheckFreq is how often connections made under a binding are
+	// measured against its sunset.
+	bindingCheckFreq = time.Minute
+	// bindingWarnWindow is how many P-chain blocks before a sunset the node
+	// starts saying so, every check, until it passes.
+	bindingWarnWindow = 1 << 17
+)
+
+// checkBindings closes the connection of every peer whose binding has passed
+// its sunset, so that it must handshake again and is resolved as what it now
+// is, and warns while a sunset approaches. A validator that is still bound at
+// its sunset leaves the network, and with it its stake's weight.
+func (n *mesh) checkBindings() {
+	height, attached, err := n.config.Grandfather.Height(n.onCloseCtx)
+	if !attached || err != nil {
+		return
+	}
+	for id, sunset := range n.config.Grandfather.Sunsets() {
+		switch {
+		case height >= sunset:
+			n.peersLock.RLock()
+			p, ok := n.connectedPeers.GetByID(id)
+			n.peersLock.RUnlock()
+			if ok {
+				n.peerConfig.Log.Warn("grandfathered binding has ended; closing the connection",
+					zap.Stringer("nodeID", id), zap.Uint64("sunset", sunset), zap.Uint64("height", height))
+				p.StartClose()
+			}
+		case sunset-height <= bindingWarnWindow:
+			n.peerConfig.Log.Warn("grandfathered binding is about to end",
+				zap.Stringer("nodeID", id), zap.Uint64("sunset", sunset), zap.Uint64("blocksLeft", sunset-height))
 		}
 	}
 }

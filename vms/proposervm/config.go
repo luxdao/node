@@ -12,6 +12,7 @@ import (
 	"github.com/luxfi/metric"
 
 	"github.com/luxfi/node/staking"
+	"github.com/luxfi/node/staking/binding"
 	"github.com/luxfi/node/upgrade"
 )
 
@@ -60,6 +61,10 @@ type Config struct {
 	// wiring time from the resolved ChainSecurityProfile.
 	StakingMLDSASigner *mldsa.PrivateKey
 	StakingMLDSAPub    []byte
+
+	// Grandfather resolves a block's ML-DSA proposer key to the NodeID of a
+	// genesis staker bound to it. Nil: a key is only its own NodeID.
+	Grandfather *binding.Roster
 
 	// Registerer for metric metrics
 	Registerer metric.Registerer

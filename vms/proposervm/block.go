@@ -481,8 +481,11 @@ func (p *postForkCommonComponents) verifyPostDurangoBlockDelay(
 		blkTimestamp = blk.Timestamp()
 		blkHeight    = blk.Height()
 		currentSlot  = proposer.TimeToSlot(parentTimestamp, blkTimestamp)
-		proposerID   = blk.Proposer()
 	)
+	proposerID, err := p.vm.proposerOf(ctx, blk, parentPChainHeight)
+	if err != nil {
+		return false, err
+	}
 	// populate the slot for the block.
 	blk.slot = &currentSlot
 
