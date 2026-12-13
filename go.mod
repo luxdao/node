@@ -44,7 +44,7 @@ require (
 	github.com/luxfi/codec v1.2.1
 	github.com/luxfi/compress v0.1.1
 	github.com/luxfi/concurrent v0.1.1
-	github.com/luxfi/consensus v1.36.95
+	github.com/luxfi/consensus v1.36.96
 	github.com/luxfi/constants v1.6.4
 	github.com/luxfi/container v0.2.2
 	github.com/luxfi/crypto v1.20.9
