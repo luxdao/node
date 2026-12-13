@@ -24,6 +24,7 @@ import (
 	"github.com/luxfi/node/staking/binding"
 	"github.com/luxfi/node/staking/binding/bindingtest"
 	"github.com/luxfi/node/upgrade"
+	"github.com/luxfi/node/vms/platformvm/pqkey"
 )
 
 var (
@@ -510,6 +511,7 @@ func newTestManager(t *testing.T, clock EpochClock, withBLS, withPQ bool) *manag
 	m.NetworkID = 1337
 	m.NodeID = ids.GenerateTestNodeID()
 	m.EpochClock = clock
+	m.PQKeys = mapKeys{}
 	if withBLS {
 		sk, err := bls.NewSecretKey()
 		if err != nil {
@@ -624,16 +626,17 @@ func TestVoteLanes_RoundTripThroughManager(t *testing.T) {
 	}
 }
 
-// --- key sources ---------------------------------------------------------------
+// --- key source ----------------------------------------------------------------
 
-func TestPQKeys_RosterFirstAndNoFallThrough(t *testing.T) {
+// A roster-named NodeID whose binding has ended and is not held yields no key
+// through the lane, and its ML-DSA vote is refused for want of one.
+func TestLanes_EndedBindingYieldsNoKey(t *testing.T) {
 	cert, err := staking.NewTLSCert()
 	if err != nil {
 		t.Fatal(err)
 	}
 	id := ids.NodeIDFromCert(&ids.Certificate{Raw: cert.Leaf.Raw, PublicKey: cert.Leaf.PublicKey})
 	granted, _ := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
-	rival, _ := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
 	const sunset = int64(2_000_000_000)
 	b, err := binding.Sign(1, bindingtest.Genesis, cert.PrivateKey.(crypto.Signer), cert.Leaf.Raw, granted.PublicKey.Bytes(), sunset)
 	if err != nil {
@@ -649,24 +652,28 @@ func TestPQKeys_RosterFirstAndNoFallThrough(t *testing.T) {
 	var now atomic.Int64
 	now.Store(sunset - 10)
 	roster.Attach(bindingtest.Chain(roster, func() time.Time { return bindingtest.Unix(now.Load()) }, func() bool { return false }))
-	clock := funcClock(func(uint64) (time.Time, bool) { return bindingtest.Unix(now.Load()), true })
+	keys := pqkey.Merge(nil, roster, func(uint64) (time.Time, error) { return bindingtest.Unix(now.Load()), nil })
 
-	other := ids.GenerateTestNodeID()
-	otherKey, _ := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
-	reg := mapKeys{id: rival.PublicKey.Bytes(), other: otherKey.PublicKey.Bytes()}
-	src := pqKeys{roster: rosterPQKeys{r: roster, clock: clock}, registry: reg}
+	// A validator set holding that NodeID, voted under the lane.
+	bk := newBLSKey(t)
+	bk.nodeID = id
+	state := validatorstest.NewTestState()
+	net := ids.GenerateTestID()
+	state.GetValidatorSetF = func(context.Context, uint64, ids.ID) (map[ids.NodeID]*validators.GetValidatorOutput, error) {
+		return map[ids.NodeID]*validators.GetValidatorOutput{id: {NodeID: id, PublicKey: bk.pkComp, Light: 1, Weight: 1}}, nil
+	}
+	rules := newLaneRules(state, net, 1, upgrade.PQSchedule{Activation: bindingtest.Unix(1)}, funcClock(func(uint64) (time.Time, bool) { return bindingtest.Unix(now.Load()), true }), keys)
+	ver := newDualVoteVerifier(newBLSVoteVerifier(state, net), rules, bothSigLen)
+	msg := chain.CanonicalVoteMessage(chain.VotePosition{ChainID: ids.GenerateTestID(), Height: 5, BlockID: ids.GenerateTestID()})
+	sig, _ := newMLDSAVoteSigner(granted, id, net, 1).SignVote(msg)
 
-	if k, ok := src.PQKeyOf(id, 1); !ok || string(k) != string(granted.PublicKey.Bytes()) {
-		t.Fatal("a roster-named NodeID must resolve to the roster key, not the registry's")
+	if err := ver.Verify(id, msg, sig, 7); err != nil {
+		t.Fatalf("binding standing: %v", err)
 	}
-	if k, ok := src.PQKeyOf(other, 1); !ok || string(k) != string(otherKey.PublicKey.Bytes()) {
-		t.Fatal("a NodeID the roster does not name resolves from the registry")
-	}
-	// Past the binding's sunset, unheld, the roster key no longer speaks for the
-	// NodeID and the registry does not take over.
 	now.Store(sunset + 10)
-	if _, ok := src.PQKeyOf(id, 1); ok {
-		t.Fatal("an ended binding must not resolve, nor fall through to the registry")
+	rules.cache = nil
+	if err := ver.Verify(id, msg, sig, 7); !errors.Is(err, ErrNoPQKey) {
+		t.Fatalf("binding ended: %v", err)
 	}
 }
 

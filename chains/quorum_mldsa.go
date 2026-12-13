@@ -22,7 +22,6 @@ import (
 	"github.com/luxfi/ids"
 	validators "github.com/luxfi/validators"
 
-	"github.com/luxfi/node/staking/binding"
 	"github.com/luxfi/node/upgrade"
 )
 
@@ -45,6 +44,7 @@ var (
 	ErrLaneClockUnknown = errors.New("chains: P-chain time at the epoch height is unknown")
 	ErrEmptyEpochSet    = errors.New("chains: validator set at the epoch height is empty or unreadable")
 	ErrLaneNoClock      = errors.New("chains: a post-quantum schedule is set but no P-chain epoch clock is wired")
+	ErrLaneNoKeys       = errors.New("chains: a post-quantum schedule is set but no ML-DSA key source is wired")
 	ErrLaneBadSchedule  = errors.New("chains: post-quantum schedule is invalid")
 )
 
@@ -58,50 +58,6 @@ type PQKeyOf interface {
 // EpochClock is the P-chain time at a P-chain height.
 type EpochClock interface {
 	TimeAt(ctx context.Context, height uint64) (time.Time, bool)
-}
-
-// rosterPQKeys answers from the grandfather roster the way ResolveAt does: a
-// roster key speaks for its NodeID until the binding's sunset, and past it only
-// while the binding is held.
-type rosterPQKeys struct {
-	r     *binding.Roster
-	clock EpochClock
-}
-
-func (k rosterPQKeys) names(id ids.NodeID) bool { _, ok := k.r.Key(id); return ok }
-
-func (k rosterPQKeys) PQKeyOf(id ids.NodeID, height uint64) ([]byte, bool) {
-	key, ok := k.r.Key(id)
-	if !ok || k.clock == nil {
-		return nil, false
-	}
-	t, ok := k.clock.TimeAt(context.Background(), height)
-	if !ok {
-		return nil, false
-	}
-	speaks, bound, err := k.r.ResolveAt(context.Background(), key, t, height)
-	if err != nil || !bound || speaks != id {
-		return nil, false
-	}
-	return key, true
-}
-
-// pqKeys asks the roster for every NodeID it names and the registry for the rest;
-// a roster-named NodeID never falls through to the registry.
-type pqKeys struct {
-	roster   rosterPQKeys
-	registry PQKeyOf
-}
-
-func (c pqKeys) PQKeyOf(id ids.NodeID, h uint64) ([]byte, bool) {
-	if c.roster.names(id) {
-		return c.roster.PQKeyOf(id, h)
-	}
-	if c.registry == nil {
-		return nil, false
-	}
-	pub, ok := c.registry.PQKeyOf(id, h)
-	return pub, ok && len(pub) == mldsa.MLDSA65PublicKeySize
 }
 
 type lanePhase int
@@ -430,8 +386,10 @@ func (m *manager) voteLanes(sched upgrade.PQSchedule, state validators.State, ne
 	if m.EpochClock == nil {
 		return nil, nil, ErrLaneNoClock
 	}
-	rules := newLaneRules(state, networkID, m.NetworkID, sched, m.EpochClock,
-		pqKeys{roster: rosterPQKeys{r: m.Grandfather, clock: m.EpochClock}, registry: m.PQKeys})
+	if m.PQKeys == nil {
+		return nil, nil, ErrLaneNoKeys
+	}
+	rules := newLaneRules(state, networkID, m.NetworkID, sched, m.EpochClock, m.PQKeys)
 	stake.lanes = rules
 	if s := newMLDSAVoteSigner(m.StakingMLDSASigner, m.NodeID, networkID, m.NetworkID); s != nil {
 		pqSigner = s
