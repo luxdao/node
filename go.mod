@@ -49,7 +49,7 @@ require (
 	github.com/luxfi/container v0.2.2
 	github.com/luxfi/crypto v1.20.9
 	github.com/luxfi/database v1.21.5
-	github.com/luxfi/evm v1.104.56
+	github.com/luxfi/evm v1.104.69
 	github.com/luxfi/filesystem v0.0.1
 	github.com/luxfi/formatting v1.1.3
 	github.com/luxfi/genesis v1.16.25
