@@ -14,11 +14,11 @@ import (
 	"github.com/luxfi/crypto/bls"
 	"github.com/luxfi/formatting"
 	"github.com/luxfi/math/set"
+	"github.com/luxfi/node/service/info"
 	"github.com/luxfi/node/vms/example/xsvm/api"
 	"github.com/luxfi/node/vms/example/xsvm/cmd/issue/status"
 	"github.com/luxfi/node/vms/example/xsvm/tx"
 	"github.com/luxfi/node/vms/platformvm/warp"
-	"github.com/luxfi/sdk/info"
 )
 
 func Command() *cobra.Command {

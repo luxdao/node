@@ -9,10 +9,10 @@ import (
 
 	"github.com/luxfi/constants"
 	"github.com/luxfi/ids"
+	"github.com/luxfi/node/service/info"
 	"github.com/luxfi/node/vms/platformvm"
 	"github.com/luxfi/node/vms/platformvm/txs/fee"
 	"github.com/luxfi/node/wallet/chain/p/builder"
-	"github.com/luxfi/sdk/info"
 )
 
 // gasPriceMultiplier increases the gas price to support multiple transactions

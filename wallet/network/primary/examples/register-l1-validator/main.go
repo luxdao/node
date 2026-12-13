@@ -19,13 +19,13 @@ import (
 	"github.com/luxfi/formatting"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/math/set"
+	"github.com/luxfi/node/service/info"
 	"github.com/luxfi/node/vms/platformvm/signer"
 	"github.com/luxfi/node/vms/platformvm/warp"
 	"github.com/luxfi/node/vms/platformvm/warp/message"
 	"github.com/luxfi/node/vms/platformvm/warp/payload"
 	"github.com/luxfi/node/wallet/network/primary"
 	"github.com/luxfi/node/wallet/network/primary/examples/keyutil"
-	"github.com/luxfi/sdk/info"
 	"github.com/luxfi/utxo/secp256k1fx"
 )
 

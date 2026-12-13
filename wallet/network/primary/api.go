@@ -11,16 +11,19 @@ import (
 	gethcommon "github.com/luxfi/geth/common"
 	"github.com/luxfi/geth/ethclient"
 
+	"github.com/luxfi/address"
+	apitypes "github.com/luxfi/api/types"
 	"github.com/luxfi/constants"
+	"github.com/luxfi/formatting"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/math/set"
 	server "github.com/luxfi/node/server/http"
+	"github.com/luxfi/node/service/info"
 	_ "github.com/luxfi/node/vms/components/lux" // registers utxo.ParseUTXO ZAP dispatcher
 	"github.com/luxfi/node/vms/platformvm"
 	"github.com/luxfi/node/wallet/chain/p"
 	"github.com/luxfi/node/wallet/chain/x"
 	"github.com/luxfi/rpc"
-	"github.com/luxfi/sdk/info"
 	lux "github.com/luxfi/utxo"
 
 	ethcommon "github.com/luxfi/geth/common"
@@ -61,23 +64,26 @@ type UTXOClient interface {
 	) ([][]byte, ids.ShortID, ids.ID, error)
 }
 
-// XClient is a client for interacting with the X-Chain
+// XClient reads the X-Chain's typed operations at /v1/chain/<alias>/ops.
 type XClient struct {
-	requester rpc.EndpointRequester
+	base      string
+	alias     string
+	networkID uint32
 }
 
 // NewXClient returns a new X-Chain client
 func NewXClient(uri, chainAlias string) *XClient {
-	return &XClient{
-		requester: rpc.NewEndpointRequester(
-			server.Chain(uri, chainAlias),
-		),
-	}
+	return &XClient{base: server.Chain(uri, chainAlias), alias: chainAlias}
 }
 
-// GetAtomicUTXOs implements UTXOClient.
-// For local/dev networks where X-chain atomic operations aren't needed,
-// this returns empty to allow P-chain operations to proceed.
+// SetNetworkID sets the network ID for address formatting.
+func (c *XClient) SetNetworkID(networkID uint32) {
+	c.networkID = networkID
+}
+
+// GetAtomicUTXOs implements UTXOClient: GET /utxos on the X-Chain. Any refusal,
+// a 404 included, is returned as an error; an empty result means the chain
+// answered and holds nothing for addrs.
 func (c *XClient) GetAtomicUTXOs(
 	ctx context.Context,
 	addrs []ids.ShortID,
@@ -87,8 +93,50 @@ func (c *XClient) GetAtomicUTXOs(
 	startUTXOID ids.ID,
 	options ...rpc.Option,
 ) ([][]byte, ids.ShortID, ids.ID, error) {
-	// Return empty for X-chain since atomic UTXOs are rarely needed
-	return nil, ids.ShortEmpty, ids.Empty, nil
+	hrp := constants.GetHRP(c.networkID)
+	formatted := make([]string, len(addrs))
+	for i, addr := range addrs {
+		str, err := address.Format(c.alias, hrp, addr[:])
+		if err != nil {
+			return nil, ids.ShortEmpty, ids.Empty, err
+		}
+		formatted[i] = str
+	}
+
+	var startIndex apitypes.Index
+	if startAddress != ids.ShortEmpty || startUTXOID != ids.Empty {
+		startAddrStr, err := address.Format(c.alias, hrp, startAddress[:])
+		if err != nil {
+			return nil, ids.ShortEmpty, ids.Empty, err
+		}
+		startIndex = apitypes.Index{Address: startAddrStr, UTXO: startUTXOID.String()}
+	}
+
+	res := &apitypes.GetUTXOsReply{}
+	err := server.Ask(ctx, c.base, "/utxos", &apitypes.GetUTXOsArgs{
+		Addresses:   formatted,
+		SourceChain: sourceChain,
+		Limit:       apitypes.Uint32(limit),
+		StartIndex:  startIndex,
+		Encoding:    formatting.Hex,
+	}, res, options...)
+	if err != nil {
+		return nil, ids.ShortEmpty, ids.Empty, err
+	}
+
+	utxos := make([][]byte, len(res.UTXOs))
+	for i, utxo := range res.UTXOs {
+		utxos[i], err = formatting.Decode(res.Encoding, utxo)
+		if err != nil {
+			return nil, ids.ShortEmpty, ids.Empty, err
+		}
+	}
+	endAddr, err := address.ParseToID(res.EndIndex.Address)
+	if err != nil {
+		return nil, ids.ShortEmpty, ids.Empty, err
+	}
+	endUTXOID, err := ids.FromString(res.EndIndex.UTXO)
+	return utxos, endAddr, endUTXOID, err
 }
 
 type LUXState struct {
@@ -132,9 +180,8 @@ func FetchState(
 	// bake only P + EVM genesis chains) run in P-only mode where the X
 	// alias is not registered. We fail-soft to an empty XCTX in that case
 	// — XCTX.BlockchainID == ids.Empty becomes a stable sentinel, and the
-	// UTXO scan below treats it as "no X-chain UTXOs to fetch" because the
-	// XClient.GetAtomicUTXOs returns empty. This lets MakeWallet succeed
-	// in P-only mode without leaking X-chain queries into wallet callers.
+	// UTXO scan below skips the X-chain. This lets MakeWallet succeed in
+	// P-only mode without leaking X-chain queries into wallet callers.
 	xCTX, err := x.NewContextFromClients(ctx, infoClient, utxoAssetID, baseTxFee, createAssetTxFee)
 	if err != nil {
 		// One specific class of failure is expected: "no ID with alias X".
@@ -153,6 +200,7 @@ func FetchState(
 
 	// Create X-chain client using standard "X" alias
 	xClient := NewXClient(uri, "X")
+	xClient.SetNetworkID(pCTX.NetworkID)
 
 	// cCTX, err := c.NewContextFromClients(ctx, infoClient, xClient)
 	// if err != nil {
