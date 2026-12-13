@@ -17,9 +17,11 @@ import (
 // the mempool: the credential gate first, then the tx.
 func (e *standardTxExecutor) execute(utx txs.UnsignedTx) error {
 	_, registers := utx.(*txs.RegisterPQKeyTx)
+	// Export is not a sweep: the C-chain cannot import post-quantum UTXOs, so a
+	// classical export of PQ-owned outputs would strand the funds.
 	moves := false
 	switch utx.(type) {
-	case *txs.BaseTx, *txs.ImportTx, *txs.ExportTx:
+	case *txs.BaseTx, *txs.ImportTx:
 		moves = true
 	}
 	if err := pqgate.Admit(
