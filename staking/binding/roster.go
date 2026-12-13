@@ -84,8 +84,6 @@ func digest(bs []Binding) [32]byte {
 		m := b.message()
 		h.Write(binary.BigEndian.AppendUint32(nil, uint32(len(m))))
 		h.Write(m)
-		h.Write(binary.BigEndian.AppendUint32(nil, uint32(len(b.Sig))))
-		h.Write(b.Sig)
 	}
 	return [32]byte(h.Sum(nil))
 }

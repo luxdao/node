@@ -25,8 +25,15 @@ import (
 // node cannot run under a binding made for another staker's certificate.
 func loadGrandfather(v *viper.Viper, networkID uint32, kms kmsKeys, leaf *x509.Certificate, mldsaPub []byte) (*binding.Roster, error) {
 	raw, err := readBindings(v, kms)
-	if err != nil || len(raw) == 0 {
+	if err != nil {
 		return nil, err
+	}
+	want := v.GetString(StakingGrandfatherDigestKey)
+	if len(raw) == 0 {
+		if want != "" {
+			return nil, fmt.Errorf("a roster digest is pinned but no staker bindings were supplied")
+		}
+		return nil, nil
 	}
 	var bs []binding.Binding
 	if err := json.Unmarshal(raw, &bs); err != nil {
@@ -36,7 +43,12 @@ func loadGrandfather(v *viper.Viper, networkID uint32, kms kmsKeys, leaf *x509.C
 	if err != nil {
 		return nil, fmt.Errorf("staker bindings: %w", err)
 	}
-	if want := v.GetString(StakingGrandfatherDigestKey); want != "" {
+	// The roster decides who may propose, so every node must hold the same one:
+	// it is never run unpinned.
+	if want == "" {
+		return nil, fmt.Errorf("staker bindings need %s: every validator must hold the same roster", StakingGrandfatherDigestKey)
+	}
+	{
 		d := roster.Digest()
 		if got := hex.EncodeToString(d[:]); !strings.EqualFold(got, want) {
 			return nil, fmt.Errorf("staker bindings have digest %s, not the pinned %s", got, want)

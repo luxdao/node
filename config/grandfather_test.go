@@ -7,9 +7,11 @@ import (
 	"crypto"
 	"crypto/rand"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/pem"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/go-json-experiment/json"
@@ -41,7 +43,11 @@ func TestLoadGrandfather(t *testing.T) {
 	raw, err := json.Marshal([]binding.Binding{*b})
 	require.NoError(t, err)
 
-	flags := func(extra ...string) []string { return extra }
+	roster, err := binding.NewRoster(netID, []binding.Binding{*b})
+	require.NoError(t, err)
+	d := roster.Digest()
+	pin := "--" + StakingGrandfatherDigestKey + "=" + hex.EncodeToString(d[:])
+	flags := func(extra ...string) []string { return append(extra, pin) }
 
 	t.Run("none", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), nil)
@@ -69,32 +75,50 @@ func TestLoadGrandfather(t *testing.T) {
 		require.Equal(t, 1, r.Len())
 	})
 	t.Run("kms field", func(t *testing.T) {
-		v, err := BuildViper(BuildFlagSet(), nil)
+		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
 		r, err := loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
 		require.NoError(t, err)
 		require.Equal(t, 1, r.Len())
 	})
-	t.Run("another network", func(t *testing.T) {
+	t.Run("a pin with no bindings is refused", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), flags())
+		require.NoError(t, err)
+		_, err = loadGrandfather(v, netID, nil, staker.Leaf, pub)
+		require.ErrorContains(t, err, "pinned but no staker bindings")
+	})
+	t.Run("bindings without a pin are refused", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), nil)
+		require.NoError(t, err)
+		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
+		require.ErrorContains(t, err, StakingGrandfatherDigestKey)
+	})
+	t.Run("a different roster than the pin is refused", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), []string{"--" + StakingGrandfatherDigestKey + "=" + strings.Repeat("00", 32)})
+		require.NoError(t, err)
+		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
+		require.ErrorContains(t, err, "not the pinned")
+	})
+	t.Run("another network", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
 		_, err = loadGrandfather(v, netID+1, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
 		require.Error(t, err)
 	})
 	t.Run("not json", func(t *testing.T) {
-		v, err := BuildViper(BuildFlagSet(), nil)
+		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
 		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: "nope"}), staker.Leaf, pub)
 		require.ErrorContains(t, err, "parsing staker bindings")
 	})
 	t.Run("this key bound to another staker's certificate", func(t *testing.T) {
-		v, err := BuildViper(BuildFlagSet(), nil)
+		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
 		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), other.Leaf, pub)
 		require.ErrorContains(t, err, "its staking certificate is")
 	})
 	t.Run("someone else's key in the roster is fine", func(t *testing.T) {
-		v, err := BuildViper(BuildFlagSet(), nil)
+		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
 		mine, err := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
 		require.NoError(t, err)
