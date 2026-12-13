@@ -173,53 +173,85 @@ func TestResolve(t *testing.T) {
 	require.Equal(t, id, bound)
 	_, ok = r.Bound(stranger)
 	require.False(t, ok)
+	key, ok := r.Key(id)
+	require.True(t, ok)
+	require.Equal(t, pub, key)
 
 	got, gf, err := r.Resolve(ctx, pub) // no chain yet: live
 	require.NoError(t, err)
 	require.True(t, gf)
 	require.Equal(t, id, got)
 
-	got, gf, err = r.Resolve(ctx, stranger)
-	require.NoError(t, err)
-	require.False(t, gf)
-	require.Equal(t, strangerOwn, got)
-
 	height := uint64(10)
-	validators := set.Set[ids.NodeID]{}
-	r.Attach(Chain{
-		Height: func(context.Context) (uint64, error) { return height, nil },
-		Validator: func(_ context.Context, _ uint64, n ids.NodeID) (bool, error) {
-			return validators.Contains(n), nil
-		},
-	})
+	var heightErr error
+	asked := 0
+	r.Attach(func(context.Context) (uint64, error) { asked++; return height, heightErr })
 
 	got, gf, _ = r.Resolve(ctx, pub)
 	require.True(t, gf)
 	require.Equal(t, id, got)
 
-	// The holder registers its ML-DSA NodeID on chain: the binding ends.
-	validators.Add(own)
-	got, gf, _ = r.Resolve(ctx, pub)
-	require.False(t, gf)
-	require.Equal(t, own, got)
-	delete(validators, own)
-
-	// The sunset passes: the binding ends, whatever the validator set says.
+	// The sunset passes: the key is only its own NodeID.
 	height = 100
 	got, gf, _ = r.Resolve(ctx, pub)
 	require.False(t, gf)
 	require.Equal(t, own, got)
-
-	// A block answers at its own height, not the node's.
-	got, gf, _ = r.ResolveAt(ctx, pub, 99, func(context.Context, uint64, ids.NodeID) (bool, error) { return false, nil })
+	height = 99
+	got, gf, _ = r.Resolve(ctx, pub)
 	require.True(t, gf)
 	require.Equal(t, id, got)
-	got, gf, _ = r.ResolveAt(ctx, pub, 100, func(context.Context, uint64, ids.NodeID) (bool, error) { return false, nil })
+
+	// A block answers at its own height, not the node's.
+	got, gf, _ = r.ResolveAt(ctx, pub, 99)
+	require.True(t, gf)
+	require.Equal(t, id, got)
+	got, gf, _ = r.ResolveAt(ctx, pub, 100)
 	require.False(t, gf)
 	require.Equal(t, own, got)
 
-	// A chain that cannot answer fails closed.
-	boom := errors.New("boom")
-	_, _, err = r.ResolveAt(ctx, pub, 5, func(context.Context, uint64, ids.NodeID) (bool, error) { return false, boom })
-	require.ErrorIs(t, err, boom)
+	// The chain is asked about a bound key and about no one else.
+	asked = 0
+	heightErr = errors.New("boom")
+	got, gf, err = r.Resolve(ctx, stranger)
+	require.NoError(t, err)
+	require.False(t, gf)
+	require.Equal(t, strangerOwn, got)
+	require.Zero(t, asked)
+	_, _, err = r.Resolve(ctx, pub)
+	require.ErrorIs(t, err, heightErr)
+}
+
+func TestDigestAndSunsets(t *testing.T) {
+	a, aID := staker(t)
+	b, bID := staker(t)
+	ba, bb := sign(t, a, mldsaPub(t), 100), sign(t, b, mldsaPub(t), 200)
+	r1, err := NewRoster(testNet, []Binding{*ba, *bb})
+	require.NoError(t, err)
+	r2, err := NewRoster(testNet, []Binding{*bb, *ba}) // order is not part of it
+	require.NoError(t, err)
+	require.Equal(t, r1.Digest(), r2.Digest())
+	require.NotEqual(t, [32]byte{}, r1.Digest())
+
+	// A different key, or a different sunset, is a different roster.
+	other := sign(t, a, mldsaPub(t), 100)
+	r3, err := NewRoster(testNet, []Binding{*other, *bb})
+	require.NoError(t, err)
+	require.NotEqual(t, r1.Digest(), r3.Digest())
+	later := sign(t, a, ba.MLDSA, 101)
+	r4, err := NewRoster(testNet, []Binding{*later, *bb})
+	require.NoError(t, err)
+	require.NotEqual(t, r1.Digest(), r4.Digest())
+
+	require.Equal(t, map[ids.NodeID]uint64{aID: 100, bID: 200}, r1.Sunsets())
+	var nilr *Roster
+	require.Equal(t, [32]byte{}, nilr.Digest())
+	require.Empty(t, nilr.Sunsets())
+}
+
+func TestSunsetMustBeAHeight(t *testing.T) {
+	c, _ := staker(t)
+	_, err := Sign(testNet, c.PrivateKey.(crypto.Signer), c.Leaf.Raw, mldsaPub(t), MaxSunset+1)
+	require.ErrorIs(t, err, ErrSunsetTooFar)
+	_, err = Sign(testNet, c.PrivateKey.(crypto.Signer), c.Leaf.Raw, mldsaPub(t), MaxSunset)
+	require.NoError(t, err)
 }

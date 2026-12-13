@@ -1503,19 +1503,8 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 		if chainParams.ID == constants.PlatformChainID {
 			if vdrState, ok := vmImpl.(validators.State); ok {
 				m.validatorState = vdrState
-				// The roster now has the P-chain to read a sunset height and
-				// a migration from.
-				m.Grandfather.Attach(binding.Chain{
-					Height: vdrState.GetCurrentHeight,
-					Validator: func(ctx context.Context, height uint64, id ids.NodeID) (bool, error) {
-						set, err := vdrState.GetValidatorSet(ctx, height, constants.PrimaryNetworkID)
-						if err != nil {
-							return false, err
-						}
-						_, ok := set[id]
-						return ok, nil
-					},
-				})
+				// The roster now has the P-chain's height to read a sunset against.
+				m.Grandfather.Attach(vdrState.GetCurrentHeight)
 				chainLog.Info("published P-Chain height-indexed validator state to chain manager",
 					log.Stringer("chainID", chainParams.ID))
 			} else {

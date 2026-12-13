@@ -8,8 +8,7 @@
 // ML-DSA-65 public key, sunset height). Whoever holds the roster of valid
 // bindings resolves a presented ML-DSA key to the NodeID it is bound to, so
 // the NodeID, the validator set and the genesis do not change; only the proof
-// of identity gains a post-quantum key. A binding ends at its sunset height or
-// as soon as the key's own ML-DSA NodeID is a validator, whichever is first.
+// of identity gains a post-quantum key. A binding ends at its sunset height.
 package binding
 
 import (
@@ -27,6 +26,10 @@ import (
 // PublicKeySize is the FIPS 204 ML-DSA-65 public key length.
 const PublicKeySize = 1952
 
+// MaxSunset is the largest height a binding may name. A sunset that no chain
+// reaches is a binding that never ends, which is not grandfathering.
+const MaxSunset = 1 << 40
+
 // domain separates a binding signature from every other signature the
 // certificate key makes (TLS, IP, handshake). The version is part of it.
 const domain = "LUX/node/pq-grandfather/v1"
@@ -36,6 +39,7 @@ var (
 	ErrBadSignature   = errors.New("binding: certificate key did not sign this binding")
 	ErrBadKey         = errors.New("binding: not an ML-DSA-65 public key")
 	ErrNoSunset       = errors.New("binding: a binding must end; sunset height is zero")
+	ErrSunsetTooFar   = errors.New("binding: sunset height is not a reachable height")
 )
 
 // Binding is one staker's grandfathering proof. Every field but Sig is signed.
@@ -92,6 +96,9 @@ func (b *Binding) Verify(networkID uint32) error {
 	}
 	if b.Sunset == 0 {
 		return ErrNoSunset
+	}
+	if b.Sunset > MaxSunset {
+		return ErrSunsetTooFar
 	}
 	if len(b.MLDSA) != PublicKeySize {
 		return fmt.Errorf("%w: %d bytes", ErrBadKey, len(b.MLDSA))

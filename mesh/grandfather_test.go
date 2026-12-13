@@ -8,6 +8,7 @@ import (
 	"crypto"
 	"crypto/rand"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -325,52 +326,41 @@ func TestGrandfather_SunsetEndsBinding(t *testing.T) {
 			d, ls, nodes, roster, genesis := pqNodes(t, 2, 1_000)
 			nodes[0].strict(nodes[0].id, roster, genesis)
 			nodes[1].strict(nodes[1].id, roster, genesis)
-			roster.Attach(binding.Chain{
-				Height:    func(context.Context) (uint64, error) { return tc.height, nil },
-				Validator: func(context.Context, uint64, ids.NodeID) (bool, error) { return false, nil },
-			})
+			roster.Attach(func(context.Context) (uint64, error) { return tc.height, nil })
 			require.Equal(t, tc.want, pair(t, d, ls, nodes[0], nodes[1], refuseWait))
 		})
 	}
 }
 
-// Once the holder's own ML-DSA NodeID is a validator the binding is spent: the
-// key is that validator, and the certificate NodeID is no longer claimed with it.
-func TestGrandfather_MigrationEndsBinding(t *testing.T) {
-	d, ls, nodes, bs, genesis := pqBindings(t, 2, 1_000)
-	migrated, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, nodes[1].pub)
-	require.NoError(t, err)
-	chain := binding.Chain{
-		Height: func(context.Context) (uint64, error) { return 10, nil },
-		Validator: func(_ context.Context, _ uint64, id ids.NodeID) (bool, error) {
-			return id == migrated, nil
-		},
-	}
-
-	// Every peer still holds the whole roster; the P-chain tells them the key
-	// has migrated. The migrated node drops only its own entry and so derives
-	// its ML-DSA NodeID.
-	all, err := binding.NewRoster(nodes[0].cfg.NetworkID, bs)
-	require.NoError(t, err)
-	all.Attach(chain)
-	rest, err := binding.NewRoster(nodes[0].cfg.NetworkID, bs[:1])
-	require.NoError(t, err)
-	rest.Attach(chain)
-	nodes[0].strict(nodes[0].id, all, genesis)
-	nodes[1].strict(migrated, rest, genesis)
-	require.True(t, pair(t, d, ls, nodes[0], nodes[1], connectWait))
-}
-
-// Until it migrates, the same key is not also its own NodeID: one key, one identity.
+// A key is one identity: while its binding stands it is not also its own NodeID.
 func TestGrandfather_NoDoubleIdentity(t *testing.T) {
 	d, ls, nodes, roster, genesis := pqNodes(t, 2, 1_000)
 	own, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, nodes[1].pub)
 	require.NoError(t, err)
 	nodes[0].strict(nodes[0].id, roster, genesis)
 	nodes[1].strict(own, nil, genesis) // claims its ML-DSA NodeID while still bound
-	roster.Attach(binding.Chain{
-		Height:    func(context.Context) (uint64, error) { return 10, nil },
-		Validator: func(context.Context, uint64, ids.NodeID) (bool, error) { return false, nil },
-	})
+	roster.Attach(func(context.Context) (uint64, error) { return 10, nil })
 	require.False(t, pair(t, d, ls, nodes[0], nodes[1], refuseWait))
+}
+
+// A connection made under a binding is closed at its sunset, so that it must
+// handshake again and is refused.
+func TestGrandfather_SunsetClosesOpenConnections(t *testing.T) {
+	dialer, listeners, nodes, roster, genesis := pqNodes(t, 2, 1_000)
+	var height atomic.Uint64
+	height.Store(10)
+	roster.Attach(func(context.Context) (uint64, error) { return height.Load(), nil })
+	ss := make([]*started, 2)
+	for i, n := range nodes {
+		n.strict(n.id, roster, genesis)
+		ss[i] = start(t, dialer, listeners[i], n)
+	}
+	run(t, ss...)
+	track(ss[0], ss[1], nodes[1])
+	require.True(t, eventually(connectWait, func() bool { return ss[0].peers().Contains(nodes[1].id) }))
+
+	height.Store(1_000)
+	ss[0].net.checkBindings()
+	require.True(t, eventually(connectWait, func() bool { return !ss[0].peers().Contains(nodes[1].id) }),
+		"the connection made under the binding outlived its sunset")
 }

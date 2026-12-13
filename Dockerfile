@@ -102,6 +102,15 @@ RUN --mount=type=secret,id=ghtok,required=false \
         auth="Authorization: Basic $(printf 'x-access-token:%s' "$(cat /run/secrets/ghtok)" | base64 | tr -d '\n')"; \
         git config --global http."https://github.com/lux-private/".extraheader "$auth"; \
         git config --global http."https://github.com/luxcpp/".extraheader "$auth"; \
+        # luxfi holds private modules beside the public ones every build needs, so
+        # a header scoped to luxfi/ must be one GitHub accepts: a token that cannot
+        # read repositories turns each public luxfi fetch into a 401. Present it
+        # there only when it has just fetched a public luxfi repository with it.
+        if git -c http."https://github.com/".extraheader="$auth" ls-remote https://github.com/luxfi/node HEAD >/dev/null 2>&1; then \
+            git config --global http."https://github.com/luxfi/".extraheader "$auth"; \
+        else \
+            echo "WARN: ghtok is not accepted for github.com/luxfi; private luxfi modules will not resolve"; \
+        fi; \
     fi && \
     sed -i -E '/^github.com\/(luxfi|hanzoai)\//d' go.sum && \
     go mod download -x

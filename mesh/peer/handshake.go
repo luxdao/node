@@ -26,7 +26,7 @@ import (
 // length-prefixed):
 //
 //	INIT (initiator → responder)
-//	  ProtocolVersion u8                         ; 0x01 today
+//	  ProtocolVersion u8                         ; 0x02 today
 //	  ProfileID       u8                         ; LuxStrictPQ etc.
 //	  ChainID         [32]byte                   ; primary-network or per-chain
 //	  KEMScheme       u8                         ; ML-KEM-768 / ML-KEM-1024
@@ -55,6 +55,16 @@ import (
 //  3. Derive aead_key = cSHAKE256("NODE_AEAD_V1",
 //                                 scheme ‖ shared_secret ‖ transcript)
 //
+//	FINISH (initiator → responder)
+//	  Sig             [SignatureSize]byte        ; ML-DSA-65 over INIT ‖ RESP ‖ channel
+//
+// Every signature also covers Channel: the RFC 5705 exporter of the TLS 1.3
+// session the handshake runs inside. The initiator proves possession of its key
+// over a transcript that holds the RESP the responder just made, so an INIT
+// captured from another session proves nothing; and a handshake relayed between
+// two TLS sessions does not verify, because their exporters differ. The
+// responder accepts the initiator's identity only after FINISH verifies.
+//
 // The aead_key is what callers feed to ChaCha20-Poly1305 or AES-256-GCM
 // for every subsequent frame on the connection.
 //
@@ -64,10 +74,12 @@ import (
 // verifier's CPU on a bogus signature.
 
 const (
-	// pqProtocolVersionV1 is the current PQ handshake protocol version
+	// pqProtocolVersionV2 is the current PQ handshake protocol version
+	// (V1 had no FINISH and no TLS binding: an INIT could be replayed to a
+	// responder, and a relayed handshake looked like a direct one).
 	// byte. A peer that receives a version it does not understand MUST
 	// abort the handshake before any KEM / signature work runs.
-	pqProtocolVersionV1 uint8 = 0x01
+	pqProtocolVersionV2 uint8 = 0x02
 
 	// nodeIDSize is the canonical Lux NodeID width (20 bytes; SHA-256
 	// truncation per ids.NodeID).
@@ -219,6 +231,11 @@ type HandshakeConfig struct {
 	// non-classical positions.
 	ForbidClassicalKEM bool
 
+	// Channel is the TLS exporter of the connection this handshake runs in,
+	// bound into every signature. The caller sets it per connection; a handshake
+	// with none binds to no channel, which only a test should do.
+	Channel []byte
+
 	// Roster resolves a presented ML-DSA key to the NodeID it speaks for when
 	// that is not the key's own: a genesis staker grandfathered onto this
 	// profile. Nil binds nothing.
@@ -319,7 +336,7 @@ func InitiateHandshake(
 	}
 
 	init := &HandshakeInit{
-		ProtocolVersion: pqProtocolVersionV1,
+		ProtocolVersion: pqProtocolVersionV2,
 		Profile:         cfg.Profile,
 		ChainID:         cfg.ChainID,
 		KEMScheme:       cfg.KEMScheme,
@@ -329,15 +346,15 @@ func InitiateHandshake(
 	}
 
 	// Sign the transcript prefix (every field above Sig). The signature
-	// context ("NODE_PQ_HANDSHAKE_V1") makes role and version part of
+	// context ("NODE_PQ_HANDSHAKE_V2") makes role and version part of
 	// the signed bytes so a captured signature cannot be replayed as a
 	// responder signature or under a future protocol version.
-	transcriptPrefix := init.transcriptPrefix(roleInitiator)
+	transcriptPrefix := cfg.channelBound(init.transcriptPrefix(roleInitiator))
 	sig := make([]byte, IdentitySignatureSize)
 	if err := mldsa65.SignTo(
 		local.Secret,
 		transcriptPrefix,
-		[]byte("NODE_PQ_HANDSHAKE_V1/initiator"),
+		[]byte("NODE_PQ_HANDSHAKE_V2/initiator"),
 		false, // deterministic mode; randomized=true is also valid, but determinism keeps test vectors stable
 		sig,
 	); err != nil {
@@ -377,8 +394,8 @@ func RespondHandshake(
 	// Verify initiator's signature over the transcript prefix.
 	if !mldsa65.Verify(
 		peerPub,
-		init.transcriptPrefix(roleInitiator),
-		[]byte("NODE_PQ_HANDSHAKE_V1/initiator"),
+		cfg.channelBound(init.transcriptPrefix(roleInitiator)),
+		[]byte("NODE_PQ_HANDSHAKE_V2/initiator"),
 		init.Sig,
 	) {
 		return nil, nil, fmt.Errorf("%w: initiator signature failed", ErrHandshakeBadIdentity)
@@ -393,7 +410,7 @@ func RespondHandshake(
 	}
 
 	resp := &HandshakeResp{
-		ProtocolVersion: pqProtocolVersionV1,
+		ProtocolVersion: pqProtocolVersionV2,
 		Profile:         cfg.Profile,
 		ChainID:         cfg.ChainID,
 		KEMScheme:       cfg.KEMScheme,
@@ -402,12 +419,12 @@ func RespondHandshake(
 		KEMCiphertext:   ct,
 	}
 
-	respPrefix := resp.transcriptPrefix(init, roleResponder)
+	respPrefix := cfg.channelBound(resp.transcriptPrefix(init, roleResponder))
 	sig := make([]byte, IdentitySignatureSize)
 	if err := mldsa65.SignTo(
 		local.Secret,
 		respPrefix,
-		[]byte("NODE_PQ_HANDSHAKE_V1/responder"),
+		[]byte("NODE_PQ_HANDSHAKE_V2/responder"),
 		false,
 		sig,
 	); err != nil {
@@ -457,8 +474,8 @@ func FinishInitiatorHandshake(
 
 	if !mldsa65.Verify(
 		peerPub,
-		resp.transcriptPrefix(init, roleResponder),
-		[]byte("NODE_PQ_HANDSHAKE_V1/responder"),
+		cfg.channelBound(resp.transcriptPrefix(init, roleResponder)),
+		[]byte("NODE_PQ_HANDSHAKE_V2/responder"),
 		resp.Sig,
 	) {
 		return nil, fmt.Errorf("%w: responder signature failed", ErrHandshakeBadIdentity)
@@ -483,6 +500,39 @@ func FinishInitiatorHandshake(
 		KEMSession: finalSession,
 		AEADKey:    finalSession.DeriveAEADKey(),
 	}, nil
+}
+
+// channelBound is msg with the connection's TLS channel appended: what is
+// actually signed. Length-prefixed, so no message can end where a channel begins.
+func (c *HandshakeConfig) channelBound(msg []byte) []byte {
+	out := make([]byte, 0, len(msg)+4+len(c.Channel))
+	out = append(out, msg...)
+	return appendLengthPrefixed(out, c.Channel)
+}
+
+// SignFinish is the initiator's last message: its signature over both
+// messages and the channel. The RESP in it holds the responder's fresh
+// ciphertext, so it can only have been made for this session.
+func SignFinish(cfg *HandshakeConfig, local *LocalIdentity, init *HandshakeInit, resp *HandshakeResp) ([]byte, error) {
+	sig := make([]byte, IdentitySignatureSize)
+	if err := mldsa65.SignTo(local.Secret, cfg.channelBound(bindAEADTranscript(init, resp)),
+		[]byte("NODE_PQ_HANDSHAKE_V2/finish"), false, sig); err != nil {
+		return nil, fmt.Errorf("peer: PQ finish sign: %w", err)
+	}
+	return sig, nil
+}
+
+// VerifyFinish is the responder's check that the initiator holds the key it
+// presented in INIT, for this session.
+func VerifyFinish(cfg *HandshakeConfig, res *HandshakeResult, init *HandshakeInit, resp *HandshakeResp, sig []byte) error {
+	if len(sig) != IdentitySignatureSize {
+		return fmt.Errorf("%w: finish signature size=%d want=%d", ErrHandshakeBadIdentity, len(sig), IdentitySignatureSize)
+	}
+	if !mldsa65.Verify(res.PeerMLDSA, cfg.channelBound(bindAEADTranscript(init, resp)),
+		[]byte("NODE_PQ_HANDSHAKE_V2/finish"), sig) {
+		return fmt.Errorf("%w: initiator did not prove possession of its key for this session", ErrHandshakeBadIdentity)
+	}
+	return nil
 }
 
 // validateConfig refuses obviously bad configs at construction time. The
@@ -511,9 +561,9 @@ func validateRemoteInit(cfg *HandshakeConfig, init *HandshakeInit) error {
 	if init == nil {
 		return errors.New("peer: PQ handshake init is nil")
 	}
-	if init.ProtocolVersion != pqProtocolVersionV1 {
+	if init.ProtocolVersion != pqProtocolVersionV2 {
 		return fmt.Errorf("%w: peer offered version=0x%02x, want=0x%02x",
-			ErrHandshakeBadVersion, init.ProtocolVersion, pqProtocolVersionV1)
+			ErrHandshakeBadVersion, init.ProtocolVersion, pqProtocolVersionV2)
 	}
 	if init.Profile != cfg.Profile {
 		return fmt.Errorf("%w: local=%s peer=%s",
@@ -560,9 +610,9 @@ func validateRemoteResp(cfg *HandshakeConfig, init *HandshakeInit, resp *Handsha
 	if resp == nil {
 		return errors.New("peer: PQ handshake resp is nil")
 	}
-	if resp.ProtocolVersion != pqProtocolVersionV1 {
+	if resp.ProtocolVersion != pqProtocolVersionV2 {
 		return fmt.Errorf("%w: peer offered version=0x%02x, want=0x%02x",
-			ErrHandshakeBadVersion, resp.ProtocolVersion, pqProtocolVersionV1)
+			ErrHandshakeBadVersion, resp.ProtocolVersion, pqProtocolVersionV2)
 	}
 	if resp.Profile != cfg.Profile {
 		return fmt.Errorf("%w: local=%s peer=%s",

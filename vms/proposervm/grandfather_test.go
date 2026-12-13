@@ -17,17 +17,7 @@ import (
 	"github.com/luxfi/node/staking"
 	"github.com/luxfi/node/staking/binding"
 	statelessblock "github.com/luxfi/node/vms/proposervm/block"
-	validators "github.com/luxfi/validators"
 )
-
-type vdrSet struct {
-	validators.State
-	set map[ids.NodeID]*validators.GetValidatorOutput
-}
-
-func (s *vdrSet) GetValidatorSet(context.Context, uint64, ids.ID) (map[ids.NodeID]*validators.GetValidatorOutput, error) {
-	return s.set, nil
-}
 
 // A block signed with a grandfathered staker's ML-DSA key proposes as the
 // staker's certificate NodeID, at the height the windower elected from, and as
@@ -50,8 +40,7 @@ func TestProposerOf_Grandfathered(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, own, blk.Proposer(), "the block itself only knows the key's NodeID")
 
-	state := &vdrSet{set: map[ids.NodeID]*validators.GetValidatorOutput{}}
-	vm := &VM{Config: Config{Grandfather: roster}, validatorState: state}
+	vm := &VM{Config: Config{Grandfather: roster}}
 
 	got, err := vm.proposerOf(ctx, blk, 99)
 	require.NoError(t, err)
@@ -61,10 +50,11 @@ func TestProposerOf_Grandfathered(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, own, got, "sunset")
 
-	state.set[own] = &validators.GetValidatorOutput{NodeID: own}
+	// Staking under the key's own NodeID proves nothing about the key and
+	// changes nothing here: the vm has no validator set to ask.
 	got, err = vm.proposerOf(ctx, blk, 5)
 	require.NoError(t, err)
-	require.Equal(t, own, got, "the key's own NodeID is a validator: migrated")
+	require.Equal(t, b.NodeID, got)
 
 	vm.Grandfather = nil
 	got, err = vm.proposerOf(ctx, blk, 5)

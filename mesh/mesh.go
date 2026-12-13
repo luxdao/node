@@ -5,6 +5,7 @@ package mesh
 
 import (
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"math"
@@ -498,8 +499,10 @@ func NewNetwork(
 		if bound, ok := config.Grandfather.Bound(config.StakingMLDSAPub); ok && bound != config.MyNodeID {
 			return nil, fmt.Errorf("this node's ML-DSA key is bound to %s but its NodeID is %s", bound, config.MyNodeID)
 		}
+		digest := config.Grandfather.Digest()
 		log.Warn("strict-PQ identities grandfathered onto genesis NodeIDs",
 			zap.Int("bindings", config.Grandfather.Len()),
+			zap.String("rosterDigest", hex.EncodeToString(digest[:])),
 		)
 	}
 
@@ -1905,14 +1908,20 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 	// PQHandshakeConfig nil and skip this entirely.
 	var pq *peer.PQPreHandshake
 	if n.peerConfig.PQHandshakeConfig != nil && n.peerConfig.PQLocalIdentity != nil {
-		mldsaID, aeadKey, herr := peer.RunPQHandshakeConn(
-			tlsConn,
-			n.peerConfig.PQHandshakeConfig,
-			n.peerConfig.PQLocalIdentity,
-			isIngress,
-			n.peerConfig.MaxClockDifference,
-			nodeID,
-		)
+		channel, herr := peer.TLSChannel(tlsConn)
+		var mldsaID ids.NodeID
+		var aeadKey [32]byte
+		if herr == nil {
+			mldsaID, aeadKey, herr = peer.RunPQHandshakeConn(
+				tlsConn,
+				n.peerConfig.PQHandshakeConfig,
+				n.peerConfig.PQLocalIdentity,
+				isIngress,
+				n.peerConfig.MaxClockDifference,
+				nodeID,
+				channel,
+			)
+		}
 		if herr != nil {
 			_ = tlsConn.Close()
 			n.peerConfig.Log.Debug("PQ handshake failed during upgrade",
@@ -2177,6 +2186,13 @@ func (n *mesh) runTimers() {
 	pullGossipPeerlists := time.NewTicker(n.config.PeerListPullGossipFreq)
 	resetPeerListBloom := time.NewTicker(n.config.PeerListBloomResetFreq)
 	updateUptimes := time.NewTicker(n.config.UptimeMetricFreq)
+	// A binding has a sunset, so a connection made under one has a deadline too.
+	var bindingsC <-chan time.Time
+	if n.config.Grandfather.Len() > 0 {
+		t := time.NewTicker(bindingCheckFreq)
+		defer t.Stop()
+		bindingsC = t.C
+	}
 	defer func() {
 		resetPeerListBloom.Stop()
 		updateUptimes.Stop()
@@ -2196,6 +2212,8 @@ func (n *mesh) runTimers() {
 			} else {
 				n.peerConfig.Log.Debug("reset ip tracker bloom filter")
 			}
+		case <-bindingsC:
+			n.checkBindings()
 		case <-updateUptimes.C:
 			primaryUptime, err := n.NodeUptime()
 			if err != nil {
@@ -2205,6 +2223,42 @@ func (n *mesh) runTimers() {
 			}
 			n.metrics.nodeUptimeWeightedAverage.Set(primaryUptime.WeightedAveragePercentage)
 			n.metrics.nodeUptimeRewardingStake.Set(primaryUptime.RewardingStakePercentage)
+		}
+	}
+}
+
+const (
+	// bindingCheckFreq is how often connections made under a binding are
+	// measured against its sunset.
+	bindingCheckFreq = time.Minute
+	// bindingWarnWindow is how many P-chain blocks before a sunset the node
+	// starts saying so, every check, until it passes.
+	bindingWarnWindow = 1 << 17
+)
+
+// checkBindings closes the connection of every peer whose binding has passed
+// its sunset, so that it must handshake again and is resolved as what it now
+// is, and warns while a sunset approaches. A validator that is still bound at
+// its sunset leaves the network, and with it its stake's weight.
+func (n *mesh) checkBindings() {
+	height, attached, err := n.config.Grandfather.Height(n.onCloseCtx)
+	if !attached || err != nil {
+		return
+	}
+	for id, sunset := range n.config.Grandfather.Sunsets() {
+		switch {
+		case height >= sunset:
+			n.peersLock.RLock()
+			p, ok := n.connectedPeers.GetByID(id)
+			n.peersLock.RUnlock()
+			if ok {
+				n.peerConfig.Log.Warn("grandfathered binding has ended; closing the connection",
+					zap.Stringer("nodeID", id), zap.Uint64("sunset", sunset), zap.Uint64("height", height))
+				p.StartClose()
+			}
+		case sunset-height <= bindingWarnWindow:
+			n.peerConfig.Log.Warn("grandfathered binding is about to end",
+				zap.Stringer("nodeID", id), zap.Uint64("sunset", sunset), zap.Uint64("blocksLeft", sunset-height))
 		}
 	}
 }

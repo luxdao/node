@@ -5,8 +5,11 @@ package binding
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/binary"
 	"errors"
 	"fmt"
+	"slices"
 	"sync/atomic"
 
 	"github.com/luxfi/ids"
@@ -19,22 +22,21 @@ var (
 	ErrNotAStaker      = errors.New("binding: NodeID is not a genesis staker")
 )
 
-// Chain is what the P-chain tells a roster once it is running.
-type Chain struct {
-	// Height is the current P-chain height.
-	Height func(context.Context) (uint64, error)
-	// Validator reports whether id is a primary-network validator at height.
-	Validator func(ctx context.Context, height uint64, id ids.NodeID) (bool, error)
-}
-
 // Roster is the full set of bindings a node trusts. Every node holds every
 // binding, so a peer's key resolves with no wire change and no per-peer proof.
-// A nil *Roster binds nothing. A Roster is immutable after Attach.
+// A nil *Roster binds nothing.
+//
+// A binding ends at its sunset height and at nothing else. Staking a NodeID
+// proves nothing about its key (anyone may stake under any NodeID), so no chain
+// state may end a binding or the stake that ends it would be a weapon. A
+// validator that moves to its own ML-DSA NodeID does so with a NEW key and a new
+// node; the bound key keeps speaking for the certificate NodeID until sunset.
 type Roster struct {
 	networkID uint32
 	byKey     map[string]*Binding
 	byNode    map[ids.NodeID]*Binding
-	chain     atomic.Pointer[Chain]
+	height    atomic.Pointer[func(context.Context) (uint64, error)]
+	digest    [32]byte
 }
 
 // NewRoster verifies every binding for networkID and refuses a roster in which
@@ -59,7 +61,33 @@ func NewRoster(networkID uint32, bs []Binding) (*Roster, error) {
 		r.byNode[b.NodeID] = b
 		r.byKey[string(b.MLDSA)] = b
 	}
+	r.digest = digest(bs)
 	return r, nil
+}
+
+// Digest commits to every binding in the roster, in NodeID order. Two nodes
+// with the same digest resolve every key alike; operators compare it, and a
+// node can refuse to run under any other.
+func (r *Roster) Digest() [32]byte {
+	if r == nil {
+		return [32]byte{}
+	}
+	return r.digest
+}
+
+func digest(bs []Binding) [32]byte {
+	sorted := slices.SortedFunc(slices.Values(bs), func(a, b Binding) int { return a.NodeID.Compare(b.NodeID) })
+	h := sha256.New()
+	h.Write([]byte(domain + "/roster"))
+	for i := range sorted {
+		b := &sorted[i]
+		m := b.message()
+		h.Write(binary.BigEndian.AppendUint32(nil, uint32(len(m))))
+		h.Write(m)
+		h.Write(binary.BigEndian.AppendUint32(nil, uint32(len(b.Sig))))
+		h.Write(b.Sig)
+	}
+	return [32]byte(h.Sum(nil))
 }
 
 // Restrict refuses a roster that binds any NodeID outside stakers. A binding
@@ -77,13 +105,48 @@ func (r *Roster) Restrict(stakers set.Set[ids.NodeID]) error {
 	return nil
 }
 
-// Attach gives the roster the P-chain. Until then a binding is live and no key
-// has migrated; the P-chain is not running to say otherwise, and nothing that
-// finalizes a block runs before it.
-func (r *Roster) Attach(c Chain) {
+// Attach gives the roster the P-chain's height. Until then a binding is live;
+// the P-chain is not running to say otherwise, and nothing that finalizes a
+// block runs before it.
+func (r *Roster) Attach(height func(context.Context) (uint64, error)) {
 	if r != nil {
-		r.chain.Store(&c)
+		r.height.Store(&height)
 	}
+}
+
+// Height is the P-chain height once attached.
+func (r *Roster) Height(ctx context.Context) (uint64, bool, error) {
+	if r == nil {
+		return 0, false, nil
+	}
+	f := r.height.Load()
+	if f == nil {
+		return 0, false, nil
+	}
+	h, err := (*f)(ctx)
+	return h, true, err
+}
+
+// Sunsets lists every binding's NodeID and sunset height.
+func (r *Roster) Sunsets() map[ids.NodeID]uint64 {
+	out := make(map[ids.NodeID]uint64, r.Len())
+	if r != nil {
+		for id, b := range r.byNode {
+			out[id] = b.Sunset
+		}
+	}
+	return out
+}
+
+// Key is the ML-DSA key bound to a NodeID.
+func (r *Roster) Key(id ids.NodeID) ([]byte, bool) {
+	if r == nil {
+		return nil, false
+	}
+	if b, ok := r.byNode[id]; ok {
+		return b.MLDSA, true
+	}
+	return nil, false
 }
 
 // Len is the number of bindings.
@@ -107,29 +170,25 @@ func (r *Roster) Bound(mldsa []byte) (ids.NodeID, bool) {
 }
 
 // Resolve is the NodeID a presented ML-DSA key speaks for right now, by the
-// P-chain this roster is attached to.
+// P-chain this roster is attached to. The chain is asked only about a key the
+// roster names: any other peer resolves without touching it.
 func (r *Roster) Resolve(ctx context.Context, mldsa []byte) (ids.NodeID, bool, error) {
-	if r == nil {
-		return resolveOwn(mldsa)
+	if r == nil || r.byKey[string(mldsa)] == nil {
+		return r.ResolveAt(ctx, mldsa, 0)
 	}
-	c := r.chain.Load()
-	if c == nil {
-		return r.ResolveAt(ctx, mldsa, 0, nil)
-	}
-	height, err := c.Height(ctx)
+	height, _, err := r.Height(ctx)
 	if err != nil {
 		return ids.EmptyNodeID, false, fmt.Errorf("binding: P-chain height: %w", err)
 	}
-	return r.ResolveAt(ctx, mldsa, height, c.Validator)
+	return r.ResolveAt(ctx, mldsa, height)
 }
 
-// ResolveAt is Resolve at a given P-chain height, against a given validator
-// lookup; a block resolves its proposer at the block's own P-chain height so
-// every node answers alike. A key resolves to its own ML-DSA NodeID unless a
-// binding is in force, and then to the bound NodeID. A binding is in force
-// while height < Sunset and the key's own NodeID is not yet a validator (the
-// holder migrated). A nil validator means no chain is up: nothing has migrated.
-func (r *Roster) ResolveAt(ctx context.Context, mldsa []byte, height uint64, validator func(context.Context, uint64, ids.NodeID) (bool, error)) (ids.NodeID, bool, error) {
+// ResolveAt is Resolve at a given P-chain height; a block resolves its proposer
+// at the height its proposer was elected from, so every node answers alike. A
+// key resolves to its own ML-DSA NodeID unless a binding names it and height is
+// below the binding's sunset, and then to the bound NodeID. Height 0 is "no
+// chain yet": the binding stands.
+func (r *Roster) ResolveAt(_ context.Context, mldsa []byte, height uint64) (ids.NodeID, bool, error) {
 	own, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, mldsa)
 	if err != nil {
 		return ids.EmptyNodeID, false, err
@@ -138,26 +197,8 @@ func (r *Roster) ResolveAt(ctx context.Context, mldsa []byte, height uint64, val
 		return own, false, nil
 	}
 	b, ok := r.byKey[string(mldsa)]
-	if !ok {
-		return own, false, nil
-	}
-	if height != 0 && height >= b.Sunset {
-		return own, false, nil
-	}
-	if validator == nil {
-		return b.NodeID, true, nil
-	}
-	migrated, err := validator(ctx, height, own)
-	if err != nil {
-		return ids.EmptyNodeID, false, fmt.Errorf("binding: validator lookup: %w", err)
-	}
-	if migrated {
+	if !ok || (height != 0 && height >= b.Sunset) {
 		return own, false, nil
 	}
 	return b.NodeID, true, nil
-}
-
-func resolveOwn(mldsa []byte) (ids.NodeID, bool, error) {
-	own, _, err := ids.NodeIDSchemeMLDSA65.DeriveMLDSA(ids.Empty, mldsa)
-	return own, false, err
 }

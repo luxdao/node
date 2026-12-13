@@ -67,10 +67,10 @@ func gfHandshake(t *testing.T, roster *binding.Roster, a, b *LocalIdentity, tlsO
 	out := make(chan pqConnResult, 1)
 	go func() {
 		defer acceptConn.Close()
-		id, key, err := RunPQHandshakeConn(acceptConn, cfg, b, true, time.Second, tlsOfDialer)
+		id, key, err := RunPQHandshakeConn(acceptConn, cfg, b, true, time.Second, tlsOfDialer, nil)
 		out <- pqConnResult{id, key, err}
 	}()
-	_, _, _ = RunPQHandshakeConn(dialConn, cfg, a, false, time.Second, b.NodeID)
+	_, _, _ = RunPQHandshakeConn(dialConn, cfg, a, false, time.Second, b.NodeID, nil)
 	return <-out
 }
 
@@ -118,41 +118,45 @@ func TestGrandfatherHandshake_NoRosterNoGrandfathering(t *testing.T) {
 	require.ErrorContains(t, got.err, "its ML-DSA key resolves to")
 }
 
-func TestGrandfatherHandshake_SunsetAndMigration(t *testing.T) {
+func TestGrandfatherHandshake_Sunset(t *testing.T) {
 	a, b := newGFStaker(t, 100), newGFStaker(t, 100)
 	own := deriveStakingNodeID(t, a.id)
-	state := struct {
-		height   uint64
-		migrated bool
-		err      error
-	}{height: 99}
+	var height uint64 = 99
+	var heightErr error
 	r := gfRoster(t, a, b)
-	r.Attach(binding.Chain{
-		Height: func(context.Context) (uint64, error) { return state.height, state.err },
-		Validator: func(_ context.Context, _ uint64, id ids.NodeID) (bool, error) {
-			return state.migrated && id == own, state.err
-		},
-	})
+	r.Attach(func(context.Context) (uint64, error) { return height, heightErr })
 
 	require.NoError(t, gfHandshake(t, r, a.id, b.id, a.nodeID).err, "in force")
 
-	state.height = 100
+	height = 100
 	got := gfHandshake(t, r, a.id, b.id, a.nodeID)
 	require.ErrorContains(t, got.err, "its ML-DSA key resolves to "+own.String(), "sunset: the key is only its own NodeID")
 
-	state.height, state.migrated = 5, true
-	got = gfHandshake(t, r, a.id, b.id, a.nodeID)
-	require.ErrorContains(t, got.err, "its ML-DSA key resolves to "+own.String(), "migrated: the key is its own validator")
-
-	// A migrated key speaking as itself is accepted.
+	// After sunset the key speaks as itself.
 	a.id.NodeID = own
 	got = gfHandshake(t, r, a.id, b.id, own)
 	require.NoError(t, got.err)
 	require.Equal(t, own, got.nodeID)
 
-	// A chain that cannot answer refuses; it does not guess.
+	// A chain that cannot answer refuses a bound key; it does not guess...
 	a.id.NodeID = a.nodeID
-	state.migrated, state.err = false, context.DeadlineExceeded
+	height, heightErr = 5, context.DeadlineExceeded
 	got = gfHandshake(t, r, a.id, b.id, a.nodeID)
 	require.ErrorContains(t, got.err, "resolve NodeID of peer ML-DSA key")
+
+	// ...and does not refuse anyone else.
+	stranger := boundIdentity(t)
+	require.NoError(t, gfHandshake(t, r, stranger, b.id, ids.GenerateTestNodeID()).err)
+}
+
+// Staking a validator under a key's own NodeID proves nothing about the key, so
+// it cannot end a binding: nothing about the chain's validator set is asked.
+func TestGrandfatherHandshake_StakingUnderTheKeysNodeIDDoesNotEndTheBinding(t *testing.T) {
+	a, b := newGFStaker(t, 100), newGFStaker(t, 100)
+	r := gfRoster(t, a, b)
+	r.Attach(func(context.Context) (uint64, error) { return 5, nil })
+	// Another party stakes own(K) on chain. The roster has no way to hear of it.
+	got := gfHandshake(t, r, a.id, b.id, a.nodeID)
+	require.NoError(t, got.err)
+	require.Equal(t, a.nodeID, got.nodeID)
 }

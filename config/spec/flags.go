@@ -1109,6 +1109,13 @@ func allFlags() []FlagSpec {
 			Category:    CategoryStaking,
 		},
 		{
+			Key:         "staking-grandfather-roster-digest",
+			Type:        TypeString,
+			Default:     "",
+			Description: "Hex SHA-256 digest the staker bindings must have; the node refuses to start on any other roster. The digest is logged at boot",
+			Category:    CategoryStaking,
+		},
+		{
 			Key:         "staking-grandfather-bindings-file-content",
 			Type:        TypeString,
 			Default:     "",

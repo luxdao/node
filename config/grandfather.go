@@ -6,14 +6,15 @@ package config
 import (
 	"crypto/x509"
 	"encoding/base64"
+	"encoding/hex"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/go-json-experiment/json"
 	"github.com/spf13/viper"
 
 	"github.com/luxfi/ids"
-	"github.com/luxfi/node/staking"
 	"github.com/luxfi/node/staking/binding"
 )
 
@@ -22,7 +23,7 @@ import (
 // Every binding is verified for networkID. If this node's own ML-DSA key is
 // bound, it is bound to the NodeID of the certificate this node holds, so a
 // node cannot run under a binding made for another staker's certificate.
-func loadGrandfather(v *viper.Viper, networkID uint32, kms *staking.KMSStakingKeys, leaf *x509.Certificate, mldsaPub []byte) (*binding.Roster, error) {
+func loadGrandfather(v *viper.Viper, networkID uint32, kms kmsKeys, leaf *x509.Certificate, mldsaPub []byte) (*binding.Roster, error) {
 	raw, err := readBindings(v, kms)
 	if err != nil || len(raw) == 0 {
 		return nil, err
@@ -35,19 +36,34 @@ func loadGrandfather(v *viper.Viper, networkID uint32, kms *staking.KMSStakingKe
 	if err != nil {
 		return nil, fmt.Errorf("staker bindings: %w", err)
 	}
+	if want := v.GetString(StakingGrandfatherDigestKey); want != "" {
+		d := roster.Digest()
+		if got := hex.EncodeToString(d[:]); !strings.EqualFold(got, want) {
+			return nil, fmt.Errorf("staker bindings have digest %s, not the pinned %s", got, want)
+		}
+	}
+	// The key this node runs and the certificate it holds must be a pair the
+	// roster knows, whichever way it is looked up. A genesis staker that comes
+	// up with some other ML-DSA key is not a grandfathered node but a stranger
+	// that no peer will talk to, and it must not start as one.
+	var own ids.NodeID
+	if leaf != nil {
+		own = ids.NodeIDFromCert(&ids.Certificate{Raw: leaf.Raw, PublicKey: leaf.PublicKey})
+	}
 	if bound, ok := roster.Bound(mldsaPub); ok {
 		if leaf == nil {
 			return nil, fmt.Errorf("this node's ML-DSA key is bound to %s but no staking certificate is loaded", bound)
 		}
-		own := ids.NodeIDFromCert(&ids.Certificate{Raw: leaf.Raw, PublicKey: leaf.PublicKey})
 		if own != bound {
 			return nil, fmt.Errorf("this node's ML-DSA key is bound to %s but its staking certificate is %s", bound, own)
 		}
+	} else if _, ok := roster.Key(own); ok && leaf != nil {
+		return nil, fmt.Errorf("this node holds the staking certificate of %s, whose bound ML-DSA key is not the one it loaded; a genesis staker does not run as a stranger", own)
 	}
 	return roster, nil
 }
 
-func readBindings(v *viper.Viper, kms *staking.KMSStakingKeys) ([]byte, error) {
+func readBindings(v *viper.Viper, kms kmsKeys) ([]byte, error) {
 	if raw := v.GetString(StakingGrandfatherContentKey); raw != "" {
 		b, err := base64.StdEncoding.DecodeString(raw)
 		if err != nil {
@@ -62,8 +78,12 @@ func readBindings(v *viper.Viper, kms *staking.KMSStakingKeys) ([]byte, error) {
 		}
 		return b, nil
 	}
-	if kms != nil && kms.PQBindings != "" {
-		return []byte(kms.PQBindings), nil
+	if kms != nil {
+		held, err := kms()
+		if err != nil {
+			return nil, fmt.Errorf("fetching staking keys from KMS: %w", err)
+		}
+		return []byte(held.PQBindings), nil
 	}
 	return nil, nil
 }

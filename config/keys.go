@@ -114,6 +114,9 @@ const (
 	// network's security profile is strict post-quantum.
 	StakingGrandfatherFileKey    = "staking-grandfather-bindings-file"
 	StakingGrandfatherContentKey = "staking-grandfather-bindings-file-content"
+	// The SHA-256 the roster must have, hex. A node whose roster differs from
+	// the one every other validator holds would verify blocks differently.
+	StakingGrandfatherDigestKey = "staking-grandfather-roster-digest"
 	// Strict-PQ handshake KEM (FIPS 203 ML-KEM-768). Peer-facing public
 	// key is published in the validator-set entry so peers can encapsulate
 	// to it for session-key establishment with no classical fallback.

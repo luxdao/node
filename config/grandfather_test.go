@@ -22,6 +22,10 @@ import (
 	"github.com/luxfi/node/staking/binding"
 )
 
+func fixed(k *staking.KMSStakingKeys) kmsKeys {
+	return func() (*staking.KMSStakingKeys, error) { return k, nil }
+}
+
 func TestLoadGrandfather(t *testing.T) {
 	const netID = 1
 	staker, err := staking.NewTLSCert()
@@ -67,26 +71,26 @@ func TestLoadGrandfather(t *testing.T) {
 	t.Run("kms field", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), nil)
 		require.NoError(t, err)
-		r, err := loadGrandfather(v, netID, &staking.KMSStakingKeys{PQBindings: string(raw)}, staker.Leaf, pub)
+		r, err := loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
 		require.NoError(t, err)
 		require.Equal(t, 1, r.Len())
 	})
 	t.Run("another network", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), nil)
 		require.NoError(t, err)
-		_, err = loadGrandfather(v, netID+1, &staking.KMSStakingKeys{PQBindings: string(raw)}, staker.Leaf, pub)
+		_, err = loadGrandfather(v, netID+1, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
 		require.Error(t, err)
 	})
 	t.Run("not json", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), nil)
 		require.NoError(t, err)
-		_, err = loadGrandfather(v, netID, &staking.KMSStakingKeys{PQBindings: "nope"}, staker.Leaf, pub)
+		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: "nope"}), staker.Leaf, pub)
 		require.ErrorContains(t, err, "parsing staker bindings")
 	})
 	t.Run("this key bound to another staker's certificate", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), nil)
 		require.NoError(t, err)
-		_, err = loadGrandfather(v, netID, &staking.KMSStakingKeys{PQBindings: string(raw)}, other.Leaf, pub)
+		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), other.Leaf, pub)
 		require.ErrorContains(t, err, "its staking certificate is")
 	})
 	t.Run("someone else's key in the roster is fine", func(t *testing.T) {
@@ -94,7 +98,7 @@ func TestLoadGrandfather(t *testing.T) {
 		require.NoError(t, err)
 		mine, err := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
 		require.NoError(t, err)
-		r, err := loadGrandfather(v, netID, &staking.KMSStakingKeys{PQBindings: string(raw)}, other.Leaf, mine.PublicKey.Bytes())
+		r, err := loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), other.Leaf, mine.PublicKey.Bytes())
 		require.NoError(t, err)
 		require.Equal(t, 1, r.Len())
 	})
@@ -145,13 +149,13 @@ func TestLoadStakingMLDSA_FromKMS(t *testing.T) {
 	}
 	v, err := BuildViper(BuildFlagSet(), nil)
 	require.NoError(t, err)
-	priv, pub, _, _, err := loadStakingMLDSA(v, kms)
+	priv, pub, _, _, err := loadStakingMLDSA(v, fixed(kms))
 	require.NoError(t, err)
 	require.NotNil(t, priv)
 	require.Equal(t, key.PublicKey.Bytes(), pub)
 
 	// A secret that holds only half is a mistake, not a classical node.
-	_, _, _, _, err = loadStakingMLDSA(v, &staking.KMSStakingKeys{MLDSAPublicKey: kms.MLDSAPublicKey})
+	_, _, _, _, err = loadStakingMLDSA(v, fixed(&staking.KMSStakingKeys{MLDSAPublicKey: kms.MLDSAPublicKey}))
 	require.Error(t, err)
 
 	// A different key given explicitly wins over the KMS one.
@@ -161,7 +165,7 @@ func TestLoadStakingMLDSA_FromKMS(t *testing.T) {
 		"--" + StakingMLDSAPubKeyContentKey + "=" + base64.StdEncoding.EncodeToString(pubPEM),
 	})
 	require.NoError(t, err)
-	_, got, _, _, err := loadStakingMLDSA(v, kms)
+	_, got, _, _, err := loadStakingMLDSA(v, fixed(kms))
 	require.NoError(t, err)
 	require.NotEqual(t, key.PublicKey.Bytes(), got)
 }
