@@ -16,10 +16,6 @@ RUN chown -R lux:lux /luxd /data /home/lux
 COPY build/luxd-linux-amd64 /luxd/build/luxd
 RUN chmod +x /luxd/build/luxd
 
-# Copy newly built EVM plugin with matching ZAP protocol version
-COPY build/evm-linux-amd64 /luxd/build/plugins/mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6
-RUN chmod +x /luxd/build/plugins/mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6
-
 # Also add to PATH
 RUN ln -s /luxd/build/luxd /usr/local/bin/luxd
 

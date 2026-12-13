@@ -1,12 +1,16 @@
 # Hanzo CI/CD for luxfi/node: .github/workflows/cicd.yml imports hanzoai/ci,
 # which reads this file. The build door builds the image, one BuildKit Job per
 # platform (native amd64 + arm64), and joins them under one manifest index.
-# A v* tag publishes ghcr.io/luxfi/node:<tag>; there is no :main or :latest.
+# A v* tag publishes ghcr.io/luxfi/node:<tag>; no branch tag. (hanzoai/ci's imgtags
+# also writes :latest on a release; deploy pins stay semver.)
 #
 # No `args:`: GO_VERSION, ACCEL_VERSION, CEVM_VERSION, DEX_REF are the
 # Dockerfile's own pinned defaults, so the tagged tree is the whole input.
 # The Dockerfile keeps its optional `ghtok` BuildKit secret mount for private
-# modules; go.mod names none today, so the build resolves anonymously.
+# modules. Every luxfi, zap-proto and hanzoai module in luxd's module graph, and the
+# chains and dex repositories the Dockerfile clones, are public repositories, so the build resolves anonymously; only the
+# best-effort lux-accel and cevm release fetches are private, and they are
+# skipped when no credential is mounted (the image is the pure-Go build).
 images:
   - name: node
     context: .

@@ -4,10 +4,24 @@ name: CI/CD
 # tested, and hanzoai/ci builds it. mode: delegate sends each image to the
 # build door, one BuildKit Job per platform, so amd64 and arm64 both build
 # natively. The gate (build, vet, tests) runs on linux-amd64 in both modes.
+#
+# Only a v* tag publishes. A pull request runs the gate and builds nothing a
+# registry sees; a branch push runs nothing, so no branch name becomes an image.
+#
+# The pin below is a commit (v2.1.30), not the moving v2: build.yml reads the
+# pin from this uses: line and fetches its own tools at that same ref, so the
+# pipeline and its tools cannot skew and a change to v2 cannot reach a release.
+#
+# Known, in hanzoai/ci and not fixable here: the door's imgtags also writes
+# :latest on a release. Nothing in this repo asks for it and nothing should
+# deploy it; pins stay semver.
+#
+# The permissions are exactly what build.yml declares at its top level. A
+# caller that grants less fails at startup with no log, so they cannot be
+# narrowed per event from this file.
 
 on:
   push:
-    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -18,13 +32,11 @@ concurrency:
 
 jobs:
   cicd:
-    # A called workflow cannot exceed its caller's token: the image push, a
-    # tag's release assets and the KMS identity are the three scopes it uses.
     permissions:
       id-token: write
       contents: write
       packages: write
-    uses: hanzoai/ci/.github/workflows/build.yml@v2
+    uses: hanzoai/ci/.github/workflows/build.yml@e91b02f2d22e0eccd359a8ebd765ec19f89d6402
     with:
       mode: delegate
     secrets: inherit

@@ -48,11 +48,7 @@ RUN [ -d ./build ] && rm -rf ./build/* || true
 ENV CGO_ENABLED=0
 RUN export GOARCH=amd64 && ./scripts/build.sh
 
-# Copy local EVM plugin instead of downloading
-ARG EVM_VM_ID=mgj786NP7uDwBCcq6YwThhaN8FLyybkCa4zBWTQbNgmK6k9A6
 RUN mkdir -p /luxd/build/plugins
-COPY evm-plugin-linux-amd64 /luxd/build/plugins/${EVM_VM_ID}
-RUN chmod +x /luxd/build/plugins/${EVM_VM_ID}
 
 RUN mkdir -p /luxd/build
 

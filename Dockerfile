@@ -537,6 +537,37 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -ldflags="-s -w" -o /luxd/build/lpm ./main && \
     rm -rf /tmp/lpm || echo "WARN: lpm build skipped (non-critical)"
 
+# Image gate. The release image is these files copied out of this stage, so what
+# the image carries is decided here, and a failure stops the build before a tag
+# can publish it. Two invariants, each added after a real outage:
+#   1. every plugin id the runtime stage COPYs below exists and is non-empty;
+#   2. luxd and each baked chain-VM plugin were built against the same luxfi/vm, read
+#      from the Go build info (`go version -m`). A plugin on another vm than
+#      the node that talks to it decodes the node's frames wrongly.
+# dexd is reported, not compared: luxfi/dex pins its own vm line. Not covered:
+# the final image's layout (the COPY lines put these files there)
+# and executing the plugins, which needs the target architecture.
+RUN want=$(grep -ohE '/luxd/build/plugins/[A-Za-z0-9]{40,}' Dockerfile | sed 's|.*/||' | sort -u) && \
+    [ "$(echo "$want" | grep -c .)" -ge 10 ] \
+        || { echo "FATAL: extracted fewer than 10 plugin ids from the Dockerfile; the gate would check nothing"; exit 1; } && \
+    for id in $want; do \
+        test -s "/luxd/build/plugins/$id" || { echo "FATAL: the Dockerfile names plugin $id and the builder did not produce it"; exit 1; }; \
+    done && \
+    vm_of() { go version -m "$1" 2>/dev/null | awk '$1=="dep" && $2=="github.com/luxfi/vm"{print $3; exit}'; } && \
+    node_vm="$(vm_of /build/build/luxd)" && \
+    [ -n "$node_vm" ] || { echo "FATAL: luxd carries no luxfi/vm build info"; exit 1; } && \
+    echo "luxd luxfi/vm ${node_vm}; plugins named $(echo "$want" | wc -l)" && \
+    skew=0 && \
+    for id in $want; do \
+        pv="$(vm_of "/luxd/build/plugins/$id")"; \
+        [ -z "$pv" ] && continue; \
+        if [ "$id" = mDVT5EWMumBp3LCqvKwuyZQeY1VXr1jvjGNAt8nL4UFiXvqXr ]; then \
+            echo "dexd (D-Chain) luxfi/vm ${pv}: pinned by luxfi/dex ${DEX_REF}, reported not gated"; continue; \
+        fi; \
+        [ "$pv" = "$node_vm" ] || { echo "FATAL: plugin $id has luxfi/vm $pv, luxd has $node_vm"; skew=1; }; \
+    done && \
+    [ "$skew" -eq 0 ]
+
 # Create this directory in the builder to avoid requiring anything to be executed in the
 # potentially emulated execution container.
 RUN mkdir -p /luxd/build
