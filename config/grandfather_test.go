@@ -6,6 +6,7 @@ package config
 import (
 	"crypto"
 	"crypto/rand"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/pem"
@@ -15,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/go-json-experiment/json"
+	"github.com/spf13/viper"
 	"github.com/stretchr/testify/require"
 
 	"github.com/luxfi/crypto/mldsa"
@@ -26,6 +28,16 @@ import (
 
 func fixed(k *staking.KMSStakingKeys) kmsKeys {
 	return func() (*staking.KMSStakingKeys, error) { return k, nil }
+}
+
+// load is what the node does with bindings: parse them, then settle them under
+// the profile. The roster is signed for the zero genesis.
+func load(v *viper.Viper, netID uint32, kms kmsKeys, leaf *x509.Certificate, pub []byte, strict bool) (*binding.Roster, error) {
+	r, err := parseGrandfather(v, netID, kms)
+	if err != nil {
+		return nil, err
+	}
+	return enforceGrandfather(v, r, strict, [32]byte{}, leaf, pub)
 }
 
 func TestLoadGrandfather(t *testing.T) {
@@ -52,14 +64,14 @@ func TestLoadGrandfather(t *testing.T) {
 	t.Run("none", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), nil)
 		require.NoError(t, err)
-		r, err := loadGrandfather(v, netID, nil, staker.Leaf, pub)
+		r, err := load(v, netID, nil, staker.Leaf, pub, true)
 		require.NoError(t, err)
 		require.Nil(t, r)
 	})
 	t.Run("content flag", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), flags("--"+StakingGrandfatherContentKey+"="+base64.StdEncoding.EncodeToString(raw)))
 		require.NoError(t, err)
-		r, err := loadGrandfather(v, netID, nil, staker.Leaf, pub)
+		r, err := load(v, netID, nil, staker.Leaf, pub, true)
 		require.NoError(t, err)
 		id, ok := r.Bound(pub)
 		require.True(t, ok)
@@ -70,59 +82,67 @@ func TestLoadGrandfather(t *testing.T) {
 		require.NoError(t, os.WriteFile(path, raw, 0o600))
 		v, err := BuildViper(BuildFlagSet(), flags("--"+StakingGrandfatherFileKey+"="+path))
 		require.NoError(t, err)
-		r, err := loadGrandfather(v, netID, nil, staker.Leaf, pub)
+		r, err := load(v, netID, nil, staker.Leaf, pub, true)
 		require.NoError(t, err)
 		require.Equal(t, 1, r.Len())
 	})
 	t.Run("kms field", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
-		r, err := loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
+		r, err := load(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub, true)
 		require.NoError(t, err)
 		require.Equal(t, 1, r.Len())
 	})
 	t.Run("a pin with no bindings is refused", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
-		_, err = loadGrandfather(v, netID, nil, staker.Leaf, pub)
-		require.ErrorContains(t, err, "pinned but no staker bindings")
+		_, err = load(v, netID, nil, staker.Leaf, pub, true)
+		require.ErrorIs(t, err, errPinNoBindings)
 	})
 	t.Run("bindings without a pin are refused", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), nil)
 		require.NoError(t, err)
-		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
-		require.ErrorContains(t, err, StakingGrandfatherDigestKey)
+		_, err = load(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub, true)
+		require.ErrorIs(t, err, errBindingsUnpinned)
 	})
 	t.Run("a different roster than the pin is refused", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), []string{"--" + StakingGrandfatherDigestKey + "=" + strings.Repeat("00", 32)})
 		require.NoError(t, err)
-		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
-		require.ErrorContains(t, err, "not the pinned")
+		_, err = load(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub, true)
+		require.ErrorIs(t, err, errPinMismatch)
 	})
 	t.Run("another network", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
-		_, err = loadGrandfather(v, netID+1, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub)
-		require.Error(t, err)
+		_, err = load(v, netID+1, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), staker.Leaf, pub, true)
+		require.ErrorIs(t, err, errBindingsMalformed)
 	})
 	t.Run("not json", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
-		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: "nope"}), staker.Leaf, pub)
-		require.ErrorContains(t, err, "parsing staker bindings")
+		_, err = load(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: "nope"}), staker.Leaf, pub, true)
+		require.ErrorIs(t, err, errBindingsMalformed)
+	})
+	t.Run("a genesis other than the one signed for is refused", func(t *testing.T) {
+		v, err := BuildViper(BuildFlagSet(), flags())
+		require.NoError(t, err)
+		r, err := parseGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}))
+		require.NoError(t, err)
+		_, err = enforceGrandfather(v, r, true, [32]byte{1}, staker.Leaf, pub)
+		require.ErrorIs(t, err, binding.ErrWrongGenesis)
 	})
 	t.Run("this key bound to another staker's certificate", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
-		_, err = loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), other.Leaf, pub)
-		require.ErrorContains(t, err, "its staking certificate is")
+		_, err = load(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), other.Leaf, pub, true)
+		require.ErrorIs(t, err, errOwnKeyBinding)
 	})
 	t.Run("someone else's key in the roster is fine", func(t *testing.T) {
 		v, err := BuildViper(BuildFlagSet(), flags())
 		require.NoError(t, err)
 		mine, err := mldsa.GenerateKey(rand.Reader, mldsa.MLDSA65)
 		require.NoError(t, err)
-		r, err := loadGrandfather(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), other.Leaf, mine.PublicKey.Bytes())
+		r, err := load(v, netID, fixed(&staking.KMSStakingKeys{PQBindings: string(raw)}), other.Leaf, mine.PublicKey.Bytes(), true)
 		require.NoError(t, err)
 		require.Equal(t, 1, r.Len())
 	})

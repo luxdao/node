@@ -297,7 +297,19 @@ func TestGrandfather_RosterOnClassicalProfileRefused(t *testing.T) {
 	nodes[0].cfg.SecurityProfile = nil
 	_, err := NewNetwork(nodes[0].cfg, upgrade.InitiallyActiveTime, newMessageCreator(t), metric.NewNoOpRegistry(),
 		log.NewNoOpLogger(), ls[0], newTestDialer(), &testHandler{})
-	require.ErrorContains(t, err, "does not use ML-DSA identities")
+	require.ErrorIs(t, err, errRosterOnClassical)
+}
+
+// On a classical-compat network the config layer hands the mesh no roster, and
+// nodes that hold ML-DSA keys still handshake as bare TLS under their
+// certificate NodeIDs: inert bindings change nothing on the wire.
+func TestGrandfather_ClassicalCompatHandshakeUnchanged(t *testing.T) {
+	d, ls, nodes, _, genesis := pqNodes(t, 2, 1_000)
+	for _, n := range nodes {
+		n.strict(n.id, nil, genesis)
+		n.cfg.SecurityProfile = nil
+	}
+	require.True(t, pair(t, d, ls, nodes[0], nodes[1], 10*time.Second))
 }
 
 // A staker that speaks classical only is refused by a strict network, with or
