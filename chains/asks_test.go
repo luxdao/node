@@ -146,3 +146,44 @@ func TestStrikeEvictionDoesNotForgiveAStruckPeer(t *testing.T) {
 	require.Contains(t, s.peers, struck, "a struck peer must survive eviction")
 	require.False(t, s.allow(struck), "and still owes its debt")
 }
+
+// The strike book never exceeds its cap under distinct strikers (N13).
+func TestStrikeBookNeverExceedsItsCap(t *testing.T) {
+	var s strikeBook
+	now := time.Unix(1_700_000_000, 0)
+	s.now = func() time.Time { return now }
+	for i := 0; i < 3*maxStrikePeers; i++ {
+		now = now.Add(time.Millisecond)
+		s.strike(ids.GenerateTestNodeID())
+		require.LessOrEqual(t, len(s.peers), maxStrikePeers)
+	}
+	require.Len(t, s.peers, maxStrikePeers)
+}
+
+// Disconnecting a peer drops its entry (N15).
+func TestDisconnectedForgetsTheStrikes(t *testing.T) {
+	f := newIngressFixture(t, true)
+	out := ids.GenerateTestNodeID()
+	f.bh.strikes.strike(out)
+	require.Contains(t, f.bh.strikes.peers, out)
+	require.NoError(t, f.bh.Disconnected(context.Background(), out))
+	require.NotContains(t, f.bh.strikes.peers, out)
+}
+
+// Only live asks count as evicted: an expired one leaves normally.
+func TestAsksEvictedCountsOnlyLiveAsks(t *testing.T) {
+	var a askBook
+	now := time.Unix(1_700_000_000, 0)
+	a.now = func() time.Time { return now }
+	for i := 0; i < maxAsks; i++ {
+		a.note(set.Of(ids.GenerateTestNodeID()), uint32(i))
+	}
+	now = now.Add(2 * askTTL)
+	a.note(set.Of(ids.GenerateTestNodeID()), 1<<30)
+	require.Zero(t, a.evicted.Load(), "an expired entry displaced is not an eviction")
+	a.note(set.Of(ids.GenerateTestNodeID()), 1<<30+1) // oldest is expired still
+	for i := 0; i < maxAsks; i++ {
+		a.note(set.Of(ids.GenerateTestNodeID()), uint32(i))
+	}
+	require.NotZero(t, a.evicted.Load(), "a live ask displaced is counted")
+}

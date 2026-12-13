@@ -172,7 +172,7 @@ type askBook struct {
 	mu   sync.Mutex
 	sent map[askKey]time.Time
 	now  func() time.Time // nil: time.Now
-	// evicted counts asks displaced at the bound.
+	// evicted counts unexpired asks displaced at the bound.
 	evicted gatomic.Uint64
 }
 
@@ -204,7 +204,9 @@ func (a *askBook) note(peers set.Set[ids.NodeID], requestID uint32) {
 				}
 			}
 			delete(a.sent, oldest)
-			a.evicted.Add(1)
+			if now.Sub(at) <= askTTL {
+				a.evicted.Add(1) // a live ask displaced; expired ones leave normally
+			}
 		}
 		a.sent[askKey{p, requestID}] = now
 	}

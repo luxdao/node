@@ -317,7 +317,7 @@ func TestUnsolicitedRepliesFromOutsidersAreRefused(t *testing.T) {
 	// An ask expires.
 	later := time.Now().Add(2 * askTTL)
 	f.bh.asks.now = func() time.Time { return later }
-	if f.bh.admit(asked, 41, handler.Context, payload) {
+	if f.bh.admit(asked, 44, handler.Context, payload) {
 		t.Fatal("an expired ask still admits a reply")
 	}
 }
