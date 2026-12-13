@@ -371,8 +371,6 @@ github.com/luxfi/filesystem v0.0.1 h1:VZ6xMFKaAPBW/ddlMsDnI2G0VU1lV5rYaVcW5d+KwE
 github.com/luxfi/filesystem v0.0.1/go.mod h1:OQVSU6XNwqrr1AI+MqkID2taHUclx7NYmmr3svgttec=
 github.com/luxfi/formatting v1.1.3 h1:iHsbeMhz/ETGjSogRlC8idgDyEJUAszB2RNf/IaK9DM=
 github.com/luxfi/formatting v1.1.3/go.mod h1:zhBWp6fLZduhpiAdPgVDdPVOyhw4FvwRUksF6+xKQCE=
-github.com/luxfi/genesis v1.16.25 h1:deUClqtbu6xTyQAWPoy358uuVnzF8VxOXfaOMaPIURU=
-github.com/luxfi/genesis v1.16.25/go.mod h1:YD/sMkmNroa3xqPdqanpQ/4JIDAYQTnKKchsJxzvfnc=
 github.com/luxfi/genesis v1.16.27 h1:Ebp+3yRm9tWEsbtvPQ/j13HvN03FQxLMRKLf/rIVUC0=
 github.com/luxfi/genesis v1.16.27/go.mod h1:YD/sMkmNroa3xqPdqanpQ/4JIDAYQTnKKchsJxzvfnc=
 github.com/luxfi/genesis/pkg/genesis/security v1.13.8 h1:9ier0p55ErSpoXHRJpZ04WV5HwwMB1uDrU7PHGBKG2U=

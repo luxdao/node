@@ -280,3 +280,24 @@ func TestRequiresPQHandshake_Permissive(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, strict)
 }
+
+// Devnet is strict by its shipped pin, under its network id and its chain-id
+// alias alike; an operator genesis that pins Permissive cannot downgrade it.
+func TestSecurityProfilePin_DevnetCannotBeDowngraded(t *testing.T) {
+	p := consensusconfig.Permissive()
+	h, err := p.ComputeHash()
+	require.NoError(t, err)
+	permissive := &genesiscfg.SecurityProfile{ProfileID: uint8(consensusconfig.ProfilePermissive), ProfileHashHex: hex.EncodeToString(h[:])}
+	for _, id := range []uint32{3, 96367} {
+		shipped, err := builder.GetConfig(id)
+		require.NoError(t, err)
+		require.NotNil(t, shipped.SecurityProfile)
+		require.Equal(t, uint8(consensusconfig.ProfileStrictPQ), shipped.SecurityProfile.ProfileID)
+
+		c := &node.Config{NetworkID: id, GenesisSecurityProfile: permissive}
+		require.Equal(t, shipped.SecurityProfile, c.SecurityProfilePin())
+		strict, err := c.RequiresPQHandshake()
+		require.NoError(t, err)
+		require.True(t, strict)
+	}
+}
