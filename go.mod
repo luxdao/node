@@ -40,7 +40,7 @@ require (
 	github.com/luxfi/address v1.1.1
 	github.com/luxfi/api v1.1.14
 	github.com/luxfi/atomic v1.0.0
-	github.com/luxfi/chains v1.7.57
+	github.com/luxfi/chains v1.7.60
 	github.com/luxfi/codec v1.2.1
 	github.com/luxfi/compress v0.1.1
 	github.com/luxfi/concurrent v0.1.1
@@ -67,7 +67,7 @@ require (
 	github.com/luxfi/mock v0.1.1
 	github.com/luxfi/net v0.1.1
 	github.com/luxfi/p2p v1.22.1
-	github.com/luxfi/precompile v0.19.29
+	github.com/luxfi/precompile v0.19.31
 	github.com/luxfi/proto v1.4.10
 	github.com/luxfi/resource v0.1.1
 	github.com/luxfi/rpc v1.1.0
