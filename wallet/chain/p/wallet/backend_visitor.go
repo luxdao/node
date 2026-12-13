@@ -168,3 +168,7 @@ func (b *backendVisitor) baseTx(tx txs.UnsignedTx) error {
 		tx.InputIDs(),
 	)
 }
+
+func (b *backendVisitor) RegisterPQKeyTx(tx *txs.RegisterPQKeyTx) error {
+	return b.baseTx(tx)
+}

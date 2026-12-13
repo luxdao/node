@@ -278,3 +278,4 @@ func (*visitor) RegisterL1ValidatorTx(*RegisterL1ValidatorTx) error             
 func (*visitor) SetL1ValidatorWeightTx(*SetL1ValidatorWeightTx) error             { return nil }
 func (*visitor) IncreaseL1ValidatorBalanceTx(*IncreaseL1ValidatorBalanceTx) error { return nil }
 func (*visitor) DisableL1ValidatorTx(*DisableL1ValidatorTx) error                 { return nil }
+func (*visitor) RegisterPQKeyTx(*RegisterPQKeyTx) error                           { return nil }

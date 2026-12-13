@@ -1623,16 +1623,8 @@ func (n *Node) initVMs() error {
 				RewardConfig:           n.Config.RewardConfig,
 				UpgradeConfig:          n.Config.UpgradeConfig,
 				UseCurrentHeight:       n.Config.UseCurrentHeight,
-				// F102 close-out: thread the chain-wide profile into the
-				// P-chain mempool builder. Nil for legacy networks; the
-				// chain builder MUST set this for strict-PQ chains.
-				SecurityProfile: n.securityProfile,
-				// Strict-PQ bootstrap escape hatch: genesis-funded
-				// allocation owners may sign classical credentials so the
-				// chain-creation control key can issue CreateNetwork/
-				// CreateChainTx. Nil for legacy networks. See
-				// classicalCompatRegistry.
-				ClassicalCompatRegistry: classicalCompat,
+				PQSchedule:             upgrade.PQScheduleFor(n.Config.NetworkID),
+				Grandfather:            n.Config.StakingConfig.Grandfather,
 			},
 		}),
 		// C-Chain (EVM) loaded as plugin via ZAP transport from plugin-dir

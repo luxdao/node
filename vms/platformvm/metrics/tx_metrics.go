@@ -206,3 +206,10 @@ func (m *txMetrics) TransferChainOwnershipTx(*txs.TransferChainOwnershipTx) erro
 	}).Inc()
 	return nil
 }
+
+func (m *txMetrics) RegisterPQKeyTx(*txs.RegisterPQKeyTx) error {
+	m.numTxs.With(metric.Labels{
+		txLabel: "register_pq_key",
+	}).Inc()
+	return nil
+}

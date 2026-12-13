@@ -87,6 +87,8 @@ func parseUnsigned(buf []byte) (UnsignedTx, error) {
 		return &DisableL1ValidatorTx{spendingTx{msg: msg}}, nil
 	case kindConvertNetwork:
 		return &ConvertNetworkTx{spendingTx{msg: msg}}, nil
+	case kindRegisterPQKey:
+		return &RegisterPQKeyTx{spendingTx{msg: msg}}, nil
 	default:
 		return nil, fmt.Errorf("zap: unknown tx kind %d", k)
 	}

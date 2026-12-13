@@ -14,6 +14,7 @@ import (
 	"github.com/luxfi/math"
 	"github.com/luxfi/node/vms/components/gas"
 	"github.com/luxfi/node/vms/components/verify"
+	"github.com/luxfi/node/vms/mldsafx"
 	"github.com/luxfi/node/vms/platformvm/fx"
 	"github.com/luxfi/node/vms/platformvm/signer"
 	"github.com/luxfi/node/vms/platformvm/stakeable"
@@ -78,6 +79,9 @@ const (
 		secp256k1.SignatureLen // signature length
 
 	intrinsicSECP256k1FxSignatureCompute = 200 // secp256k1 signature verification time is around 200us
+
+	// ML-DSA-65 verification is around 150us; priced conservatively.
+	intrinsicMLDSAVerifyCompute = 400
 
 	intrinsicBLSAggregateCompute           = 5     // BLS public key aggregation time is around 5us
 	intrinsicBLSVerifyCompute              = 1_000 // BLS verification time is around 1000us
@@ -213,6 +217,18 @@ var (
 		gas.DBWrite: 6, // write remaining balance utxo + weight diff + deactivated weight diff + public key diff + delete staker + write staker
 	}
 
+	IntrinsicRegisterPQKeyTxComplexities = gas.Dimensions{
+		gas.Bandwidth: IntrinsicBaseTxComplexities[gas.Bandwidth] +
+			ids.NodeIDLen + // nodeID
+			mldsafx.MLDSA65PubKeyLen + // key
+			mldsafx.MLDSA65SigLen + // proof of possession
+			wireIntLen + // length of the certificate signature field
+			wireIntLen, // length of the certificate field
+		gas.DBRead:  3,                                                                    // current validator + key by nodeID + nodeID by key
+		gas.DBWrite: 3,                                                                    // key record + key owner record + weight-free state write
+		gas.Compute: intrinsicMLDSAVerifyCompute + 2*intrinsicSECP256k1FxSignatureCompute, // PoP + certificate signature
+	}
+
 	errUnsupportedOutput = errors.New("unsupported output type")
 	errUnsupportedInput  = errors.New("unsupported input type")
 	errUnsupportedOwner  = errors.New("unsupported owner type")
@@ -269,6 +285,15 @@ func outputComplexity(out *lux.TransferableOutput) (gas.Dimensions, error) {
 		outIntf = stakeableOut.TransferableOut
 	}
 
+	if pqOut, ok := mldsafx.Unwrap(outIntf); ok {
+		keyBandwidth, err := math.Mul(uint64(len(pqOut.Addrs)), mldsafx.MLDSA65PubKeyLen)
+		if err != nil {
+			return gas.Dimensions{}, err
+		}
+		complexity[gas.Bandwidth], err = math.Add(complexity[gas.Bandwidth], keyBandwidth)
+		return complexity, err
+	}
+
 	secp256k1Out, ok := outIntf.(*secp256k1fx.TransferOutput)
 	if !ok {
 		return gas.Dimensions{}, errUnsupportedOutput
@@ -312,6 +337,21 @@ func inputComplexity(in *lux.TransferableInput) (gas.Dimensions, error) {
 	if stakeableIn, ok := inIntf.(*stakeable.LockIn); ok {
 		complexity[gas.Bandwidth] += intrinsicStakeableLockedInputBandwidth
 		inIntf = stakeableIn.TransferableIn
+	}
+
+	if pqIn, ok := inIntf.(*mldsafx.TransferInput); ok {
+		numSignatures := uint64(len(pqIn.SigIndices))
+		perSig := uint64(wireIntLen + mldsafx.MLDSA65SigLen)
+		signatureBandwidth, err := math.Mul(numSignatures, perSig)
+		if err != nil {
+			return gas.Dimensions{}, err
+		}
+		complexity[gas.Bandwidth], err = math.Add(complexity[gas.Bandwidth], signatureBandwidth)
+		if err != nil {
+			return gas.Dimensions{}, err
+		}
+		complexity[gas.Compute], err = math.Mul(numSignatures, intrinsicMLDSAVerifyCompute)
+		return complexity, err
 	}
 
 	secp256k1In, ok := inIntf.(*secp256k1fx.TransferInput)
@@ -782,6 +822,21 @@ func (c *complexityVisitor) TransferChainOwnershipTx(tx *txs.TransferChainOwners
 		&baseTxComplexity,
 		&authComplexity,
 		&ownerComplexity,
+	)
+	return err
+}
+
+func (c *complexityVisitor) RegisterPQKeyTx(tx *txs.RegisterPQKeyTx) error {
+	baseTxComplexity, err := baseTxComplexity(tx)
+	if err != nil {
+		return err
+	}
+	variable := gas.Dimensions{
+		gas.Bandwidth: uint64(len(tx.Cert()) + len(tx.CertSig())),
+	}
+	c.output, err = IntrinsicRegisterPQKeyTxComplexities.Add(
+		&baseTxComplexity,
+		&variable,
 	)
 	return err
 }

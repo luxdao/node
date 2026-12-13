@@ -73,7 +73,7 @@ type diff struct {
 	addedTxs map[ids.ID]*txAndStatus
 
 	// map of modified UTXOID -> *UTXO if the UTXO is nil, it has been removed
-	pqKeys map[ids.NodeID][]byte
+	pqKeys        map[ids.NodeID][]byte
 	modifiedUTXOs map[ids.ID]*lux.UTXO
 }
 

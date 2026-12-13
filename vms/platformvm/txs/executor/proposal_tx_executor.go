@@ -451,3 +451,7 @@ func (e *proposalTxExecutor) rewardDelegatorTx(uDelegatorTx txs.DelegatorTx, del
 	}
 	return nil
 }
+
+func (*proposalTxExecutor) RegisterPQKeyTx(*txs.RegisterPQKeyTx) error {
+	return ErrWrongTxType
+}

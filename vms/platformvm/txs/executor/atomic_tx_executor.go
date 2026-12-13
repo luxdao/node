@@ -150,3 +150,7 @@ func (e *atomicTxExecutor) atomicTx() error {
 	)
 	return err
 }
+
+func (*atomicTxExecutor) RegisterPQKeyTx(*txs.RegisterPQKeyTx) error {
+	return ErrWrongTxType
+}

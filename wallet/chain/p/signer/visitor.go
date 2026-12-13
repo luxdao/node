@@ -391,3 +391,11 @@ func sign(tx *txs.Tx, signHash bool, txSigners [][]keychain.Signer) error {
 	// buffer, concatenates, and binds bytes + TxID. There is no codec.
 	return tx.Initialize()
 }
+
+func (s *visitor) RegisterPQKeyTx(tx *txs.RegisterPQKeyTx) error {
+	txSigners, err := s.getSigners(constants.PlatformChainID, tx.Inputs())
+	if err != nil {
+		return err
+	}
+	return sign(s.tx, false, txSigners)
+}

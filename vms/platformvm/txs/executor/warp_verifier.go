@@ -142,3 +142,7 @@ func (w *warpVerifier) verify(message []byte) error {
 		WarpQuorumDenominator,
 	)
 }
+
+func (*warpVerifier) RegisterPQKeyTx(*txs.RegisterPQKeyTx) error {
+	return nil
+}

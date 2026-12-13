@@ -394,3 +394,11 @@ func (s *signerVisitor) SetL1ValidatorWeightTx(tx *txs.SetL1ValidatorWeightTx) e
 	}
 	return sign(s.tx, false, txSigners)
 }
+
+func (s *signerVisitor) RegisterPQKeyTx(tx *txs.RegisterPQKeyTx) error {
+	txSigners, err := s.getSigners(constants.PlatformChainID, tx.Inputs())
+	if err != nil {
+		return err
+	}
+	return sign(s.tx, false, txSigners)
+}

@@ -113,7 +113,7 @@ func (v *MempoolTxVerifier) standardTx(tx txs.UnsignedTx) error {
 		state:   baseState,
 		tx:      v.Tx,
 	}
-	err = tx.Visit(&executor)
+	err = executor.execute(tx)
 	// We ignore [ErrFutureStakeTime] here because the time will be advanced
 	// when this transaction is issued.
 	if errors.Is(err, ErrFutureStakeTime) {
@@ -162,4 +162,8 @@ func (v *MempoolTxVerifier) nextBlockTime(chainState state.Diff) (time.Time, err
 		nextBlkTime = nextStakerChangeTime
 	}
 	return nextBlkTime, nil
+}
+
+func (v *MempoolTxVerifier) RegisterPQKeyTx(tx *txs.RegisterPQKeyTx) error {
+	return v.standardTx(tx)
 }

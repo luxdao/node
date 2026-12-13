@@ -79,7 +79,7 @@ func StandardTx(
 		tx:            tx,
 		state:         state,
 	}
-	if err := tx.Unsigned.Visit(&standardExecutor); err != nil {
+	if err := standardExecutor.execute(tx.Unsigned); err != nil {
 		txID := tx.ID()
 		return nil, nil, nil, fmt.Errorf("standard tx %s failed execution: %w", txID, err)
 	}

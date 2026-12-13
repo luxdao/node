@@ -228,3 +228,7 @@ func (b *backend) setChainOwner(netID ids.ID, owner fx.Owner) {
 
 	b.chainOwner[netID] = owner
 }
+
+func (v *backendVisitor) RegisterPQKeyTx(tx *txs.RegisterPQKeyTx) error {
+	return v.baseTx(tx)
+}
