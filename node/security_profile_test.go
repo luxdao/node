@@ -237,3 +237,33 @@ func TestPlantedGenesisTreeCannotDowngradeTheProfile(t *testing.T) {
 		})
 	}
 }
+
+// A network this binary ships no config for takes its pin from the operator's
+// genesis; a shipped one never does.
+func TestInitSecurityProfile_OperatorGenesisPin(t *testing.T) {
+	live, err := consensusconfig.StrictPQ().ComputeHash()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin := &genesiscfg.SecurityProfile{ProfileID: uint8(consensusconfig.ProfileStrictPQ), ProfileHashHex: hex.EncodeToString(live[:])}
+
+	custom := &Node{Log: log.NoLog{}, Config: &node.Config{NetworkID: 424242, GenesisSecurityProfile: pin}}
+	if err := custom.initSecurityProfile(); err != nil {
+		t.Fatal(err)
+	}
+	if custom.SecurityProfile() == nil || custom.SecurityProfile().ProfileID != uint32(consensusconfig.ProfileStrictPQ) {
+		t.Fatal("a custom network's genesis pin was ignored")
+	}
+
+	bare := &Node{Log: log.NoLog{}, Config: &node.Config{NetworkID: 424242}}
+	if err := bare.initSecurityProfile(); err != nil || bare.SecurityProfile() != nil {
+		t.Fatalf("no pin anywhere must boot classical-compat, got %v %v", err, bare.SecurityProfile())
+	}
+
+	// A shipped network never takes its pin from the operator's file.
+	weak := &Node{Log: log.NoLog{}, Config: &node.Config{NetworkID: 1, GenesisSecurityProfile: &genesiscfg.SecurityProfile{ProfileID: uint8(consensusconfig.ProfilePermissive)}}}
+	_ = weak.initSecurityProfile()
+	if p := weak.SecurityProfile(); p != nil && p.ProfileID == uint32(consensusconfig.ProfilePermissive) {
+		t.Fatal("a shipped network took its pin from the operator's file")
+	}
+}
