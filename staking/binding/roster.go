@@ -345,14 +345,16 @@ func (r *Roster) ResolveAt(ctx context.Context, mldsa []byte, at time.Time, heig
 		return ids.EmptyNodeID, false, ErrUnpinned
 	}
 	c := r.chain.Load()
-	if at.IsZero() || c == nil {
+	// Before the sunset the binding stands, and nothing about the validator set
+	// is read: a block is verified without it.
+	if at.IsZero() || c == nil || at.Before(time.Unix(b.Sunset, 0)) {
 		return b.NodeID, true, nil
 	}
 	s, err := r.snapshot(ctx, c, height)
 	if err != nil {
 		return ids.EmptyNodeID, false, err
 	}
-	if at.Before(time.Unix(b.Sunset, 0)) || s.held {
+	if s.held {
 		return b.NodeID, true, nil
 	}
 	return own, false, nil
