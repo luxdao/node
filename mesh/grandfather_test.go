@@ -40,6 +40,8 @@ type pqNode struct {
 	pub  []byte
 	cert []byte
 	id   ids.NodeID // the certificate NodeID
+	// logger receives the node's log output; nil discards it.
+	logger log.Logger
 }
 
 // pqNodes makes n genesis stakers and the roster that grandfathers them all.
@@ -103,13 +105,17 @@ func (s *started) peers() set.Set[ids.NodeID] {
 
 func start(t *testing.T, dialer *testDialer, l *testListener, n *pqNode) *started {
 	t.Helper()
+	logger := n.logger
+	if logger == nil {
+		logger = log.NewNoOpLogger()
+	}
 	s := &started{connected: set.NewSet[ids.NodeID](0), received: make(chan message.InboundMessage, 16)}
 	net, err := NewNetwork(
 		n.cfg,
 		upgrade.InitiallyActiveTime,
 		newMessageCreator(t),
 		metric.NewNoOpRegistry(),
-		log.NewNoOpLogger(),
+		logger,
 		l,
 		dialer,
 		&testHandler{

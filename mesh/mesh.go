@@ -53,8 +53,8 @@ const (
 )
 
 var (
-	errRosterOnClassical = errors.New("staker bindings are configured but this network's security profile does not use ML-DSA identities")
-	_ Network = (*mesh)(nil)
+	errRosterOnClassical         = errors.New("staker bindings are configured but this network's security profile does not use ML-DSA identities")
+	_                    Network = (*mesh)(nil)
 
 	errNotValidator           = errors.New("node is not a validator")
 	errExpectedProxy          = errors.New("expected proxy")
@@ -509,7 +509,7 @@ func NewNetwork(
 			log.String("rosterDigest", hex.EncodeToString(digest[:])),
 			log.String("genesisHash", hex.EncodeToString(func() []byte { g := config.Grandfather.Genesis(); return g[:] }())),
 		)
-	} else if profileRequiresPQHandshake(config.SecurityProfile) && len(genesisStakers) > 0 {
+	} else if ProfileRequiresPQHandshake(config.SecurityProfile) && len(genesisStakers) > 0 {
 		warnNoRoster(logger, config.NetworkID)
 	}
 
@@ -738,10 +738,11 @@ func ProfileRequiresPQHandshake(p *consensusconfig.ChainSecurityProfile) bool {
 // warnNoRoster says, once at startup, that a strict-profile node holds no
 // staker-bindings roster. Genesis stakers whose NodeID comes from a TLS
 // certificate are known to a strict peer only through that roster, so without
-// it every dial to them fails at the handshake and the node stays at zero
-// peers. The roster is public data (keys and signatures), pinned by digest.
+// it dials to them may fail at the handshake and the node stays at zero peers.
+// A network whose stakers already have native ML-DSA NodeIDs needs none. The
+// roster is public data (keys and signatures), pinned by digest.
 func warnNoRoster(logger log.Logger, networkID uint32) {
-	logger.Warn("no genesis staker roster loaded: peering with the strict genesis validators will fail until one is provided",
+	logger.Warn("no genesis staker roster loaded: peering with the strict genesis validators may fail if they use certificate NodeIDs, until a roster is provided",
 		log.Uint32("networkID", networkID),
 		log.String("flags", rosterSourcesHint),
 	)
@@ -1222,7 +1223,7 @@ func (n *mesh) Dispatch() error {
 			)
 
 			if err := n.upgrade(conn, n.serverUpgrader, true); err != nil {
-				n.peerConfig.Log.Verbo("failed to upgrade connection",
+				n.peerConfig.Log.Debug("failed to upgrade connection",
 					append(upgradeFailureFields(remoteAddr, err),
 						log.String("direction", "inbound"))...,
 				)
@@ -1857,7 +1858,7 @@ func (n *mesh) dial(nodeID ids.NodeID, ip *trackedIP) {
 			if err != nil {
 				n.peerConfig.Log.Warn("[DIAL] UPGRADE FAILED",
 					append(upgradeFailureFields(ip.endpoint.String(), err),
-						log.Stringer("expectedNodeID", nodeID))...,
+						log.Stringer("nodeID", nodeID))...,
 				)
 				continue
 			}
@@ -1872,32 +1873,35 @@ func (n *mesh) dial(nodeID ids.NodeID, ip *trackedIP) {
 
 // Stages of [mesh.upgrade] at which a connection can fail.
 const (
-	stageReadDeadline = "read-deadline"
-	stageTLS          = "tls-upgrade"
-	stagePQHandshake  = "pq-handshake"
+	stageReadDeadlineSet   = "read-deadline-set"
+	stageReadDeadlineClear = "read-deadline-clear"
+	stageTLS               = "tls-upgrade"
+	stagePQHandshake       = "pq-handshake"
 )
 
-// upgradeError names the stage at which an upgrade failed. NodeID is the
-// TLS-derived (ephemeral) ID and is the zero ID until the TLS stage completed.
+// upgradeError names the stage at which an upgrade failed. TLSNodeID is the
+// TLS-derived (ephemeral) ID and is the zero ID until the TLS stage completed;
+// it is not the remote validator's NodeID, which the caller knows when it dials
+// a specific peer.
 type upgradeError struct {
-	Stage  string
-	NodeID ids.NodeID
-	Err    error
+	Stage     string
+	TLSNodeID ids.NodeID
+	Err       error
 }
 
 func (e *upgradeError) Error() string { return e.Stage + ": " + e.Err.Error() }
 func (e *upgradeError) Unwrap() error { return e.Err }
 
 // upgradeFailureFields returns the log fields describing a failed upgrade of
-// the connection to [endpoint]: the stage, the NodeID when known, and the
-// error. It carries no key material.
+// the connection to [endpoint]: the stage, the TLS NodeID when the TLS stage
+// completed, and the error. It carries no key material.
 func upgradeFailureFields(endpoint string, err error) []any {
 	fields := []any{log.String("endpoint", endpoint)}
 	var ue *upgradeError
 	if errors.As(err, &ue) {
 		fields = append(fields, log.String("stage", ue.Stage))
-		if ue.NodeID != ids.EmptyNodeID {
-			fields = append(fields, log.Stringer("nodeID", ue.NodeID))
+		if ue.TLSNodeID != ids.EmptyNodeID {
+			fields = append(fields, log.Stringer("tlsNodeID", ue.TLSNodeID))
 		}
 	}
 	return append(fields, log.Err(err))
@@ -1923,7 +1927,7 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 		n.peerConfig.Log.Debug("failed to set the read deadline",
 			"error", err,
 		)
-		return &upgradeError{Stage: stageReadDeadline, Err: err}
+		return &upgradeError{Stage: stageReadDeadlineSet, Err: err}
 	}
 
 	nodeID, tlsConn, cert, err := upgrader.Upgrade(conn)
@@ -1940,7 +1944,7 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 		n.peerConfig.Log.Debug("failed to clear the read deadline",
 			"error", err,
 		)
-		return &upgradeError{Stage: stageReadDeadline, NodeID: nodeID, Err: err}
+		return &upgradeError{Stage: stageReadDeadlineClear, TLSNodeID: nodeID, Err: err}
 	}
 
 	// At this point we have successfully upgraded the connection and will
@@ -1982,7 +1986,7 @@ func (n *mesh) upgrade(conn net.Conn, upgrader peer.Upgrader, isIngress bool) er
 				"ephemeralNodeID", nodeID.String(),
 				"error", herr,
 			)
-			return &upgradeError{Stage: stagePQHandshake, NodeID: nodeID, Err: herr}
+			return &upgradeError{Stage: stagePQHandshake, TLSNodeID: nodeID, Err: herr}
 		}
 		nodeID = mldsaID
 		pq = &peer.PQPreHandshake{AEADKey: aeadKey, PeerNodeID: mldsaID}
