@@ -125,3 +125,24 @@ func TestAskBookEvictsOldestAtTheBound(t *testing.T) {
 	require.False(t, a.consume(first, 1), "the oldest entry is the one evicted")
 	require.NotZero(t, a.evicted.Load(), "eviction must be counted")
 }
+
+// A full book evicts the peer owing least, never a struck one: eviction must not
+// forgive (red R3).
+func TestStrikeEvictionDoesNotForgiveAStruckPeer(t *testing.T) {
+	var s strikeBook
+	now := time.Unix(1_700_000_000, 0)
+	s.now = func() time.Time { return now }
+	struck := ids.GenerateTestNodeID()
+	for i := 0; i < 8; i++ {
+		s.strike(struck)
+	}
+	require.False(t, s.allow(struck), "the struck peer is in debt")
+	// The struck peer is the OLDEST entry; fill the book and overflow it.
+	for i := 0; i < maxStrikePeers+10; i++ {
+		now = now.Add(time.Millisecond)
+		s.allow(ids.GenerateTestNodeID())
+	}
+	require.LessOrEqual(t, len(s.peers), maxStrikePeers)
+	require.Contains(t, s.peers, struck, "a struck peer must survive eviction")
+	require.False(t, s.allow(struck), "and still owes its debt")
+}

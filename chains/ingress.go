@@ -114,12 +114,16 @@ func (s *strikeBook) limiter(nodeID ids.NodeID, now time.Time) *rate.Limiter {
 		s.peers = make(map[ids.NodeID]*strikeEntry)
 	}
 	if len(s.peers) >= maxStrikePeers {
+		// Evict the peer owing the least: a full bucket costs nothing to forget,
+		// a struck peer's debt is kept. Ties go to the least recently seen.
 		var oldest ids.NodeID
 		var at time.Time
+		var most float64
 		first := true
 		for id, e := range s.peers {
-			if first || e.seen.Before(at) {
-				oldest, at, first = id, e.seen, false
+			tok := e.lim.TokensAt(now)
+			if first || tok > most || (tok == most && e.seen.Before(at)) {
+				oldest, at, most, first = id, e.seen, tok, false
 			}
 		}
 		delete(s.peers, oldest)
