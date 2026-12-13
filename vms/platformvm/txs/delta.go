@@ -15,7 +15,9 @@ import (
 
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/vms/components/verify"
+	"github.com/luxfi/node/vms/mldsafx"
 	"github.com/luxfi/node/vms/platformvm/fx"
+	"github.com/luxfi/node/vms/platformvm/owner"
 	"github.com/luxfi/node/vms/platformvm/signer"
 	lux "github.com/luxfi/utxo"
 	"github.com/luxfi/utxo/secp256k1fx"
@@ -38,19 +40,34 @@ func readNodeID(o zap.Object, off int) ids.NodeID {
 	return id
 }
 
-// ---- auth (verify.Verifiable == *secp256k1fx.Input) ----
+// ---- auth (verify.Verifiable == *secp256k1fx.Input or *mldsafx.Input) ----
+//
+// A post-quantum auth sets authPQFlag on every signature index; a list with
+// the flag on only some indices reads back as a classical Input that names an
+// index no owner has, so it fails verification.
+
+const authPQFlag uint32 = 1 << 31
 
 func writeAuth(b *zap.Builder, auth verify.Verifiable) (off, count int, err error) {
-	in, ok := auth.(*secp256k1fx.Input)
-	if !ok {
-		return 0, 0, fmt.Errorf("unsupported auth %T (want *secp256k1fx.Input)", auth)
+	var idx []uint32
+	var flag uint32
+	switch in := auth.(type) {
+	case *secp256k1fx.Input:
+		idx = in.SigIndices
+	case *mldsafx.Input:
+		idx, flag = in.SigIndices, authPQFlag
+	default:
+		return 0, 0, fmt.Errorf("unsupported auth %T (want *secp256k1fx.Input or *mldsafx.Input)", auth)
 	}
-	if len(in.SigIndices) == 0 {
+	if len(idx) == 0 {
 		return 0, 0, nil
 	}
 	lb := b.StartList(sigStride)
-	for _, s := range in.SigIndices {
-		lb.AddUint32(s)
+	for _, s := range idx {
+		if s&authPQFlag != 0 {
+			return 0, 0, fmt.Errorf("signature index %d uses the post-quantum flag bit", s)
+		}
+		lb.AddUint32(s | flag)
 	}
 	off, count = lb.Finish()
 	return off, count, nil
@@ -58,26 +75,43 @@ func writeAuth(b *zap.Builder, auth verify.Verifiable) (off, count int, err erro
 
 func readAuth(obj zap.Object, ptrOff int) verify.Verifiable {
 	arr := obj.ListStride(ptrOff, sigStride)
-	return &secp256k1fx.Input{SigIndices: sliceSigs(arr, 0, uint32(arr.Len()))}
+	idx := sliceSigs(arr, 0, uint32(arr.Len()))
+	if !allPQAuth(idx) {
+		return &secp256k1fx.Input{SigIndices: idx}
+	}
+	for i := range idx {
+		idx[i] &^= authPQFlag
+	}
+	return &mldsafx.Input{SigIndices: idx}
 }
 
-// ---- owner (fx.Owner == *secp256k1fx.OutputOwners); header = threshold u32 +
-// locktime u64 + addr-list ptr (8B) = 20 bytes inline ----
-
-func writeOwner(b *zap.Builder, o fx.Owner) (threshold uint32, locktime uint64, addrOff, addrCount int, err error) {
-	oo, ok := o.(*secp256k1fx.OutputOwners)
-	if !ok {
-		return 0, 0, 0, 0, fmt.Errorf("unsupported owner %T (want *secp256k1fx.OutputOwners)", o)
+func allPQAuth(idx []uint32) bool {
+	for _, s := range idx {
+		if s&authPQFlag == 0 {
+			return false
+		}
 	}
-	if len(oo.Addrs) > 0 {
+	return len(idx) > 0
+}
+
+// ---- owner (fx.Owner == *secp256k1fx.OutputOwners or *mldsafx.Owners); header =
+// threshold u32 + locktime u64 + addr-list ptr (8B) = 20 bytes inline; the
+// threshold carries owner.PQFlag for a post-quantum owner ----
+
+func writeOwner(b *zap.Builder, o any) (threshold uint32, locktime uint64, addrOff, addrCount int, err error) {
+	threshold, locktime, cells, err := owner.Wire(o)
+	if err != nil {
+		return 0, 0, 0, 0, err
+	}
+	if len(cells) > 0 {
 		lb := b.StartList(addrStride)
-		for _, a := range oo.Addrs {
+		for _, a := range cells {
 			lb.AddBytes(a[:])
 		}
 		addrOff, _ = lb.Finish()
-		addrCount = len(oo.Addrs) // AddBytes counts bytes, not elements
+		addrCount = len(cells) // AddBytes counts bytes, not elements
 	}
-	return oo.Threshold, oo.Locktime, addrOff, addrCount, nil
+	return threshold, locktime, addrOff, addrCount, nil
 }
 
 func setOwner(ob zap.ObjectBuilder, thresholdOff, locktimeOff, addrPtrOff int, threshold uint32, locktime uint64, addrOff, addrCount int) {
@@ -88,11 +122,7 @@ func setOwner(ob zap.ObjectBuilder, thresholdOff, locktimeOff, addrPtrOff int, t
 
 func readOwner(obj zap.Object, thresholdOff, locktimeOff, addrPtrOff int) fx.Owner {
 	arr := obj.ListStride(addrPtrOff, addrStride)
-	return &secp256k1fx.OutputOwners{
-		Locktime:  obj.Uint64(locktimeOff),
-		Threshold: obj.Uint32(thresholdOff),
-		Addrs:     sliceAddrs(arr, 0, uint32(arr.Len())),
-	}
+	return owner.Parse(obj.Uint32(thresholdOff), obj.Uint64(locktimeOff), sliceAddrs(arr, 0, uint32(arr.Len())))
 }
 
 // standalone owner object: threshold u32 @0, locktime u64 @4, addr ptr 8B @12.
@@ -106,16 +136,12 @@ const (
 // MarshalOwner is the ONE canonical byte encoding of an owner — same layout as
 // the owner embedded in every tx, lifted to a standalone buffer. Used wherever
 // a stable owner identity is needed off the tx wire (e.g. lock-owner hash keys
-// in utxo verification, the L1-validator balance/deactivation owner blobs
-// stored in P-Chain state). Takes `any` to match the fx.Owned.Owners() surface
-// it serves. One encoding everywhere; no codec.
+// in utxo verification, the L1-validator balance/deactivation owner blobs and
+// the chain owner stored in P-Chain state). Takes `any` to match the
+// fx.Owned.Owners() surface it serves. One encoding everywhere; no codec.
 func MarshalOwner(o any) ([]byte, error) {
-	oo, ok := o.(*secp256k1fx.OutputOwners)
-	if !ok {
-		return nil, fmt.Errorf("unsupported owner %T (want *secp256k1fx.OutputOwners)", o)
-	}
 	b := zap.NewBuilder(zap.HeaderSize + 128)
-	threshold, locktime, addrOff, addrCount, err := writeOwner(b, oo)
+	threshold, locktime, addrOff, addrCount, err := writeOwner(b, o)
 	if err != nil {
 		return nil, err
 	}
@@ -126,19 +152,15 @@ func MarshalOwner(o any) ([]byte, error) {
 }
 
 // UnmarshalOwner is the exact inverse of MarshalOwner — it parses the canonical
-// standalone owner buffer back into *secp256k1fx.OutputOwners. Same layout, no
-// codec; the marshal/unmarshal pair is the one owner byte codec every consumer
-// (executor, service, state-owner blobs) shares.
-func UnmarshalOwner(b []byte) (*secp256k1fx.OutputOwners, error) {
+// standalone owner buffer back into the owner, classical or post-quantum. Same
+// layout, no codec; the marshal/unmarshal pair is the one owner byte codec
+// every consumer (executor, service, state-owner blobs) shares.
+func UnmarshalOwner(b []byte) (fx.Owner, error) {
 	msg, err := zap.Parse(b)
 	if err != nil {
 		return nil, err
 	}
-	oo, ok := readOwner(msg.Root(), ownerObjThreshold, ownerObjLocktime, ownerObjAddrPtr).(*secp256k1fx.OutputOwners)
-	if !ok {
-		return nil, fmt.Errorf("unexpected owner encoding")
-	}
-	return oo, nil
+	return readOwner(msg.Root(), ownerObjThreshold, ownerObjLocktime, ownerObjAddrPtr), nil
 }
 
 // ---- inline Validator (44B: NodeID20 + Start8 + End8 + Wght8) ----

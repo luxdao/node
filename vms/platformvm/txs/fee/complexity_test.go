@@ -12,6 +12,7 @@ import (
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/vms/components/gas"
 	"github.com/luxfi/node/vms/components/verify"
+	"github.com/luxfi/node/vms/mldsafx"
 	"github.com/luxfi/node/vms/platformvm/fx"
 	"github.com/luxfi/node/vms/platformvm/signer"
 	"github.com/luxfi/node/vms/platformvm/stakeable"
@@ -497,4 +498,24 @@ func TestSignerComplexity(t *testing.T) {
 			require.Equal(test.expected, actual)
 		})
 	}
+}
+
+// A post-quantum owner and auth are priced by the bytes they put on the wire
+// and the verification they cost, not as their classical namesakes.
+func TestPQOwnerAndAuthComplexity(t *testing.T) {
+	require := require.New(t)
+
+	two := &mldsafx.Owners{OutputOwners: mldsafx.OutputOwners{Level: mldsafx.SecLevelMLDSA65, Addrs: make([][]byte, 2)}}
+	got, err := OwnerComplexity(two)
+	require.NoError(err)
+	require.Equal(gas.Dimensions{gas.Bandwidth: 2*mldsafx.MLDSA65PubKeyLen + intrinsicSECP256k1FxOutputOwnersBandwidth}, got)
+
+	auth, err := AuthComplexity(&mldsafx.Input{SigIndices: make([]uint32, 2)})
+	require.NoError(err)
+	classical, err := AuthComplexity(&secp256k1fx.Input{SigIndices: make([]uint32, 2)})
+	require.NoError(err)
+	require.Equal(uint64(2*(wireIntLen+mldsafx.MLDSA65SigLen))+intrinsicSECP256k1FxInputBandwidth, auth[gas.Bandwidth])
+	require.Equal(uint64(2*intrinsicMLDSAVerifyCompute), auth[gas.Compute])
+	require.Greater(auth[gas.Bandwidth], classical[gas.Bandwidth])
+	require.Greater(auth[gas.Compute], classical[gas.Compute])
 }

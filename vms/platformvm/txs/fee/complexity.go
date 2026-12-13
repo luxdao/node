@@ -381,13 +381,17 @@ func inputComplexity(in *lux.TransferableInput) (gas.Dimensions, error) {
 // OwnerComplexity returns the complexity an owner adds to a transaction.
 // It does not include the typeID of the owner.
 func OwnerComplexity(ownerIntf fx.Owner) (gas.Dimensions, error) {
-	owner, ok := ownerIntf.(*secp256k1fx.OutputOwners)
-	if !ok {
+	var numAddresses, addressLen uint64
+	switch owner := ownerIntf.(type) {
+	case *secp256k1fx.OutputOwners:
+		numAddresses, addressLen = uint64(len(owner.Addrs)), ids.ShortIDLen
+	case *mldsafx.Owners:
+		numAddresses, addressLen = uint64(len(owner.Addrs)), mldsafx.MLDSA65PubKeyLen
+	default:
 		return gas.Dimensions{}, errUnsupportedOwner
 	}
 
-	numAddresses := uint64(len(owner.Addrs))
-	addressBandwidth, err := math.Mul(numAddresses, ids.ShortIDLen)
+	addressBandwidth, err := math.Mul(numAddresses, addressLen)
 	if err != nil {
 		return gas.Dimensions{}, err
 	}
@@ -407,13 +411,23 @@ func OwnerComplexity(ownerIntf fx.Owner) (gas.Dimensions, error) {
 // It does includes the complexity that the corresponding credential will add.
 // It does not include the typeID of the credential.
 func AuthComplexity(authIntf verify.Verifiable) (gas.Dimensions, error) {
-	auth, ok := authIntf.(*secp256k1fx.Input)
-	if !ok {
+	var (
+		numSignatures   uint64
+		perSigBandwidth = uint64(intrinsicSECP256k1FxSignatureBandwidth)
+		perSigCompute   = uint64(intrinsicSECP256k1FxSignatureCompute)
+	)
+	switch auth := authIntf.(type) {
+	case *secp256k1fx.Input:
+		numSignatures = uint64(len(auth.SigIndices))
+	case *mldsafx.Input:
+		numSignatures = uint64(len(auth.SigIndices))
+		perSigBandwidth = uint64(wireIntLen + mldsafx.MLDSA65SigLen)
+		perSigCompute = uint64(intrinsicMLDSAVerifyCompute)
+	default:
 		return gas.Dimensions{}, errUnsupportedAuth
 	}
 
-	numSignatures := uint64(len(auth.SigIndices))
-	signatureBandwidth, err := math.Mul(numSignatures, intrinsicSECP256k1FxSignatureBandwidth)
+	signatureBandwidth, err := math.Mul(numSignatures, perSigBandwidth)
 	if err != nil {
 		return gas.Dimensions{}, err
 	}
@@ -423,7 +437,7 @@ func AuthComplexity(authIntf verify.Verifiable) (gas.Dimensions, error) {
 		return gas.Dimensions{}, err
 	}
 
-	signatureCompute, err := math.Mul(numSignatures, intrinsicSECP256k1FxSignatureCompute)
+	signatureCompute, err := math.Mul(numSignatures, perSigCompute)
 	if err != nil {
 		return gas.Dimensions{}, err
 	}

@@ -25,6 +25,7 @@
 package mldsafx
 
 import (
+	"github.com/luxfi/node/vms/components/verify"
 	"github.com/luxfi/runtime"
 	utxomldsafx "github.com/luxfi/utxo/mldsafx"
 )
@@ -127,4 +128,11 @@ func Unwrap(out interface{}) (*TransferOutput, bool) {
 		return o, o != nil
 	}
 	return nil, false
+}
+
+// Owners is an ML-DSA owner usable wherever the platform names an owner: the
+// OutputOwners threshold semantics, carried as a value the owner fields accept.
+type Owners struct {
+	verify.IsNotState `serialize:"-" json:"-"`
+	OutputOwners
 }

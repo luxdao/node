@@ -32,6 +32,9 @@ func (e *standardTxExecutor) execute(utx txs.UnsignedTx) error {
 	); err != nil {
 		return err
 	}
+	if err := e.admitOwners(utx); err != nil {
+		return err
+	}
 	return utx.Visit(e)
 }
 

@@ -64,6 +64,7 @@ type harness struct {
 	backend *Backend
 	asset   ids.ID
 	chain   ids.ID
+	added   []*lux.UTXO // every UTXO a diff was asked to add
 }
 
 func newHarness(t *testing.T, g pqkey.Granted) *harness {
@@ -95,7 +96,7 @@ func (h *harness) diff(at time.Time, stakers []*state.Staker, keys map[ids.NodeI
 		return ids.EmptyNodeID, false
 	}).AnyTimes()
 	d.EXPECT().DeleteUTXO(gomock.Any()).AnyTimes()
-	d.EXPECT().AddUTXO(gomock.Any()).AnyTimes()
+	d.EXPECT().AddUTXO(gomock.Any()).Do(func(u *lux.UTXO) { h.added = append(h.added, u) }).AnyTimes()
 	return d
 }
 
@@ -191,7 +192,8 @@ func TestGateSunsetFollowsReadiness(t *testing.T) {
 	ready := h.diff(afterEnd, stakers, all)
 	require.ErrorIs(t, h.run(classical(), ready), pqgate.ErrClassicalSunset)
 	require.NoError(t, h.run(sweep(), ready), "a sweep to PQ owners always passes")
-	require.NoError(t, h.run(h.baseTx(h.classicalOut(), pqCred()), ready), "PQ credentials are never refused")
+	require.ErrorIs(t, h.run(h.baseTx(h.classicalOut(), pqCred()), ready), pqgate.ErrClassicalCreated, "a PQ credential may not create a classical output either")
+	require.NoError(t, h.run(h.baseTx(h.pqOut(), pqCred()), ready), "PQ credentials creating PQ outputs are never refused")
 
 	// the same state, an instant earlier: classical works again
 	before := h.diff(tSunset.Add(-time.Nanosecond), stakers, all)

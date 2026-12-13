@@ -12,7 +12,7 @@ import (
 	"github.com/luxfi/crypto/hash"
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"github.com/luxfi/node/vms/platformvm/owner"
 	"github.com/luxfi/vm/types"
 	"github.com/luxfi/zap"
 )
@@ -110,14 +110,8 @@ func (r *RegisterL1Validator) Verify() error {
 	}
 
 	err = verify.All(
-		&secp256k1fx.OutputOwners{
-			Threshold: r.RemainingBalanceOwner.Threshold,
-			Addrs:     r.RemainingBalanceOwner.Addresses,
-		},
-		&secp256k1fx.OutputOwners{
-			Threshold: r.DisableOwner.Threshold,
-			Addrs:     r.DisableOwner.Addresses,
-		},
+		owner.Parse(r.RemainingBalanceOwner.Threshold, 0, r.RemainingBalanceOwner.Addresses),
+		owner.Parse(r.DisableOwner.Threshold, 0, r.DisableOwner.Addresses),
 	)
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrInvalidOwner, err)

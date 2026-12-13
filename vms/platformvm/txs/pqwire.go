@@ -9,7 +9,7 @@ package txs
 //
 //	output entry @68, input entry @92: scheme (0 secp256k1, 1 ML-DSA-65)
 //
-// A PQ output's owner keys are packed in the shared owner array, pqKeyChunks
+// A PQ output's owner keys are packed in the shared owner array, owner.KeyCells
 // 20-byte cells per 1952-byte key. A PQ credential is carried in a second
 // credential buffer after the classical one, each entry naming the credential
 // slot it fills.
@@ -19,9 +19,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/ids"
 	"github.com/luxfi/node/vms/components/verify"
 	"github.com/luxfi/node/vms/mldsafx"
+	"github.com/luxfi/node/vms/platformvm/owner"
 	"github.com/luxfi/utxo/secp256k1fx"
 	"github.com/luxfi/zap"
 )
@@ -33,10 +33,6 @@ const (
 	outScheme = 68
 	inScheme  = 92
 
-	// pqKeyChunks is the number of 20-byte owner cells one ML-DSA-65 key
-	// occupies: ceil(1952/20), the last cell zero-padded.
-	pqKeyChunks = 98
-
 	pqSigLen = mldsafx.MLDSA65SigLen
 
 	pqEntry      = 12 // slot, sigStart, sigCount
@@ -47,7 +43,6 @@ const (
 
 var (
 	errPQScheme       = errors.New("txs: unknown owner or input scheme")
-	errPQStakeLock    = errors.New("txs: a post-quantum output or input cannot be stake-locked")
 	errPQOwnerShape   = errors.New("txs: post-quantum owner array is not a whole number of keys")
 	errPQCredSlot     = errors.New("txs: post-quantum credential slot is out of order or out of range")
 	errPQCredSigRange = errors.New("txs: post-quantum credential signature range is outside the signature array")
@@ -66,10 +61,7 @@ func checkEnvelope(msg *zap.Message) error {
 		switch e.Uint8(outScheme) {
 		case schemeSecp256k1:
 		case schemeMLDSA65:
-			if e.Uint64(outStakeLock) != 0 {
-				return fmt.Errorf("%w: output %d", errPQStakeLock, i)
-			}
-			if c := e.Uint32(outAddrCount); c%pqKeyChunks != 0 {
+			if c := e.Uint32(outAddrCount); c%owner.KeyCells != 0 {
 				return fmt.Errorf("%w: output %d has %d cells", errPQOwnerShape, i, c)
 			}
 			start, count := e.Uint32(outAddrStart), e.Uint32(outAddrCount)
@@ -86,45 +78,11 @@ func checkEnvelope(msg *zap.Message) error {
 		switch e.Uint8(inScheme) {
 		case schemeSecp256k1:
 		case schemeMLDSA65:
-			if e.Uint64(inStakeLock) != 0 {
-				return fmt.Errorf("%w: input %d", errPQStakeLock, i)
-			}
 		default:
 			return fmt.Errorf("%w: input %d scheme %d", errPQScheme, i, e.Uint8(inScheme))
 		}
 	}
 	return nil
-}
-
-// packPQKeys lays keys out as owner cells.
-func packPQKeys(keys [][]byte) ([]ids.ShortID, error) {
-	cells := make([]ids.ShortID, 0, len(keys)*pqKeyChunks)
-	for i, k := range keys {
-		if len(k) != mldsafx.MLDSA65PubKeyLen {
-			return nil, fmt.Errorf("owner key %d: %d bytes, want %d", i, len(k), mldsafx.MLDSA65PubKeyLen)
-		}
-		padded := make([]byte, pqKeyChunks*addrStride)
-		copy(padded, k)
-		for c := 0; c < pqKeyChunks; c++ {
-			var cell ids.ShortID
-			copy(cell[:], padded[c*addrStride:])
-			cells = append(cells, cell)
-		}
-	}
-	return cells, nil
-}
-
-// unpackPQKeys is the inverse of packPQKeys.
-func unpackPQKeys(cells []ids.ShortID) [][]byte {
-	keys := make([][]byte, 0, len(cells)/pqKeyChunks)
-	for i := 0; i+pqKeyChunks <= len(cells); i += pqKeyChunks {
-		buf := make([]byte, 0, pqKeyChunks*addrStride)
-		for _, c := range cells[i : i+pqKeyChunks] {
-			buf = append(buf, c[:]...)
-		}
-		keys = append(keys, buf[:mldsafx.MLDSA65PubKeyLen])
-	}
-	return keys
 }
 
 // pqCredCount is the number of PQ credentials in creds.

@@ -15,6 +15,8 @@ import (
 	"github.com/luxfi/math/set"
 	"github.com/luxfi/node/vms/components/gas"
 	"github.com/luxfi/node/vms/components/verify"
+	"github.com/luxfi/node/vms/platformvm/owner"
+	"github.com/luxfi/node/vms/platformvm/pqgate"
 	"github.com/luxfi/node/vms/platformvm/security"
 	"github.com/luxfi/node/vms/platformvm/signer"
 	"github.com/luxfi/node/vms/platformvm/state"
@@ -24,7 +26,6 @@ import (
 	"github.com/luxfi/node/vms/platformvm/warp/message"
 	"github.com/luxfi/node/vms/platformvm/warp/payload"
 	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
 	"github.com/luxfi/vm/chains/atomic"
 )
 
@@ -653,17 +654,11 @@ func registerOwnSet(
 		// Owner blobs are the native standalone-owner encoding (txs.MarshalOwner
 		// / txs.UnmarshalOwner) — the same bytes the P-Chain state DB stores; no
 		// codec. message.PChainOwner maps directly onto secp256k1fx.OutputOwners.
-		remainingBalanceOwner, err := txs.MarshalOwner(&secp256k1fx.OutputOwners{
-			Threshold: vdr.RemainingBalanceOwner.Threshold,
-			Addrs:     vdr.RemainingBalanceOwner.Addresses,
-		})
+		remainingBalanceOwner, err := txs.MarshalOwner(owner.Parse(vdr.RemainingBalanceOwner.Threshold, 0, vdr.RemainingBalanceOwner.Addresses))
 		if err != nil {
 			return err
 		}
-		deactivationOwner, err := txs.MarshalOwner(&secp256k1fx.OutputOwners{
-			Threshold: vdr.DeactivationOwner.Threshold,
-			Addrs:     vdr.DeactivationOwner.Addresses,
-		})
+		deactivationOwner, err := txs.MarshalOwner(owner.Parse(vdr.DeactivationOwner.Threshold, 0, vdr.DeactivationOwner.Addresses))
 		if err != nil {
 			return err
 		}
@@ -882,17 +877,11 @@ func (e *standardTxExecutor) RegisterL1ValidatorTx(tx *txs.RegisterL1ValidatorTx
 	if err != nil {
 		return err
 	}
-	remainingBalanceOwner, err := txs.MarshalOwner(&secp256k1fx.OutputOwners{
-		Threshold: msg.RemainingBalanceOwner.Threshold,
-		Addrs:     msg.RemainingBalanceOwner.Addresses,
-	})
+	remainingBalanceOwner, err := txs.MarshalOwner(owner.Parse(msg.RemainingBalanceOwner.Threshold, 0, msg.RemainingBalanceOwner.Addresses))
 	if err != nil {
 		return err
 	}
-	deactivationOwner, err := txs.MarshalOwner(&secp256k1fx.OutputOwners{
-		Threshold: msg.DisableOwner.Threshold,
-		Addrs:     msg.DisableOwner.Addresses,
-	})
+	deactivationOwner, err := txs.MarshalOwner(owner.Parse(msg.DisableOwner.Threshold, 0, msg.DisableOwner.Addresses))
 	if err != nil {
 		return err
 	}
@@ -1019,7 +1008,6 @@ func (e *standardTxExecutor) SetL1ValidatorWeightTx(tx *txs.SetL1ValidatorWeight
 			if err != nil {
 				return fmt.Errorf("%w: remaining balance owner is malformed", errStateCorruption)
 			}
-			remainingBalanceOwner := message.PChainOwner{Threshold: remOwner.Threshold, Addresses: remOwner.Addrs}
 
 			accruedFees := e.state.GetAccruedFees()
 			if l1Validator.EndAccumulatedFee <= accruedFees {
@@ -1028,25 +1016,9 @@ func (e *standardTxExecutor) SetL1ValidatorWeightTx(tx *txs.SetL1ValidatorWeight
 				// invalid UTXOs from being created (with 0 value).
 				return fmt.Errorf("%w: validator should have already been disabled", errStateCorruption)
 			}
-			remainingBalance := l1Validator.EndAccumulatedFee - accruedFees
-
-			utxo := &lux.UTXO{
-				UTXOID: lux.UTXOID{
-					TxID:        txID,
-					OutputIndex: uint32(len(tx.Outputs())),
-				},
-				Asset: lux.Asset{
-					ID: e.backend.Runtime.UTXOAssetID,
-				},
-				Out: &secp256k1fx.TransferOutput{
-					Amt: remainingBalance,
-					OutputOwners: secp256k1fx.OutputOwners{
-						Threshold: remainingBalanceOwner.Threshold,
-						Addrs:     remainingBalanceOwner.Addresses,
-					},
-				},
+			if err := e.refund(txID, uint32(len(tx.Outputs())), l1Validator.EndAccumulatedFee-accruedFees, remOwner); err != nil {
+				return err
 			}
-			e.state.AddUTXO(utxo)
 		}
 	}
 
@@ -1106,6 +1078,21 @@ func (e *standardTxExecutor) IncreaseL1ValidatorBalanceTx(tx *txs.IncreaseL1Vali
 		return err
 	}
 
+	// A balance added now is refunded to the remaining-balance owner, so after
+	// the sunset it may only be added to a validator whose owner is post-quantum.
+	remOwner, err := txs.UnmarshalOwner(l1Validator.RemainingBalanceOwner)
+	if err != nil {
+		return fmt.Errorf("%w: remaining balance owner is malformed", errStateCorruption)
+	}
+	if err := pqgate.AdmitCreated(
+		e.backend.Config.PQSchedule,
+		e.state.GetTimestamp(),
+		pqgate.Created{Owners: []any{remOwner}},
+		func() (bool, error) { return sunsetHeld(e.backend.Config, e.state) },
+	); err != nil {
+		return err
+	}
+
 	// If the validator is currently inactive, we are activating it.
 	if l1Validator.EndAccumulatedFee == 0 {
 		if gas.Gas(e.state.NumActiveL1Validators()) >= e.backend.Config.ValidatorFeeConfig.Capacity {
@@ -1150,17 +1137,8 @@ func (e *standardTxExecutor) DisableL1ValidatorTx(tx *txs.DisableL1ValidatorTx) 
 	if err != nil {
 		return err
 	}
-	disableOwner := message.PChainOwner{Threshold: disOwner.Threshold, Addresses: disOwner.Addrs}
 
-	baseTxCreds, err := verifyAuthorization(
-		e.backend.Fx,
-		e.tx,
-		&secp256k1fx.OutputOwners{
-			Threshold: disableOwner.Threshold,
-			Addrs:     disableOwner.Addresses,
-		},
-		tx.DisableAuth(),
-	)
+	baseTxCreds, err := verifyAuthorization(e.backend.Fx, e.tx, disOwner, tx.DisableAuth())
 	if err != nil {
 		return err
 	}
@@ -1200,7 +1178,6 @@ func (e *standardTxExecutor) DisableL1ValidatorTx(tx *txs.DisableL1ValidatorTx) 
 	if err != nil {
 		return err
 	}
-	remainingBalanceOwner := message.PChainOwner{Threshold: remOwner.Threshold, Addresses: remOwner.Addrs}
 
 	accruedFees := e.state.GetAccruedFees()
 	if l1Validator.EndAccumulatedFee <= accruedFees {
@@ -1209,25 +1186,9 @@ func (e *standardTxExecutor) DisableL1ValidatorTx(tx *txs.DisableL1ValidatorTx) 
 		// corruption.
 		return fmt.Errorf("%w: validator should have already been disabled", errStateCorruption)
 	}
-	remainingBalance := l1Validator.EndAccumulatedFee - accruedFees
-
-	utxo := &lux.UTXO{
-		UTXOID: lux.UTXOID{
-			TxID:        txID,
-			OutputIndex: uint32(len(tx.Outputs())),
-		},
-		Asset: lux.Asset{
-			ID: e.backend.Runtime.UTXOAssetID,
-		},
-		Out: &secp256k1fx.TransferOutput{
-			Amt: remainingBalance,
-			OutputOwners: secp256k1fx.OutputOwners{
-				Threshold: remainingBalanceOwner.Threshold,
-				Addrs:     remainingBalanceOwner.Addresses,
-			},
-		},
+	if err := e.refund(txID, uint32(len(tx.Outputs())), l1Validator.EndAccumulatedFee-accruedFees, remOwner); err != nil {
+		return err
 	}
-	e.state.AddUTXO(utxo)
 
 	// Disable the validator
 	l1Validator.EndAccumulatedFee = 0

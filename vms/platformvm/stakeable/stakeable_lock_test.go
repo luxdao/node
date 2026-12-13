@@ -10,6 +10,8 @@ import (
 	"github.com/luxfi/mock/gomock"
 	"github.com/stretchr/testify/require"
 
+	"github.com/luxfi/ids"
+	"github.com/luxfi/node/vms/mldsafx"
 	lux "github.com/luxfi/utxo"
 	luxmock "github.com/luxfi/utxo/luxmock"
 )
@@ -130,4 +132,27 @@ func TestLockInVerify(t *testing.T) {
 			require.Equal(t, tt.expectedErr, lockOut.Verify())
 		})
 	}
+}
+
+// A stake-locked PQ output survives the state round trip.
+func TestLockedPQOutputRoundTripsThroughState(t *testing.T) {
+	key := make([]byte, mldsafx.MLDSA65PubKeyLen)
+	key[0] = 7
+	in := &lux.UTXO{
+		UTXOID: lux.UTXOID{TxID: ids.GenerateTestID(), OutputIndex: 2},
+		Asset:  lux.Asset{ID: ids.GenerateTestID()},
+		Out: &LockOut{Locktime: 99, TransferableOut: &mldsafx.Out{TransferOutput: &mldsafx.TransferOutput{
+			Amt: 5, OutputOwners: mldsafx.OutputOwners{Level: mldsafx.SecLevelMLDSA65, Threshold: 1, Addrs: [][]byte{key}}}}},
+	}
+	b, err := in.WireBytes()
+	require.NoError(t, err)
+	got, err := lux.ParseUTXO(b)
+	require.NoError(t, err)
+	lo, ok := got.Out.(*LockOut)
+	require.True(t, ok)
+	require.Equal(t, uint64(99), lo.Locktime)
+	pq, ok := mldsafx.Unwrap(lo.TransferableOut)
+	require.True(t, ok)
+	require.Equal(t, uint64(5), pq.Amt)
+	require.Equal(t, [][]byte{key}, pq.Addrs)
 }

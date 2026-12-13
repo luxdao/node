@@ -10,13 +10,13 @@ import (
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/vms/components/verify"
 	"github.com/luxfi/node/vms/platformvm/fx"
+	"github.com/luxfi/node/vms/platformvm/owner"
 	"github.com/luxfi/node/vms/platformvm/security"
 	"github.com/luxfi/node/vms/platformvm/signer"
 	"github.com/luxfi/node/vms/platformvm/warp/message"
 	"github.com/luxfi/runtime"
 	"github.com/luxfi/util"
 	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
 	"github.com/luxfi/vm/types"
 	"github.com/luxfi/zap"
 )
@@ -83,8 +83,8 @@ func (v *NetworkValidator) Verify() error {
 	}
 	return verify.All(
 		&v.Signer,
-		&secp256k1fx.OutputOwners{Threshold: v.RemainingBalanceOwner.Threshold, Addrs: v.RemainingBalanceOwner.Addresses},
-		&secp256k1fx.OutputOwners{Threshold: v.DeactivationOwner.Threshold, Addrs: v.DeactivationOwner.Addresses},
+		owner.Parse(v.RemainingBalanceOwner.Threshold, 0, v.RemainingBalanceOwner.Addresses),
+		owner.Parse(v.DeactivationOwner.Threshold, 0, v.DeactivationOwner.Addresses),
 	)
 }
 

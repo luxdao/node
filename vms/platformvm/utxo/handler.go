@@ -502,6 +502,7 @@ func (h *handler) VerifySpendUTXOs(
 	// assetID -> locktime -> ownerID -> amount
 	lockedProduced := make(map[ids.ID]map[uint64]map[ids.ID]uint64)
 	lockedConsumed := make(map[ids.ID]map[uint64]map[ids.ID]uint64)
+	pqOwners := make(map[ids.ID]bool)
 
 	for index, input := range ins {
 		utxo := utxos[index] // The UTXO consumed by [input]
@@ -575,6 +576,9 @@ func (h *handler) VerifySpendUTXOs(
 			lockedConsumed[realAssetID] = lockedConsumedAsset
 		}
 		ownerID := hash.ComputeHash256Array(ownerBytes)
+		if isPQOwner(owner) {
+			pqOwners[ownerID] = true
+		}
 		owners, ok := lockedConsumedAsset[locktime]
 		if !ok {
 			owners = make(map[ids.ID]uint64)
@@ -624,6 +628,9 @@ func (h *handler) VerifySpendUTXOs(
 			lockedProduced[assetID] = lockedProducedAsset
 		}
 		ownerID := hash.ComputeHash256Array(ownerBytes)
+		if isPQOwner(owner) {
+			pqOwners[ownerID] = true
+		}
 		owners, ok := lockedProducedAsset[locktime]
 		if !ok {
 			owners = make(map[ids.ID]uint64)
@@ -636,31 +643,8 @@ func (h *handler) VerifySpendUTXOs(
 		owners[ownerID] = newAmount
 	}
 
-	// Make sure that for each assetID and locktime, tokens produced <= tokens consumed
-	for assetID, producedAssetAmounts := range lockedProduced {
-		lockedConsumedAsset := lockedConsumed[assetID]
-		for locktime, producedAmounts := range producedAssetAmounts {
-			consumedAmounts := lockedConsumedAsset[locktime]
-			for ownerID, producedAmount := range producedAmounts {
-				consumedAmount := consumedAmounts[ownerID]
-
-				if producedAmount > consumedAmount {
-					increase := producedAmount - consumedAmount
-					unlockedConsumedAsset := unlockedConsumed[assetID]
-					if increase > unlockedConsumedAsset {
-						return fmt.Errorf(
-							"%w: %s needs %d more %s for locktime %d",
-							ErrInsufficientLockedFunds,
-							ownerID,
-							increase-unlockedConsumedAsset,
-							assetID,
-							locktime,
-						)
-					}
-					unlockedConsumed[assetID] = unlockedConsumedAsset - increase
-				}
-			}
-		}
+	if err := settleLocked(lockedProduced, lockedConsumed, unlockedConsumed, pqOwners); err != nil {
+		return err
 	}
 
 	for assetID, unlockedProducedAsset := range unlockedProduced {

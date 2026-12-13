@@ -136,9 +136,9 @@ func wrapOutput(b []byte, tk wire.TypeKind, sk wire.ShapeKind) (verify.State, er
 		}
 	case wire.TypeKindMLDSA:
 		switch sk {
-		case wire.ShapeKindTransferOutput:
+		case wire.ShapeKindPQTransferOutput:
 			return mldsafx.WrapTransferOutput(b)
-		case wire.ShapeKindMintOutput:
+		case wire.ShapeKindPQMintOutput:
 			return mldsafx.WrapMintOutput(b)
 		}
 	case wire.TypeKindSLHDSA:

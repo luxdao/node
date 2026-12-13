@@ -8,8 +8,10 @@ import (
 	"fmt"
 
 	luxcomp "github.com/luxfi/node/vms/components/lux"
+	"github.com/luxfi/node/vms/mldsafx"
 	"github.com/luxfi/runtime"
 	lux "github.com/luxfi/utxo"
+	utxomldsafx "github.com/luxfi/utxo/mldsafx"
 	"github.com/luxfi/utxo/wire"
 	"github.com/luxfi/vm/components/verify"
 )
@@ -44,6 +46,9 @@ func init() {
 			return nil, fmt.Errorf("inner output dispatch: %w", err)
 		}
 		inner, ok := innerState.(lux.TransferableOut)
+		if pq, isPQ := innerState.(*utxomldsafx.TransferOutput); isPQ {
+			inner, ok = &mldsafx.Out{TransferOutput: pq}, true
+		}
 		if !ok {
 			return nil, fmt.Errorf("inner state is %T, not lux.TransferableOut — LockOut envelope corrupted", innerState)
 		}

@@ -16,14 +16,13 @@ package state
 // a cached value never aliases the transient DB read.
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/luxfi/ids"
 	"github.com/luxfi/node/vms/components/gas"
 	"github.com/luxfi/node/vms/platformvm/fx"
 	"github.com/luxfi/node/vms/platformvm/status"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"github.com/luxfi/node/vms/platformvm/txs"
 	"github.com/luxfi/zap"
 )
 
@@ -49,79 +48,16 @@ func stCopyBytes(v []byte) []byte {
 	return append([]byte(nil), v...)
 }
 
-// ---- OutputOwners (fx.Owner == *secp256k1fx.OutputOwners) ----
-//
-// object (size 20): threshold u32 @0, locktime u64 @4, addr-list ptr @12.
-// addr list: 20-byte-stride ids.ShortID entries.
-
-const (
-	ownThreshold = 0
-	ownLocktime  = 4
-	ownAddrs     = 12
-	ownSize      = 20
-)
+// ---- chain owner: the one standalone owner encoding, classical or ML-DSA ----
 
 func marshalOwner(o fx.Owner) ([]byte, error) {
-	oo, err := asOutputOwners(o)
-	if err != nil {
-		return nil, err
+	if w, ok := o.(*fx.OutputOwnersWrapper); ok {
+		return txs.MarshalOwner(w.OutputOwners)
 	}
-	b := zap.NewBuilder(zap.HeaderSize + ownSize + len(oo.Addrs)*stAddrStride)
-
-	var addrOff, addrCount int
-	if len(oo.Addrs) > 0 {
-		lb := b.StartList(stAddrStride)
-		for i := range oo.Addrs {
-			lb.AddBytes(oo.Addrs[i][:])
-		}
-		// AddBytes counts bytes, not elements — use the real element count.
-		addrOff, _ = lb.Finish()
-		addrCount = len(oo.Addrs)
-	}
-
-	ob := b.StartObject(ownSize)
-	ob.SetUint32(ownThreshold, oo.Threshold)
-	ob.SetUint64(ownLocktime, oo.Locktime)
-	ob.SetList(ownAddrs, addrOff, addrCount)
-	ob.FinishAsRoot()
-	return b.Finish(), nil
+	return txs.MarshalOwner(o)
 }
 
-func parseOwner(b []byte) (fx.Owner, error) {
-	msg, err := zap.Parse(b)
-	if err != nil {
-		return nil, err
-	}
-	obj := msg.Root()
-	arr := obj.ListStride(ownAddrs, stAddrStride)
-	n := arr.Len()
-	var addrs []ids.ShortID
-	if n > 0 {
-		addrs = make([]ids.ShortID, n)
-		for i := 0; i < n; i++ {
-			e := arr.Object(i, stAddrStride)
-			for j := 0; j < stAddrStride; j++ {
-				addrs[i][j] = e.Uint8(j)
-			}
-		}
-	}
-	return &secp256k1fx.OutputOwners{
-		Locktime:  obj.Uint64(ownLocktime),
-		Threshold: obj.Uint32(ownThreshold),
-		Addrs:     addrs,
-	}, nil
-}
-
-func asOutputOwners(o fx.Owner) (*secp256k1fx.OutputOwners, error) {
-	switch oo := o.(type) {
-	case *secp256k1fx.OutputOwners:
-		return oo, nil
-	case *fx.OutputOwnersWrapper:
-		return oo.OutputOwners, nil
-	default:
-		return nil, fmt.Errorf("state: unsupported owner %T (want *secp256k1fx.OutputOwners)", o)
-	}
-}
+func parseOwner(b []byte) (fx.Owner, error) { return txs.UnmarshalOwner(b) }
 
 // ---- L1Validator (LP-77 validator VALUE; ValidationID is the DB key, not
 // serialized). Fixed object; the three owner/key blobs are opaque []byte. ----

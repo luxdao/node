@@ -159,11 +159,33 @@ func TestWrongLevelCredentialRefused(t *testing.T) {
 	require.ErrorIs(t, err, errPQCredLevel)
 }
 
-func TestStakeLockedPQOutputRefused(t *testing.T) {
+func TestStakeLockedPQOutputAndInputRoundTrip(t *testing.T) {
+	require := require.New(t)
+	asset := ids.GenerateTestID()
 	pq := &mldsafx.Out{TransferOutput: &mldsafx.TransferOutput{
-		Amt: 1, OutputOwners: mldsafx.OutputOwners{Level: mldsafx.SecLevelMLDSA65, Threshold: 1, Addrs: [][]byte{pqKey(t)}}}}
-	_, _, _, _, _, _, _, err := explodeOutput(&lux.TransferableOutput{Out: &stakeable.LockOut{Locktime: 5, TransferableOut: pq}})
-	require.ErrorIs(t, err, errPQStakeLock)
+		Amt: 4, OutputOwners: mldsafx.OutputOwners{Level: mldsafx.SecLevelMLDSA65, Threshold: 1, Addrs: [][]byte{pqKey(t)}}}}
+	base := &lux.BaseTx{
+		NetworkID:    1337,
+		BlockchainID: ids.GenerateTestID(),
+		Outs:         []*lux.TransferableOutput{{Asset: lux.Asset{ID: asset}, Out: &stakeable.LockOut{Locktime: 5, TransferableOut: pq}}},
+		Ins: []*lux.TransferableInput{{UTXOID: lux.UTXOID{TxID: ids.GenerateTestID()}, Asset: lux.Asset{ID: asset},
+			In: &stakeable.LockIn{Locktime: 5, TransferableIn: &mldsafx.TransferInput{Amt: 4, Input: mldsafx.Input{SigIndices: []uint32{0}}}}}},
+	}
+	u, err := NewBaseTx(base)
+	require.NoError(err)
+	got := roundTrip(t, u).(*BaseTx)
+
+	lo, ok := got.Outputs()[0].Out.(*stakeable.LockOut)
+	require.True(ok)
+	require.Equal(uint64(5), lo.Locktime)
+	inner, ok := mldsafx.Unwrap(lo.TransferableOut)
+	require.True(ok)
+	require.Equal(pq.Addrs, inner.Addrs)
+
+	li, ok := got.Inputs()[0].In.(*stakeable.LockIn)
+	require.True(ok)
+	require.Equal(uint64(5), li.Locktime)
+	require.IsType(&mldsafx.TransferInput{}, li.TransferableIn)
 }
 
 // A scheme byte that names no scheme is refused when the tx is parsed, so the

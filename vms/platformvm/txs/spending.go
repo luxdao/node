@@ -28,6 +28,7 @@ import (
 	"github.com/luxfi/ids"
 	"github.com/luxfi/math/set"
 	"github.com/luxfi/node/vms/mldsafx"
+	"github.com/luxfi/node/vms/platformvm/owner"
 	"github.com/luxfi/node/vms/platformvm/stakeable"
 	"github.com/luxfi/runtime"
 	lux "github.com/luxfi/utxo"
@@ -267,7 +268,7 @@ func readOutputs(obj zap.Object, listOff, addrOff int) []*lux.TransferableOutput
 		e := list.Object(i, outStride)
 		cells := sliceAddrs(addrs, e.Uint32(outAddrStart), e.Uint32(outAddrCount))
 		if e.Uint8(outScheme) == schemeMLDSA65 {
-			outs[i] = assemblePQOutput(readID(e, outAssetID), e.Uint64(outAmount), e.Uint32(outThreshold), e.Uint64(outOwnerLock), unpackPQKeys(cells))
+			outs[i] = assemblePQOutput(readID(e, outAssetID), e.Uint64(outStakeLock), e.Uint64(outAmount), e.Uint32(outThreshold), e.Uint64(outOwnerLock), owner.UnpackKeys(cells))
 			continue
 		}
 		outs[i] = assembleOutput(
@@ -293,7 +294,7 @@ func readInputs(obj zap.Object, listOff, sigOff int) []*lux.TransferableInput {
 	for i := 0; i < n; i++ {
 		e := list.Object(i, inStride)
 		if e.Uint8(inScheme) == schemeMLDSA65 {
-			ins[i] = assemblePQInput(readID(e, inTxID), e.Uint32(inOutputIndex), readID(e, inAssetID), e.Uint64(inAmount), sliceSigs(sigs, e.Uint32(inSigStart), e.Uint32(inSigCount)))
+			ins[i] = assemblePQInput(readID(e, inTxID), e.Uint32(inOutputIndex), readID(e, inAssetID), e.Uint64(inStakeLock), e.Uint64(inAmount), sliceSigs(sigs, e.Uint32(inSigStart), e.Uint32(inSigCount)))
 			continue
 		}
 		ins[i] = assembleInput(
@@ -317,14 +318,11 @@ func explodeOutput(o *lux.TransferableOutput) (asset ids.ID, amt uint64, thresho
 		inner = lo.TransferableOut
 	}
 	if pq, ok := mldsafx.Unwrap(inner); ok {
-		if stakeLock != 0 {
-			return asset, 0, 0, 0, nil, 0, 0, errPQStakeLock
-		}
 		if pq.Level != mldsafx.SecLevelMLDSA65 {
 			return asset, 0, 0, 0, nil, 0, 0, errPQCredLevel
 		}
-		cells, err := packPQKeys(pq.Addrs)
-		return o.Asset.ID, pq.Amt, pq.Threshold, pq.Locktime, cells, 0, schemeMLDSA65, err
+		cells, err := owner.PackKeys(pq.Addrs)
+		return o.Asset.ID, pq.Amt, pq.Threshold, pq.Locktime, cells, stakeLock, schemeMLDSA65, err
 	}
 	to, ok := inner.(*secp256k1fx.TransferOutput)
 	if !ok {
@@ -333,14 +331,15 @@ func explodeOutput(o *lux.TransferableOutput) (asset ids.ID, amt uint64, thresho
 	return o.Asset.ID, to.Amt, to.Threshold, to.Locktime, to.Addrs, stakeLock, schemeSecp256k1, nil
 }
 
-func assemblePQOutput(asset ids.ID, amt uint64, threshold uint32, ownerLock uint64, keys [][]byte) *lux.TransferableOutput {
-	return &lux.TransferableOutput{
-		Asset: lux.Asset{ID: asset},
-		Out: &mldsafx.Out{TransferOutput: &mldsafx.TransferOutput{
-			Amt:          amt,
-			OutputOwners: mldsafx.OutputOwners{Level: mldsafx.SecLevelMLDSA65, Locktime: ownerLock, Threshold: threshold, Addrs: keys},
-		}},
+func assemblePQOutput(asset ids.ID, stakeLock, amt uint64, threshold uint32, ownerLock uint64, keys [][]byte) *lux.TransferableOutput {
+	var out lux.TransferableOut = &mldsafx.Out{TransferOutput: &mldsafx.TransferOutput{
+		Amt:          amt,
+		OutputOwners: mldsafx.OutputOwners{Level: mldsafx.SecLevelMLDSA65, Locktime: ownerLock, Threshold: threshold, Addrs: keys},
+	}}
+	if stakeLock != 0 {
+		out = &stakeable.LockOut{Locktime: stakeLock, TransferableOut: out}
 	}
+	return &lux.TransferableOutput{Asset: lux.Asset{ID: asset}, Out: out}
 }
 
 func assembleOutput(asset ids.ID, stakeLock, amt uint64, threshold uint32, ownerLock uint64, addrs []ids.ShortID) *lux.TransferableOutput {
@@ -362,10 +361,7 @@ func explodeInput(in *lux.TransferableInput) (txID ids.ID, outIdx uint32, asset 
 		inner = li.TransferableIn
 	}
 	if pq, ok := inner.(*mldsafx.TransferInput); ok {
-		if stakeLock != 0 {
-			return txID, 0, asset, 0, nil, 0, 0, errPQStakeLock
-		}
-		return in.UTXOID.TxID, in.UTXOID.OutputIndex, in.Asset.ID, pq.Amt, pq.SigIndices, 0, schemeMLDSA65, nil
+		return in.UTXOID.TxID, in.UTXOID.OutputIndex, in.Asset.ID, pq.Amt, pq.SigIndices, stakeLock, schemeMLDSA65, nil
 	}
 	ti, ok := inner.(*secp256k1fx.TransferInput)
 	if !ok {
@@ -374,11 +370,15 @@ func explodeInput(in *lux.TransferableInput) (txID ids.ID, outIdx uint32, asset 
 	return in.UTXOID.TxID, in.UTXOID.OutputIndex, in.Asset.ID, ti.Amt, ti.SigIndices, stakeLock, schemeSecp256k1, nil
 }
 
-func assemblePQInput(txID ids.ID, outIdx uint32, asset ids.ID, amt uint64, sigIdx []uint32) *lux.TransferableInput {
+func assemblePQInput(txID ids.ID, outIdx uint32, asset ids.ID, stakeLock, amt uint64, sigIdx []uint32) *lux.TransferableInput {
+	var in lux.TransferableIn = &mldsafx.TransferInput{Amt: amt, Input: mldsafx.Input{SigIndices: sigIdx}}
+	if stakeLock != 0 {
+		in = &stakeable.LockIn{Locktime: stakeLock, TransferableIn: in}
+	}
 	return &lux.TransferableInput{
 		UTXOID: lux.UTXOID{TxID: txID, OutputIndex: outIdx},
 		Asset:  lux.Asset{ID: asset},
-		In:     &mldsafx.TransferInput{Amt: amt, Input: mldsafx.Input{SigIndices: sigIdx}},
+		In:     in,
 	}
 }
 

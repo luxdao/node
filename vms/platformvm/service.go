@@ -26,6 +26,7 @@ import (
 	"github.com/luxfi/node/cache/lru"
 	"github.com/luxfi/node/vms/components/gas"
 	"github.com/luxfi/node/vms/platformvm/fx"
+	"github.com/luxfi/node/vms/platformvm/owner"
 	"github.com/luxfi/node/vms/platformvm/reward"
 	"github.com/luxfi/node/vms/platformvm/signer"
 	"github.com/luxfi/node/vms/platformvm/stakeable"
@@ -33,7 +34,6 @@ import (
 	"github.com/luxfi/node/vms/platformvm/status"
 	"github.com/luxfi/node/vms/platformvm/txs"
 	"github.com/luxfi/node/vms/platformvm/validators/fee"
-	"github.com/luxfi/node/vms/platformvm/warp/message"
 	lux "github.com/luxfi/utxo"
 	"github.com/luxfi/utxo/secp256k1fx"
 	validators "github.com/luxfi/validators"
@@ -414,12 +414,12 @@ func (s *Service) getNet(ctx context.Context, args *GetNetArgs) (*GetNetResponse
 	if err != nil {
 		return nil, err
 	}
-	owner, ok := netOwner.(*secp256k1fx.OutputOwners)
+	view, ok := owner.View(netOwner)
 	if !ok {
-		return nil, fmt.Errorf("expected *secp256k1fx.OutputOwners but got %T", netOwner)
+		return nil, fmt.Errorf("unsupported chain owner %T", netOwner)
 	}
-	controlAddrs := make([]string, len(owner.Addrs))
-	for i, controlKeyID := range owner.Addrs {
+	controlAddrs := make([]string, len(view.Addrs))
+	for i, controlKeyID := range view.Addrs {
 		addr, err := s.addrManager.FormatLocalAddress(controlKeyID)
 		if err != nil {
 			return nil, fmt.Errorf("problem formatting address: %w", err)
@@ -428,8 +428,8 @@ func (s *Service) getNet(ctx context.Context, args *GetNetArgs) (*GetNetResponse
 	}
 
 	response.ControlKeys = controlAddrs
-	response.Threshold = json.Uint32(owner.Threshold)
-	response.Locktime = json.Uint64(owner.Locktime)
+	response.Threshold = json.Uint32(view.Threshold)
+	response.Locktime = json.Uint64(view.Locktime)
 
 	switch netTransformationTx, err := s.vm.state.GetNetTransformation(args.ChainID); err {
 	case nil:
@@ -523,13 +523,13 @@ func (s *Service) getNets(ctx context.Context, args *GetNetsArgs) (*GetNetsRespo
 				return nil, err
 			}
 
-			owner, ok := netOwner.(*secp256k1fx.OutputOwners)
+			view, ok := owner.View(netOwner)
 			if !ok {
-				return nil, fmt.Errorf("expected *secp256k1fx.OutputOwners but got %T", netOwner)
+				return nil, fmt.Errorf("unsupported chain owner %T", netOwner)
 			}
 
-			controlAddrs := make([]string, len(owner.Addrs))
-			for i, controlKeyID := range owner.Addrs {
+			controlAddrs := make([]string, len(view.Addrs))
+			for i, controlKeyID := range view.Addrs {
 				addr, err := s.addrManager.FormatLocalAddress(controlKeyID)
 				if err != nil {
 					return nil, fmt.Errorf("problem formatting address: %w", err)
@@ -539,7 +539,7 @@ func (s *Service) getNets(ctx context.Context, args *GetNetsArgs) (*GetNetsRespo
 			response.Nets[i] = APINet{
 				ID:          netID,
 				ControlKeys: controlAddrs,
-				Threshold:   json.Uint32(owner.Threshold),
+				Threshold:   json.Uint32(view.Threshold),
 			}
 		}
 		// Include primary network
@@ -586,13 +586,13 @@ func (s *Service) getNets(ctx context.Context, args *GetNetsArgs) (*GetNetsRespo
 			return nil, err
 		}
 
-		owner, ok := netOwner.(*secp256k1fx.OutputOwners)
+		view, ok := owner.View(netOwner)
 		if !ok {
-			return nil, fmt.Errorf("expected *secp256k1fx.OutputOwners but got %T", netOwner)
+			return nil, fmt.Errorf("unsupported chain owner %T", netOwner)
 		}
 
-		controlAddrs := make([]string, len(owner.Addrs))
-		for i, controlKeyID := range owner.Addrs {
+		controlAddrs := make([]string, len(view.Addrs))
+		for i, controlKeyID := range view.Addrs {
 			addr, err := s.addrManager.FormatLocalAddress(controlKeyID)
 			if err != nil {
 				return nil, fmt.Errorf("problem formatting address: %w", err)
@@ -603,7 +603,7 @@ func (s *Service) getNets(ctx context.Context, args *GetNetsArgs) (*GetNetsRespo
 		response.Nets = append(response.Nets, APINet{
 			ID:          netID,
 			ControlKeys: controlAddrs,
-			Threshold:   json.Uint32(owner.Threshold),
+			Threshold:   json.Uint32(view.Threshold),
 		})
 	}
 	return response, nil
@@ -943,14 +943,14 @@ func (s *Service) getPrimaryOrNetValidators(netID ids.ID, nodeIDs set.Set[ids.No
 				validationRewardOwner *platformapitypes.Owner
 				delegationRewardOwner *platformapitypes.Owner
 			)
-			validationOwner, ok := attr.validationRewardsOwner.(*secp256k1fx.OutputOwners)
+			validationOwner, ok := owner.View(attr.validationRewardsOwner)
 			if ok {
 				validationRewardOwner, err = s.getAPIOwner(validationOwner)
 				if err != nil {
 					return nil, err
 				}
 			}
-			delegationOwner, ok := attr.delegationRewardsOwner.(*secp256k1fx.OutputOwners)
+			delegationOwner, ok := owner.View(attr.delegationRewardsOwner)
 			if ok {
 				delegationRewardOwner, err = s.getAPIOwner(delegationOwner)
 				if err != nil {
@@ -980,9 +980,9 @@ func (s *Service) getPrimaryOrNetValidators(netID ids.ID, nodeIDs set.Set[ids.No
 				if err != nil {
 					return nil, err
 				}
-				owner, ok := attr.rewardsOwner.(*secp256k1fx.OutputOwners)
+				view, ok := owner.View(attr.rewardsOwner)
 				if ok {
-					rewardOwner, err = s.getAPIOwner(owner)
+					rewardOwner, err = s.getAPIOwner(view)
 					if err != nil {
 						return nil, err
 					}
@@ -1084,11 +1084,8 @@ func (s *Service) convertL1ValidatorToAPI(vdr state.L1Validator) (platformapityp
 	if err != nil {
 		return platformapitypes.APIL1Validator{}, fmt.Errorf("failed unmarshalling remaining balance owner: %w", err)
 	}
-	remainingBalanceOwner := message.PChainOwner{Threshold: remBalOwner.Threshold, Addresses: remBalOwner.Addrs}
-	remainingBalanceAPIOwner, err := s.getAPIOwner(&secp256k1fx.OutputOwners{
-		Threshold: remainingBalanceOwner.Threshold,
-		Addrs:     remainingBalanceOwner.Addresses,
-	})
+	remainingBalanceView, _ := owner.View(remBalOwner)
+	remainingBalanceAPIOwner, err := s.getAPIOwner(remainingBalanceView)
 	if err != nil {
 		return platformapitypes.APIL1Validator{}, fmt.Errorf("failed formatting remaining balance owner: %w", err)
 	}
@@ -1097,11 +1094,8 @@ func (s *Service) convertL1ValidatorToAPI(vdr state.L1Validator) (platformapityp
 	if err != nil {
 		return platformapitypes.APIL1Validator{}, fmt.Errorf("failed unmarshalling deactivation owner: %w", err)
 	}
-	deactivationOwner := message.PChainOwner{Threshold: deacOwner.Threshold, Addresses: deacOwner.Addrs}
-	deactivationAPIOwner, err := s.getAPIOwner(&secp256k1fx.OutputOwners{
-		Threshold: deactivationOwner.Threshold,
-		Addrs:     deactivationOwner.Addresses,
-	})
+	deactivationView, _ := owner.View(deacOwner)
+	deactivationAPIOwner, err := s.getAPIOwner(deactivationView)
 	if err != nil {
 		return platformapitypes.APIL1Validator{}, fmt.Errorf("failed formatting deactivation owner: %w", err)
 	}
@@ -2254,13 +2248,13 @@ func (s *Service) getValidatorFeeState(ctx context.Context, _ *struct{}) (*GetVa
 	return reply, nil
 }
 
-func (s *Service) getAPIOwner(owner *secp256k1fx.OutputOwners) (*platformapitypes.Owner, error) {
+func (s *Service) getAPIOwner(o *secp256k1fx.OutputOwners) (*platformapitypes.Owner, error) {
 	apiOwner := &platformapitypes.Owner{
-		Locktime:  json.Uint64(owner.Locktime),
-		Threshold: json.Uint32(owner.Threshold),
-		Addresses: make([]string, 0, len(owner.Addrs)),
+		Locktime:  json.Uint64(o.Locktime),
+		Threshold: json.Uint32(o.Threshold),
+		Addresses: make([]string, 0, len(o.Addrs)),
 	}
-	for _, addr := range owner.Addrs {
+	for _, addr := range o.Addrs {
 		addrStr, err := s.addrManager.FormatLocalAddress(addr)
 		if err != nil {
 			return nil, err
