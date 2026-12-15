@@ -1,0 +1,521 @@
+{
+  "schema_version": "1.0.0",
+  "lp_contract": "LP-10600",
+  "lp_rules": {
+    "skipped_is_fail": true,
+    "min_running_implementations": 2,
+    "recorded_expected_counts_toward_quorum": false,
+    "recording_disagreement_fails": true,
+    "silence_is_fail": true
+  },
+  "dimensions": {
+    "clients": ["go", "rust", "cpp"],
+    "networks": ["lux", "hanzo", "zoo"],
+    "environments": ["mainnet", "testnet", "devnet"]
+  },
+  "required_gates": [
+    "consensus_corpus",
+    "chains_7_differential",
+    "precompiles_differential",
+    "pq_handshake_v2_wire",
+    "mixed_quorum_interop",
+    "hip1482_ha_isolation"
+  ],
+  "targets": [
+    {
+      "id": "go-lux-mainnet",
+      "client": "go",
+      "network": "lux",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 96369,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "precompiles_differential: cross-client disagreements vs rust/cpp (e.g. XWing precompile)",
+        "mixed_quorum_interop: rust/cpp main validator daemons not yet converged on mTLS 1.3 + PQHandshake V2 + node/zap/p2p"
+      ]
+    },
+    {
+      "id": "go-lux-testnet",
+      "client": "go",
+      "network": "lux",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 96368,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "precompiles_differential: cross-client disagreements vs rust/cpp",
+        "mixed_quorum_interop: awaiting rust/cpp daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-lux-devnet",
+      "client": "go",
+      "network": "lux",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 96367,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "precompiles_differential: cross-client disagreements vs rust/cpp",
+        "mixed_quorum_interop: cpp lux-join still maps network_id 3 to Permissive instead of StrictPQ"
+      ]
+    },
+    {
+      "id": "go-hanzo-mainnet",
+      "client": "go",
+      "network": "hanzo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 36963,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "precompiles_differential: cross-client disagreements vs rust/cpp",
+        "mixed_quorum_interop: awaiting rust/cpp daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-hanzo-testnet",
+      "client": "go",
+      "network": "hanzo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 36962,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "precompiles_differential: cross-client disagreements vs rust/cpp",
+        "mixed_quorum_interop: awaiting rust/cpp daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-hanzo-devnet",
+      "client": "go",
+      "network": "hanzo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 36964,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "precompiles_differential: cross-client disagreements vs rust/cpp",
+        "mixed_quorum_interop: awaiting rust/cpp daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-zoo-mainnet",
+      "client": "go",
+      "network": "zoo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 200200,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "precompiles_differential: cross-client disagreements vs rust/cpp",
+        "mixed_quorum_interop: awaiting rust/cpp daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-zoo-testnet",
+      "client": "go",
+      "network": "zoo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 200201,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "precompiles_differential: cross-client disagreements vs rust/cpp",
+        "mixed_quorum_interop: awaiting rust/cpp daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-zoo-devnet",
+      "client": "go",
+      "network": "zoo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 200202,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "precompiles_differential: cross-client disagreements vs rust/cpp",
+        "mixed_quorum_interop: awaiting rust/cpp daemon wire convergence"
+      ]
+    },
+    {
+      "id": "rust-lux-mainnet",
+      "client": "rust",
+      "network": "lux",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 96369,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node (lux-rs/chains)",
+        "precompiles_differential: 16 field disagreements vs go",
+        "pq_handshake_v2_wire: lux-rs/node pq.rs still implements V1 (0x01, 2-msg, no TLS EKM); luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: lux-rs/node mesh.rs runs plain TCP ZAP-plugin frames (BLOCK=59, VOTE=62) instead of mTLS 1.3 + node/zap/p2p"
+      ]
+    },
+    {
+      "id": "rust-lux-testnet",
+      "client": "rust",
+      "network": "lux",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 96368,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node (lux-rs/chains)",
+        "precompiles_differential: 16 field disagreements vs go",
+        "pq_handshake_v2_wire: pq.rs V1 only; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: mesh.rs uses plain TCP BLOCK=59/VOTE=62"
+      ]
+    },
+    {
+      "id": "rust-lux-devnet",
+      "client": "rust",
+      "network": "lux",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 96367,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 16 field disagreements vs go",
+        "pq_handshake_v2_wire: pq.rs V1 only; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: mesh.rs uses plain TCP BLOCK=59/VOTE=62"
+      ]
+    },
+    {
+      "id": "rust-hanzo-mainnet",
+      "client": "rust",
+      "network": "hanzo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 36963,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 16 field disagreements vs go",
+        "pq_handshake_v2_wire: pq.rs V1 only; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: mesh.rs uses plain TCP BLOCK=59/VOTE=62"
+      ]
+    },
+    {
+      "id": "rust-hanzo-testnet",
+      "client": "rust",
+      "network": "hanzo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 36962,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 16 field disagreements vs go",
+        "pq_handshake_v2_wire: pq.rs V1 only; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: mesh.rs uses plain TCP BLOCK=59/VOTE=62"
+      ]
+    },
+    {
+      "id": "rust-hanzo-devnet",
+      "client": "rust",
+      "network": "hanzo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 36964,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 16 field disagreements vs go",
+        "pq_handshake_v2_wire: pq.rs V1 only; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: mesh.rs uses plain TCP BLOCK=59/VOTE=62"
+      ]
+    },
+    {
+      "id": "rust-zoo-mainnet",
+      "client": "rust",
+      "network": "zoo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 200200,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 16 field disagreements vs go",
+        "pq_handshake_v2_wire: pq.rs V1 only; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: mesh.rs uses plain TCP BLOCK=59/VOTE=62"
+      ]
+    },
+    {
+      "id": "rust-zoo-testnet",
+      "client": "rust",
+      "network": "zoo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 200201,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 16 field disagreements vs go",
+        "pq_handshake_v2_wire: pq.rs V1 only; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: mesh.rs uses plain TCP BLOCK=59/VOTE=62"
+      ]
+    },
+    {
+      "id": "rust-zoo-devnet",
+      "client": "rust",
+      "network": "zoo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 200202,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 16 field disagreements vs go",
+        "pq_handshake_v2_wire: pq.rs V1 only; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: mesh.rs uses plain TCP BLOCK=59/VOTE=62"
+      ]
+    },
+    {
+      "id": "cpp-lux-mainnet",
+      "client": "cpp",
+      "network": "lux",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 96369,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node (lux-cpp/chains)",
+        "precompiles_differential: 273 field disagreements vs go",
+        "pq_handshake_v2_wire: pq_handshake.cpp implements V1 (0x01, 2-msg, no TLS EKM)",
+        "mixed_quorum_interop: noded mesh.cpp/mesh_vote_transport.hpp runs plain TCP ZAP-plugin frames (kVoteMsgType=0x11, kBlockMsgType=0x13)"
+      ]
+    },
+    {
+      "id": "cpp-lux-testnet",
+      "client": "cpp",
+      "network": "lux",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 96368,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 273 field disagreements vs go",
+        "pq_handshake_v2_wire: pq_handshake.cpp implements V1 (0x01) only",
+        "mixed_quorum_interop: noded runs plain TCP kVoteMsgType=0x11/kBlockMsgType=0x13"
+      ]
+    },
+    {
+      "id": "cpp-lux-devnet",
+      "client": "cpp",
+      "network": "lux",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 96367,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 273 field disagreements vs go",
+        "pq_handshake_v2_wire: pq_handshake.cpp V1 only; lux_join_main.cpp maps network_id 3 to Permissive instead of StrictPQ",
+        "mixed_quorum_interop: noded runs plain TCP kVoteMsgType=0x11/kBlockMsgType=0x13"
+      ]
+    },
+    {
+      "id": "cpp-hanzo-mainnet",
+      "client": "cpp",
+      "network": "hanzo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 36963,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 273 field disagreements vs go",
+        "pq_handshake_v2_wire: pq_handshake.cpp V1 only",
+        "mixed_quorum_interop: noded runs plain TCP kVoteMsgType=0x11/kBlockMsgType=0x13"
+      ]
+    },
+    {
+      "id": "cpp-hanzo-testnet",
+      "client": "cpp",
+      "network": "hanzo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 36962,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 273 field disagreements vs go",
+        "pq_handshake_v2_wire: pq_handshake.cpp V1 only",
+        "mixed_quorum_interop: noded runs plain TCP kVoteMsgType=0x11/kBlockMsgType=0x13"
+      ]
+    },
+    {
+      "id": "cpp-hanzo-devnet",
+      "client": "cpp",
+      "network": "hanzo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 36964,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 273 field disagreements vs go",
+        "pq_handshake_v2_wire: pq_handshake.cpp V1 only; lux_join_main.cpp maps network_id 3 to Permissive",
+        "mixed_quorum_interop: noded runs plain TCP kVoteMsgType=0x11/kBlockMsgType=0x13"
+      ]
+    },
+    {
+      "id": "cpp-zoo-mainnet",
+      "client": "cpp",
+      "network": "zoo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 200200,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 273 field disagreements vs go",
+        "pq_handshake_v2_wire: pq_handshake.cpp V1 only",
+        "mixed_quorum_interop: noded runs plain TCP kVoteMsgType=0x11/kBlockMsgType=0x13"
+      ]
+    },
+    {
+      "id": "cpp-zoo-testnet",
+      "client": "cpp",
+      "network": "zoo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 200201,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 273 field disagreements vs go",
+        "pq_handshake_v2_wire: pq_handshake.cpp V1 only",
+        "mixed_quorum_interop: noded runs plain TCP kVoteMsgType=0x11/kBlockMsgType=0x13"
+      ]
+    },
+    {
+      "id": "cpp-zoo-devnet",
+      "client": "cpp",
+      "network": "zoo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 200202,
+      "security_profile": "strict-pq",
+      "security_profile_byte": 1,
+      "pq_handshake_version": 2,
+      "required_gates": ["consensus_corpus", "chains_7_differential", "precompiles_differential", "pq_handshake_v2_wire", "mixed_quorum_interop", "hip1482_ha_isolation"],
+      "status": "partial",
+      "blocking_gaps": [
+        "chains_7_differential: D-chain and F-chain evaluators live outside luxfi/node",
+        "precompiles_differential: 273 field disagreements vs go",
+        "pq_handshake_v2_wire: pq_handshake.cpp V1 only; lux_join_main.cpp maps network_id 3 to Permissive",
+        "mixed_quorum_interop: noded runs plain TCP kVoteMsgType=0x11/kBlockMsgType=0x13"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0.0",
+  "lp_contract": "LP-10600",
+  "ha_contract": "HIP-1482",
+  "wire_protocol": {
+    "transport": "mTLS 1.3 (X25519MLKEM768, RequireAnyClientCert)",
+    "pq_handshake": {
+      "version": 2,
+      "profile": "strict-pq (0x01)",
+      "kem_scheme": "ML-KEM-768 (0x01)",
+      "identity_sig": "ML-DSA-65 (FIPS 204)",
+      "tls_exporter_label": "EXPERIMENTAL lux pq handshake v2",
+      "tls_exporter_len": 32,
+      "messages": ["INIT", "RESP", "FINISH"],
+      "contexts": [
+        "NODE_PQ_HANDSHAKE_V2/initiator",
+        "NODE_PQ_HANDSHAKE_V2/responder",
+        "NODE_PQ_HANDSHAKE_V2/finish"
+      ],
+      "frame_header": "4-byte BE body length (excludes header, max 16384 bytes)"
+    },
+    "p2p_codec": {
+      "spec": "luxfi/proto node/zap/p2p",
+      "frame_header": "4-byte BE length including 1-byte tag (max 2097152 bytes)",
+      "tags": {
+        "CompressedZstd": 1,
+        "Ping": 2,
+        "Pong": 3,
+        "Handshake": 4,
+        "GetPeerList": 5,
+        "PeerList": 6,
+        "GetAncestors": 15,
+        "Ancestors": 16,
+        "Get": 17,
+        "Put": 18,
+        "PushQuery": 19,
+        "PullQuery": 20,
+        "Chits": 21,
+        "Gossip": 24,
+        "Error": 25
+      },
+      "quasar_gossip_envelope": {
+        "magic_hex": "4c585101",
+        "magic_ascii": "LXQ\\x01",
+        "kinds": {
+          "vote": 1,
+          "cert": 2
+        },
+        "vote_payload_layout": "nodeID[20] || u32BE(sigLen=96) || blsSig[96]",
+        "canonical_vote_tag": "LUX/chain/vote/v2\\x00",
+        "canonical_vote_len": 226
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "mixed-quorum-2G-1R-1C",
+      "name": "Heterogeneous 4-Validator Quorum (2 Go + 1 Rust + 1 C++)",
+      "kind": "heterogeneous_quorum",
+      "topology": {
+        "total_validators": 4,
+        "byzantine_fault_tolerance_f": 1,
+        "quorum_alpha": 3,
+        "sample_k": 4,
+        "failure_domains": 4,
+        "clients": {
+          "go": 2,
+          "rust": 1,
+          "cpp": 1
+        }
+      },
+      "assertions": [
+        "All 4 validators complete mTLS 1.3 (X25519MLKEM768) + PQHandshake V2 (INIT/RESP/FINISH + RFC 5705 TLS channel binding)",
+        "All 4 validators exchange Handshake(4) and PeerList(6) and establish active peer sessions",
+        "Block proposals travel via PushQuery(19) and receive Chits(21) + Gossip(24) LXQ\\x01 kind=1 BLS votes",
+        "Every client signs byte-identical 226-byte LUX/chain/vote/v2\\x00 CanonicalVoteMessage with identical validator_set_root",
+        "Quasar QuorumCert reaches >=3-of-4 stake/signer threshold even when any single client (1G, 1R, or 1C) is faulted",
+        "Finalized block hash, stateRoot, and QuorumCert bytes match identically across Go, Rust, and C++"
+      ],
+      "wire_harness_test": "conformance/mixed_quorum:TestMixedQuorumTopologies/2G+1R+1C"
+    },
+    {
+      "id": "mixed-quorum-1G-2R-1C",
+      "name": "Heterogeneous 4-Validator Quorum (1 Go + 2 Rust + 1 C++)",
+      "kind": "heterogeneous_quorum",
+      "topology": {
+        "total_validators": 4,
+        "byzantine_fault_tolerance_f": 1,
+        "quorum_alpha": 3,
+        "sample_k": 4,
+        "failure_domains": 4,
+        "clients": {
+          "go": 1,
+          "rust": 2,
+          "cpp": 1
+        }
+      },
+      "assertions": [
+        "Rust majority (2/4) cannot finalize alone; requires at least 1 Go or C++ vote to reach alpha=3",
+        "Killing the sole Go validator still preserves 3-of-4 finality via 2R+1C over canonical node/zap/p2p + LXQ\\x01",
+        "All 4 validators produce byte-identical CanonicalVoteMessage and VerifiedQuorumCert"
+      ],
+      "wire_harness_test": "conformance/mixed_quorum:TestMixedQuorumTopologies/1G+2R+1C"
+    },
+    {
+      "id": "mixed-quorum-1G-1R-2C",
+      "name": "Heterogeneous 4-Validator Quorum (1 Go + 1 Rust + 2 C++)",
+      "kind": "heterogeneous_quorum",
+      "topology": {
+        "total_validators": 4,
+        "byzantine_fault_tolerance_f": 1,
+        "quorum_alpha": 3,
+        "sample_k": 4,
+        "failure_domains": 4,
+        "clients": {
+          "go": 1,
+          "rust": 1,
+          "cpp": 2
+        }
+      },
+      "assertions": [
+        "C++ majority (2/4) cannot finalize alone; requires at least 1 Go or Rust vote to reach alpha=3",
+        "Killing the sole Go validator still preserves 3-of-4 finality via 1R+2C over canonical node/zap/p2p + LXQ\\x01",
+        "All 4 validators produce byte-identical CanonicalVoteMessage and VerifiedQuorumCert"
+      ],
+      "wire_harness_test": "conformance/mixed_quorum:TestMixedQuorumTopologies/1G+1R+2C"
+    },
+    {
+      "id": "snapshot-crossover",
+      "name": "Cross-Client State Snapshot Crossover & Epoch Continuity",
+      "kind": "snapshot_crossover",
+      "topology": {
+        "total_validators": 4,
+        "byzantine_fault_tolerance_f": 1,
+        "quorum_alpha": 3,
+        "sample_k": 4,
+        "failure_domains": 4,
+        "clients": {
+          "go": 2,
+          "rust": 1,
+          "cpp": 1
+        }
+      },
+      "crossover_paths": [
+        {"source": "go", "target": "rust", "artifact": "zapdb+state_snapshot+quorum_cert"},
+        {"source": "go", "target": "cpp", "artifact": "zapdb+state_snapshot+quorum_cert"},
+        {"source": "rust", "target": "cpp", "artifact": "zapdb+state_snapshot+quorum_cert"}
+      ],
+      "assertions": [
+        "Target client imports finalized block + QuorumCert exported by source client at epoch height H",
+        "Target client independently verifies VerifiedQuorumCert at validator_set_root(H) before advancing frontier",
+        "Post-import block H+1 signed by imported client verifies under Go/Rust/C++ blsVoteVerifier with identical parent_canonical_id and state_root"
+      ],
+      "wire_harness_test": "conformance/mixed_quorum:TestSnapshotCrossoverCertContinuity"
+    },
+    {
+      "id": "plane-a-hip1482-ha-failover-isolation",
+      "name": "Plane A HIP-1482 Infrastructure HA Failover Isolation from Plane B BFT Quorum",
+      "kind": "ha_failover_isolation",
+      "spec_ref": "HIP-1482",
+      "plane_a_infra_ha": {
+        "quorum_formula": "floor(N/2) + 1",
+        "nodes": 3,
+        "quorum_threshold": 2,
+        "coordination_authority": "hanzod/Quasar (hanzoai/ha)",
+        "fencing": "strictly monotonic uint64 fencing epoch + bounded writer-lease TTL",
+        "protected_dataservices": ["sql", "kv", "datastore", "s3", "git", "ingress"]
+      },
+      "plane_b_bft_consensus": {
+        "quorum_formula": "floor(2n/3) + 1",
+        "validators": 4,
+        "quorum_threshold": 3,
+        "min_independent_failure_domains": 4,
+        "colocation_forbidden": "4 equal-weight validators on 3 physical hosts violates f=1 survival (losing the 2-validator host leaves 2/4 < 3/4)"
+      },
+      "assertions": [
+        "Killing 1 Plane A HA node triggers monotonic fencing epoch increment (epoch E -> E+1) and fail-closed stale-primary rejection within bounded lease TTL",
+        "Plane A failover never mutates, pauses, or splits Plane B validator signing journals or Quasar finality certificates",
+        "Placement validator rejects any 4-validator BFT deployment mapped onto <4 independent failure domains per HIP-1482 Section 2",
+        "Plane B maintains continuous 3-of-4 BFT finality throughout Plane A primary failover and storage promotion"
+      ],
+      "wire_harness_test": "conformance/mixed_quorum:TestHIP1482PlaneAFailoverIsolation"
+    }
+  ]
+}

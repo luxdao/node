@@ -52,7 +52,7 @@ CONSENSUS_CPP  := $(HOME)/work/lux-cpp/consensus
 
 .PHONY: chains-build all luxd gpu gpu-differential conformance conformance-go conformance-rust conformance-cpp \
         chains chains-corpus bench precompiles precompiles-build precompiles-corpus \
-        dex dex-test matrix matrix-test luxd-go luxd-rust luxd-cpp wire clean help \
+        dex dex-test matrix matrix-test matrix-receipt mixed-quorum luxd-go luxd-rust luxd-cpp wire clean help \
         closure closure-search closure-control
 
 help:
@@ -537,3 +537,11 @@ matrix: ## run the 27-cell cross-client conformance & interop harness
 
 matrix-test: ## run all unit & self-tests for the 27-cell conformance harness
 	cd $(ROOT) && GOWORK=off go test -count=1 -v ./conformance/matrix/...
+
+matrix-receipt: ## run live LP-10600 evaluators and emit conformance/matrix/baseline-receipt.json
+	cd $(ROOT) && GOWORK=off go run ./conformance/matrix/runner \
+		-repo $(ROOT) \
+		-out $(ROOT)/conformance/matrix/baseline-receipt.json
+
+mixed-quorum: ## run the Go/Rust/C++ wire-bridge and heterogeneous quorum tests
+	cd $(ROOT) && GOWORK=off go test -v -count=1 ./conformance/mixed_quorum/... ./conformance/matrix/...

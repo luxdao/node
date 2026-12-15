@@ -1,0 +1,947 @@
+{
+  "schema_version": "1.0.0",
+  "lp_contract": "LP-10600",
+  "generated_at_utc": "2026-12-15T12:13:47Z",
+  "git_commit": "29ab668",
+  "host_os": "darwin",
+  "host_arch": "arm64",
+  "lp_rules_enforced": {
+    "skipped_is_fail": true,
+    "min_running_implementations": 2,
+    "recording_counts_toward_quorum": false,
+    "silence_is_fail": true
+  },
+  "consensus": {
+    "status": "partial",
+    "by_client": {
+      "cpp": {
+        "status": "pass",
+        "tests_passed": 2,
+        "tests_failed": 0,
+        "checks_passed": 494,
+        "pop_cases": 14,
+        "command": "$HOME/work/lux-cpp/node/build/consensus-build/conformance_test \u0026\u0026 $HOME/work/lux-cpp/node/build/consensus-build/pop_conformance_test"
+      },
+      "go": {
+        "status": "pass",
+        "tests_passed": 29,
+        "tests_failed": 0,
+        "command": "GOWORK=off GOPROXY=off go test -v -count=1 github.com/luxfi/consensus/conformance"
+      },
+      "rust": {
+        "status": "unavailable",
+        "tests_passed": 0,
+        "tests_failed": 0,
+        "command": "cargo test --offline --release --test conformance --test cert_conformance --test fpc_conformance --test pop_conformance --test verdict_conformance",
+        "error": "error: failed to download `criterion v0.7.0`"
+      }
+    }
+  },
+  "chains_7": {
+    "subject": "chain",
+    "status": "fail",
+    "lp10600_compliant": false,
+    "total_vectors": 942,
+    "fields_per_vector": 5,
+    "compared_fields": [
+      "parse",
+      "kind",
+      "id",
+      "syntactic",
+      "exec"
+    ],
+    "agreed_vectors": 643,
+    "disagreements_total": 0,
+    "disagreements_by_pair": {},
+    "uncovered_fields": 1495,
+    "skipped_fields_total": 0,
+    "by_client": {
+      "cpp": {
+        "vectors_answered": 643,
+        "vectors_silent": 299,
+        "fields_skipped": 0,
+        "disagreements": 0,
+        "chains_covered": [
+          "O",
+          "P",
+          "Q",
+          "X",
+          "Z"
+        ],
+        "missing_evaluators": [
+          "D:$HOME/work/lux-cpp/chains/dexvm/build/dexvm_conformance",
+          "F:$HOME/work/lux-cpp/chains/fhevm/build/fhevm_conformance"
+        ]
+      },
+      "go": {
+        "vectors_answered": 942,
+        "vectors_silent": 0,
+        "fields_skipped": 0,
+        "disagreements": 0,
+        "chains_covered": [
+          "ALL"
+        ]
+      },
+      "rust": {
+        "vectors_answered": 643,
+        "vectors_silent": 299,
+        "fields_skipped": 0,
+        "disagreements": 0,
+        "chains_covered": [
+          "O",
+          "P",
+          "Q",
+          "X",
+          "Z"
+        ],
+        "missing_evaluators": [
+          "D:$HOME/work/lux-rs/chains/dexvm/target/release/conformance",
+          "F:$HOME/work/lux-rs/chains/fhevm/target/release/conformance"
+        ]
+      }
+    },
+    "by_chain": {
+      "D": {
+        "vectors": 35,
+        "go_answered": 35,
+        "rust_answered": 0,
+        "cpp_answered": 0,
+        "disagreements": 0,
+        "uncovered_fields": 175,
+        "lp10600_pass": false
+      },
+      "F": {
+        "vectors": 264,
+        "go_answered": 264,
+        "rust_answered": 0,
+        "cpp_answered": 0,
+        "disagreements": 0,
+        "uncovered_fields": 1320,
+        "lp10600_pass": false
+      },
+      "O": {
+        "vectors": 217,
+        "go_answered": 217,
+        "rust_answered": 217,
+        "cpp_answered": 217,
+        "disagreements": 0,
+        "uncovered_fields": 0,
+        "lp10600_pass": true
+      },
+      "P": {
+        "vectors": 159,
+        "go_answered": 159,
+        "rust_answered": 159,
+        "cpp_answered": 159,
+        "disagreements": 0,
+        "uncovered_fields": 0,
+        "lp10600_pass": true
+      },
+      "Q": {
+        "vectors": 81,
+        "go_answered": 81,
+        "rust_answered": 81,
+        "cpp_answered": 81,
+        "disagreements": 0,
+        "uncovered_fields": 0,
+        "lp10600_pass": true
+      },
+      "X": {
+        "vectors": 49,
+        "go_answered": 49,
+        "rust_answered": 49,
+        "cpp_answered": 49,
+        "disagreements": 0,
+        "uncovered_fields": 0,
+        "lp10600_pass": true
+      },
+      "Z": {
+        "vectors": 137,
+        "go_answered": 137,
+        "rust_answered": 137,
+        "cpp_answered": 137,
+        "disagreements": 0,
+        "uncovered_fields": 0,
+        "lp10600_pass": true
+      }
+    }
+  },
+  "precompiles": {
+    "subject": "precompile",
+    "status": "fail",
+    "lp10600_compliant": false,
+    "total_vectors": 258,
+    "fields_per_vector": 3,
+    "compared_fields": [
+      "status",
+      "gas",
+      "output"
+    ],
+    "agreed_vectors": 110,
+    "disagreements_total": 835,
+    "disagreements_by_pair": {
+      "cpp vs corpus": 273,
+      "go vs cpp": 273,
+      "go vs rust": 16,
+      "rust vs corpus": 16,
+      "rust vs cpp": 257
+    },
+    "uncovered_fields": 0,
+    "skipped_fields_total": 0,
+    "by_client": {
+      "cpp": {
+        "vectors_answered": 258,
+        "vectors_silent": 0,
+        "fields_skipped": 0,
+        "disagreements": 803,
+        "chains_covered": [
+          "EVM"
+        ]
+      },
+      "go": {
+        "vectors_answered": 258,
+        "vectors_silent": 0,
+        "fields_skipped": 0,
+        "disagreements": 289,
+        "chains_covered": [
+          "EVM"
+        ]
+      },
+      "rust": {
+        "vectors_answered": 258,
+        "vectors_silent": 0,
+        "fields_skipped": 0,
+        "disagreements": 289,
+        "chains_covered": [
+          "EVM"
+        ]
+      }
+    }
+  },
+  "mixed_quorum": {
+    "go_wire_bridge_status": "pass",
+    "go_tests_passed": 9,
+    "go_tests_failed": 0,
+    "cpp_pq_handshake_v1_status": "pass",
+    "cpp_pq_handshake_v2_ready": false,
+    "rust_pq_handshake_v2_ready": false,
+    "note": "Go PQHandshake V2 (0x02 + RFC 5705 TLS channel binding + FINISH) \u0026 node/zap/p2p LXQ\\x01 bridge pass; Rust pq.rs and C++ pq_handshake.cpp remain on V1 (0x01) and main daemons still use plugin-RPC framing."
+  },
+  "summary_27": {
+    "total": 27,
+    "qualified_pass": 0,
+    "partial": 18,
+    "fail": 9,
+    "unimplemented": 0
+  },
+  "cells": [
+    {
+      "id": "go-lux-mainnet",
+      "client": "go",
+      "network": "lux",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 96369,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "pass",
+        "mixed_quorum_interop": "partial",
+        "pq_handshake_v2_wire": "pass",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: LP-10600 blocked by 1495 uncovered fields on peer clients",
+        "precompiles_differential: 289 cross-client disagreements",
+        "mixed_quorum_interop: Go wire harness passes; awaiting Rust/C++ daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-lux-testnet",
+      "client": "go",
+      "network": "lux",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 96368,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "pass",
+        "mixed_quorum_interop": "partial",
+        "pq_handshake_v2_wire": "pass",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: LP-10600 blocked by 1495 uncovered fields on peer clients",
+        "precompiles_differential: 289 cross-client disagreements",
+        "mixed_quorum_interop: Go wire harness passes; awaiting Rust/C++ daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-lux-devnet",
+      "client": "go",
+      "network": "lux",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 96367,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "pass",
+        "mixed_quorum_interop": "partial",
+        "pq_handshake_v2_wire": "pass",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: LP-10600 blocked by 1495 uncovered fields on peer clients",
+        "precompiles_differential: 289 cross-client disagreements",
+        "mixed_quorum_interop: Go wire harness passes; awaiting Rust/C++ daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-hanzo-mainnet",
+      "client": "go",
+      "network": "hanzo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 36963,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "pass",
+        "mixed_quorum_interop": "partial",
+        "pq_handshake_v2_wire": "pass",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: LP-10600 blocked by 1495 uncovered fields on peer clients",
+        "precompiles_differential: 289 cross-client disagreements",
+        "mixed_quorum_interop: Go wire harness passes; awaiting Rust/C++ daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-hanzo-testnet",
+      "client": "go",
+      "network": "hanzo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 36962,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "pass",
+        "mixed_quorum_interop": "partial",
+        "pq_handshake_v2_wire": "pass",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: LP-10600 blocked by 1495 uncovered fields on peer clients",
+        "precompiles_differential: 289 cross-client disagreements",
+        "mixed_quorum_interop: Go wire harness passes; awaiting Rust/C++ daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-hanzo-devnet",
+      "client": "go",
+      "network": "hanzo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 36964,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "pass",
+        "mixed_quorum_interop": "partial",
+        "pq_handshake_v2_wire": "pass",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: LP-10600 blocked by 1495 uncovered fields on peer clients",
+        "precompiles_differential: 289 cross-client disagreements",
+        "mixed_quorum_interop: Go wire harness passes; awaiting Rust/C++ daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-zoo-mainnet",
+      "client": "go",
+      "network": "zoo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 200200,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "pass",
+        "mixed_quorum_interop": "partial",
+        "pq_handshake_v2_wire": "pass",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: LP-10600 blocked by 1495 uncovered fields on peer clients",
+        "precompiles_differential: 289 cross-client disagreements",
+        "mixed_quorum_interop: Go wire harness passes; awaiting Rust/C++ daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-zoo-testnet",
+      "client": "go",
+      "network": "zoo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 200201,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "pass",
+        "mixed_quorum_interop": "partial",
+        "pq_handshake_v2_wire": "pass",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: LP-10600 blocked by 1495 uncovered fields on peer clients",
+        "precompiles_differential: 289 cross-client disagreements",
+        "mixed_quorum_interop: Go wire harness passes; awaiting Rust/C++ daemon wire convergence"
+      ]
+    },
+    {
+      "id": "go-zoo-devnet",
+      "client": "go",
+      "network": "zoo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 200202,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "pass",
+        "mixed_quorum_interop": "partial",
+        "pq_handshake_v2_wire": "pass",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: LP-10600 blocked by 1495 uncovered fields on peer clients",
+        "precompiles_differential: 289 cross-client disagreements",
+        "mixed_quorum_interop: Go wire harness passes; awaiting Rust/C++ daemon wire convergence"
+      ]
+    },
+    {
+      "id": "rust-lux-mainnet",
+      "client": "rust",
+      "network": "lux",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 96369,
+      "security_profile": "strict-pq",
+      "status": "fail",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "unimplemented",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "consensus_corpus: error: failed to download `criterion v0.7.0`",
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 289 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native rust node daemon"
+      ]
+    },
+    {
+      "id": "rust-lux-testnet",
+      "client": "rust",
+      "network": "lux",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 96368,
+      "security_profile": "strict-pq",
+      "status": "fail",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "unimplemented",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "consensus_corpus: error: failed to download `criterion v0.7.0`",
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 289 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native rust node daemon"
+      ]
+    },
+    {
+      "id": "rust-lux-devnet",
+      "client": "rust",
+      "network": "lux",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 96367,
+      "security_profile": "strict-pq",
+      "status": "fail",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "unimplemented",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "consensus_corpus: error: failed to download `criterion v0.7.0`",
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 289 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native rust node daemon"
+      ]
+    },
+    {
+      "id": "rust-hanzo-mainnet",
+      "client": "rust",
+      "network": "hanzo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 36963,
+      "security_profile": "strict-pq",
+      "status": "fail",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "unimplemented",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "consensus_corpus: error: failed to download `criterion v0.7.0`",
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 289 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native rust node daemon"
+      ]
+    },
+    {
+      "id": "rust-hanzo-testnet",
+      "client": "rust",
+      "network": "hanzo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 36962,
+      "security_profile": "strict-pq",
+      "status": "fail",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "unimplemented",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "consensus_corpus: error: failed to download `criterion v0.7.0`",
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 289 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native rust node daemon"
+      ]
+    },
+    {
+      "id": "rust-hanzo-devnet",
+      "client": "rust",
+      "network": "hanzo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 36964,
+      "security_profile": "strict-pq",
+      "status": "fail",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "unimplemented",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "consensus_corpus: error: failed to download `criterion v0.7.0`",
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 289 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native rust node daemon"
+      ]
+    },
+    {
+      "id": "rust-zoo-mainnet",
+      "client": "rust",
+      "network": "zoo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 200200,
+      "security_profile": "strict-pq",
+      "status": "fail",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "unimplemented",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "consensus_corpus: error: failed to download `criterion v0.7.0`",
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 289 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native rust node daemon"
+      ]
+    },
+    {
+      "id": "rust-zoo-testnet",
+      "client": "rust",
+      "network": "zoo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 200201,
+      "security_profile": "strict-pq",
+      "status": "fail",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "unimplemented",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "consensus_corpus: error: failed to download `criterion v0.7.0`",
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 289 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native rust node daemon"
+      ]
+    },
+    {
+      "id": "rust-zoo-devnet",
+      "client": "rust",
+      "network": "zoo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 200202,
+      "security_profile": "strict-pq",
+      "status": "fail",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "unimplemented",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "consensus_corpus: error: failed to download `criterion v0.7.0`",
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 289 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native rust node daemon"
+      ]
+    },
+    {
+      "id": "cpp-lux-mainnet",
+      "client": "cpp",
+      "network": "lux",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 96369,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 803 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native cpp node daemon"
+      ]
+    },
+    {
+      "id": "cpp-lux-testnet",
+      "client": "cpp",
+      "network": "lux",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 96368,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 803 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native cpp node daemon"
+      ]
+    },
+    {
+      "id": "cpp-lux-devnet",
+      "client": "cpp",
+      "network": "lux",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 96367,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 803 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH; lux_join_main.cpp maps network_id 3 to Permissive instead of StrictPQ",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native cpp node daemon"
+      ]
+    },
+    {
+      "id": "cpp-hanzo-mainnet",
+      "client": "cpp",
+      "network": "hanzo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 36963,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 803 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native cpp node daemon"
+      ]
+    },
+    {
+      "id": "cpp-hanzo-testnet",
+      "client": "cpp",
+      "network": "hanzo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 36962,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 803 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native cpp node daemon"
+      ]
+    },
+    {
+      "id": "cpp-hanzo-devnet",
+      "client": "cpp",
+      "network": "hanzo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 36964,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 803 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH; lux_join_main.cpp maps network_id 3 to Permissive instead of StrictPQ",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native cpp node daemon"
+      ]
+    },
+    {
+      "id": "cpp-zoo-mainnet",
+      "client": "cpp",
+      "network": "zoo",
+      "environment": "mainnet",
+      "network_id": 1,
+      "evm_chain_id": 200200,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 803 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native cpp node daemon"
+      ]
+    },
+    {
+      "id": "cpp-zoo-testnet",
+      "client": "cpp",
+      "network": "zoo",
+      "environment": "testnet",
+      "network_id": 2,
+      "evm_chain_id": 200201,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 803 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native cpp node daemon"
+      ]
+    },
+    {
+      "id": "cpp-zoo-devnet",
+      "client": "cpp",
+      "network": "zoo",
+      "environment": "devnet",
+      "network_id": 3,
+      "evm_chain_id": 200202,
+      "security_profile": "strict-pq",
+      "status": "partial",
+      "gates": {
+        "chains_7_differential": "partial",
+        "consensus_corpus": "pass",
+        "hip1482_ha_isolation": "unimplemented",
+        "mixed_quorum_interop": "unimplemented",
+        "pq_handshake_v2_wire": "fail",
+        "precompiles_differential": "fail"
+      },
+      "blocking_gaps": [
+        "chains_7_differential: answered 643/942 vectors (299 silent, 2 missing evaluators)",
+        "precompiles_differential: 803 cross-client disagreements",
+        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH; lux_join_main.cpp maps network_id 3 to Permissive instead of StrictPQ",
+        "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
+        "hip1482_ha_isolation: not yet wired into native cpp node daemon"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "mixed-quorum-2G-1R-1C",
+      "kind": "heterogeneous_quorum",
+      "wire_harness_test": "conformance/mixed_quorum:TestMixedQuorumTopologies/2G+1R+1C",
+      "harness_status": "pass",
+      "live_daemon_ready": false,
+      "note": "Go loopback wire harness executes canonical mTLS 1.3 + PQHandshake V2 + node/zap/p2p LXQ\\x01; awaiting Rust/C++ daemon wire convergence."
+    },
+    {
+      "id": "mixed-quorum-1G-2R-1C",
+      "kind": "heterogeneous_quorum",
+      "wire_harness_test": "conformance/mixed_quorum:TestMixedQuorumTopologies/1G+2R+1C",
+      "harness_status": "pass",
+      "live_daemon_ready": false,
+      "note": "Go loopback wire harness executes canonical mTLS 1.3 + PQHandshake V2 + node/zap/p2p LXQ\\x01; awaiting Rust/C++ daemon wire convergence."
+    },
+    {
+      "id": "mixed-quorum-1G-1R-2C",
+      "kind": "heterogeneous_quorum",
+      "wire_harness_test": "conformance/mixed_quorum:TestMixedQuorumTopologies/1G+1R+2C",
+      "harness_status": "pass",
+      "live_daemon_ready": false,
+      "note": "Go loopback wire harness executes canonical mTLS 1.3 + PQHandshake V2 + node/zap/p2p LXQ\\x01; awaiting Rust/C++ daemon wire convergence."
+    },
+    {
+      "id": "snapshot-crossover",
+      "kind": "snapshot_crossover",
+      "wire_harness_test": "conformance/mixed_quorum:TestSnapshotCrossoverCertContinuity",
+      "harness_status": "pass",
+      "live_daemon_ready": false,
+      "note": "Go loopback wire harness executes canonical mTLS 1.3 + PQHandshake V2 + node/zap/p2p LXQ\\x01; awaiting Rust/C++ daemon wire convergence."
+    },
+    {
+      "id": "plane-a-hip1482-ha-failover-isolation",
+      "kind": "ha_failover_isolation",
+      "wire_harness_test": "conformance/mixed_quorum:TestHIP1482PlaneAFailoverIsolation",
+      "harness_status": "pass",
+      "live_daemon_ready": false,
+      "note": "Go loopback wire harness executes canonical mTLS 1.3 + PQHandshake V2 + node/zap/p2p LXQ\\x01; awaiting Rust/C++ daemon wire convergence."
+    }
+  ]
+}
