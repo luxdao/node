@@ -74,12 +74,16 @@ import (
 // verifier's CPU on a bogus signature.
 
 const (
-	// pqProtocolVersionV2 is the current PQ handshake protocol version
-	// (V1 had no FINISH and no TLS binding: an INIT could be replayed to a
-	// responder, and a relayed handshake looked like a direct one).
-	// byte. A peer that receives a version it does not understand MUST
-	// abort the handshake before any KEM / signature work runs.
-	pqProtocolVersionV2 uint8 = 0x02
+	// ProtocolVersionV1 is the legacy 2-message (INIT -> RESP) LP-10602 PQ
+	// handshake protocol version, admitted only when AllowLegacyV1 is set.
+	ProtocolVersionV1 uint8 = 0x01
+
+	// ProtocolVersionV2 is the canonical 3-message (INIT -> RESP -> FINISH)
+	// channel-bound LP-10602 PQ handshake protocol version.
+	ProtocolVersionV2 uint8 = 0x02
+
+	pqProtocolVersionV1 uint8 = ProtocolVersionV1
+	pqProtocolVersionV2 uint8 = ProtocolVersionV2
 
 	// nodeIDSize is the canonical Lux NodeID width (20 bytes; SHA-256
 	// truncation per ids.NodeID).
@@ -240,6 +244,17 @@ type HandshakeConfig struct {
 	// that is not the key's own: a genesis staker grandfathered onto this
 	// profile. Nil binds nothing.
 	Roster *binding.Roster
+
+	// AllowLegacyV1 enables explicit responder-side negotiation of LP-10602 v1
+	// (0x01, 2-message INIT -> RESP without channel binding or FINISH) or
+	// initiator-side v1 when ProtocolVersion is explicitly set to
+	// ProtocolVersionV1. False by default (strict v2 only).
+	AllowLegacyV1 bool
+
+	// ProtocolVersion optionally selects the initiator protocol version
+	// (0 defaults to ProtocolVersionV2). ProtocolVersionV1 requires
+	// AllowLegacyV1=true.
+	ProtocolVersion uint8
 }
 
 // Errors returned by the PQ handshake. Each names exactly one contract
@@ -303,11 +318,12 @@ type HandshakeResp struct {
 // hash; AEADKey is the 256-bit cSHAKE256-derived key for the connection's
 // authenticated cipher.
 type HandshakeResult struct {
-	Local      *LocalIdentity
-	PeerNodeID ids.NodeID
-	PeerMLDSA  *mldsa65.PublicKey
-	KEMSession *kem.KEMSession
-	AEADKey    [kem.AEADKeySize]byte
+	Local             *LocalIdentity
+	PeerNodeID        ids.NodeID
+	PeerMLDSA         *mldsa65.PublicKey
+	KEMSession        *kem.KEMSession
+	AEADKey           [kem.AEADKeySize]byte
+	NegotiatedVersion uint8
 }
 
 // InitiateHandshake is the initiator's side of the PQ peer handshake.
@@ -335,8 +351,9 @@ func InitiateHandshake(
 		return nil, nil, fmt.Errorf("peer: PQ init keypair: %w", err)
 	}
 
+	ver := cfg.initiatorVersion()
 	init := &HandshakeInit{
-		ProtocolVersion: pqProtocolVersionV2,
+		ProtocolVersion: ver,
 		Profile:         cfg.Profile,
 		ChainID:         cfg.ChainID,
 		KEMScheme:       cfg.KEMScheme,
@@ -345,16 +362,12 @@ func InitiateHandshake(
 		KEMPub:          kemPub,
 	}
 
-	// Sign the transcript prefix (every field above Sig). The signature
-	// context ("NODE_PQ_HANDSHAKE_V2") makes role and version part of
-	// the signed bytes so a captured signature cannot be replayed as a
-	// responder signature or under a future protocol version.
-	transcriptPrefix := cfg.channelBound(init.transcriptPrefix(roleInitiator))
+	transcriptPrefix, ctx := cfg.signInput(ver, init.transcriptPrefix(roleInitiator), roleInitiator)
 	sig := make([]byte, IdentitySignatureSize)
 	if err := mldsa65.SignTo(
 		local.Secret,
 		transcriptPrefix,
-		[]byte("NODE_PQ_HANDSHAKE_V2/initiator"),
+		ctx,
 		false, // deterministic mode; randomized=true is also valid, but determinism keeps test vectors stable
 		sig,
 	); err != nil {
@@ -392,10 +405,11 @@ func RespondHandshake(
 	}
 
 	// Verify initiator's signature over the transcript prefix.
+	initInput, initCtx := cfg.signInput(init.ProtocolVersion, init.transcriptPrefix(roleInitiator), roleInitiator)
 	if !mldsa65.Verify(
 		peerPub,
-		cfg.channelBound(init.transcriptPrefix(roleInitiator)),
-		[]byte("NODE_PQ_HANDSHAKE_V2/initiator"),
+		initInput,
+		initCtx,
 		init.Sig,
 	) {
 		return nil, nil, fmt.Errorf("%w: initiator signature failed", ErrHandshakeBadIdentity)
@@ -410,7 +424,7 @@ func RespondHandshake(
 	}
 
 	resp := &HandshakeResp{
-		ProtocolVersion: pqProtocolVersionV2,
+		ProtocolVersion: init.ProtocolVersion,
 		Profile:         cfg.Profile,
 		ChainID:         cfg.ChainID,
 		KEMScheme:       cfg.KEMScheme,
@@ -419,12 +433,12 @@ func RespondHandshake(
 		KEMCiphertext:   ct,
 	}
 
-	respPrefix := cfg.channelBound(resp.transcriptPrefix(init, roleResponder))
+	respPrefix, respCtx := cfg.signInput(init.ProtocolVersion, resp.transcriptPrefix(init, roleResponder), roleResponder)
 	sig := make([]byte, IdentitySignatureSize)
 	if err := mldsa65.SignTo(
 		local.Secret,
 		respPrefix,
-		[]byte("NODE_PQ_HANDSHAKE_V2/responder"),
+		respCtx,
 		false,
 		sig,
 	); err != nil {
@@ -442,11 +456,12 @@ func RespondHandshake(
 	}
 
 	return resp, &HandshakeResult{
-		Local:      local,
-		PeerNodeID: init.NodeID,
-		PeerMLDSA:  peerPub,
-		KEMSession: finalSession,
-		AEADKey:    finalSession.DeriveAEADKey(),
+		Local:             local,
+		PeerNodeID:        init.NodeID,
+		PeerMLDSA:         peerPub,
+		KEMSession:        finalSession,
+		AEADKey:           finalSession.DeriveAEADKey(),
+		NegotiatedVersion: init.ProtocolVersion,
 	}, nil
 }
 
@@ -472,10 +487,11 @@ func FinishInitiatorHandshake(
 			ErrHandshakeBadIdentity, err)
 	}
 
+	respInput, respCtx := cfg.signInput(resp.ProtocolVersion, resp.transcriptPrefix(init, roleResponder), roleResponder)
 	if !mldsa65.Verify(
 		peerPub,
-		cfg.channelBound(resp.transcriptPrefix(init, roleResponder)),
-		[]byte("NODE_PQ_HANDSHAKE_V2/responder"),
+		respInput,
+		respCtx,
 		resp.Sig,
 	) {
 		return nil, fmt.Errorf("%w: responder signature failed", ErrHandshakeBadIdentity)
@@ -494,12 +510,43 @@ func FinishInitiatorHandshake(
 	}
 
 	return &HandshakeResult{
-		Local:      local,
-		PeerNodeID: resp.NodeID,
-		PeerMLDSA:  peerPub,
-		KEMSession: finalSession,
-		AEADKey:    finalSession.DeriveAEADKey(),
+		Local:             local,
+		PeerNodeID:        resp.NodeID,
+		PeerMLDSA:         peerPub,
+		KEMSession:        finalSession,
+		AEADKey:           finalSession.DeriveAEADKey(),
+		NegotiatedVersion: resp.ProtocolVersion,
 	}, nil
+}
+
+// initiatorVersion returns the protocol version byte an initiator sends.
+func (c *HandshakeConfig) initiatorVersion() uint8 {
+	if c.ProtocolVersion == pqProtocolVersionV1 && c.AllowLegacyV1 {
+		return pqProtocolVersionV1
+	}
+	return pqProtocolVersionV2
+}
+
+// versionAllowed reports whether v is admitted by this config.
+func (c *HandshakeConfig) versionAllowed(v uint8) bool {
+	if v == pqProtocolVersionV2 {
+		return true
+	}
+	return v == pqProtocolVersionV1 && c.AllowLegacyV1
+}
+
+// signInput returns the signed byte slice and FIPS 204 context for version v.
+func (c *HandshakeConfig) signInput(v uint8, raw []byte, role HandshakeRole) ([]byte, []byte) {
+	if v == pqProtocolVersionV1 {
+		if role == roleInitiator {
+			return raw, []byte("NODE_PQ_HANDSHAKE_V1/initiator")
+		}
+		return raw, []byte("NODE_PQ_HANDSHAKE_V1/responder")
+	}
+	if role == roleInitiator {
+		return c.channelBound(raw), []byte("NODE_PQ_HANDSHAKE_V2/initiator")
+	}
+	return c.channelBound(raw), []byte("NODE_PQ_HANDSHAKE_V2/responder")
 }
 
 // channelBound is msg with the connection's TLS channel appended: what is
@@ -552,6 +599,10 @@ func validateConfig(cfg *HandshakeConfig) error {
 	if cfg.Profile == ProfileNone {
 		return fmt.Errorf("%w: local profile is None", ErrHandshakeProfileMismatch)
 	}
+	if cfg.ProtocolVersion != 0 && !cfg.versionAllowed(cfg.ProtocolVersion) {
+		return fmt.Errorf("%w: local config requests version=0x%02x",
+			ErrHandshakeBadVersion, cfg.ProtocolVersion)
+	}
 	return nil
 }
 
@@ -561,7 +612,7 @@ func validateRemoteInit(cfg *HandshakeConfig, init *HandshakeInit) error {
 	if init == nil {
 		return errors.New("peer: PQ handshake init is nil")
 	}
-	if init.ProtocolVersion != pqProtocolVersionV2 {
+	if !cfg.versionAllowed(init.ProtocolVersion) {
 		return fmt.Errorf("%w: peer offered version=0x%02x, want=0x%02x",
 			ErrHandshakeBadVersion, init.ProtocolVersion, pqProtocolVersionV2)
 	}
@@ -610,9 +661,9 @@ func validateRemoteResp(cfg *HandshakeConfig, init *HandshakeInit, resp *Handsha
 	if resp == nil {
 		return errors.New("peer: PQ handshake resp is nil")
 	}
-	if resp.ProtocolVersion != pqProtocolVersionV2 {
+	if resp.ProtocolVersion != init.ProtocolVersion {
 		return fmt.Errorf("%w: peer offered version=0x%02x, want=0x%02x",
-			ErrHandshakeBadVersion, resp.ProtocolVersion, pqProtocolVersionV2)
+			ErrHandshakeBadVersion, resp.ProtocolVersion, init.ProtocolVersion)
 	}
 	if resp.Profile != cfg.Profile {
 		return fmt.Errorf("%w: local=%s peer=%s",

@@ -431,13 +431,17 @@ func RunPQHandshakeConn(conn net.Conn, hs *HandshakeConfig, local *LocalIdentity
 		if err := writePQFrame(conn, resp.canonicalBytes()); err != nil {
 			return ids.EmptyNodeID, zeroKey, fmt.Errorf("write PQ RESP: %w", err)
 		}
-		// The initiator is not who it says until it signs THIS session.
-		finish, err := readPQFrame(conn)
-		if err != nil {
-			return ids.EmptyNodeID, zeroKey, fmt.Errorf("read PQ FINISH: %w", err)
-		}
-		if err := VerifyFinish(hs, res, init, resp, finish); err != nil {
-			return ids.EmptyNodeID, zeroKey, fmt.Errorf("verify PQ FINISH: %w", err)
+		// LP-10602 v2 requires the initiator's FINISH signature over the full
+		// transcript; legacy v1 (when explicitly permitted by AllowLegacyV1)
+		// completes after RESP.
+		if res.NegotiatedVersion >= pqProtocolVersionV2 {
+			finish, err := readPQFrame(conn)
+			if err != nil {
+				return ids.EmptyNodeID, zeroKey, fmt.Errorf("read PQ FINISH: %w", err)
+			}
+			if err := VerifyFinish(hs, res, init, resp, finish); err != nil {
+				return ids.EmptyNodeID, zeroKey, fmt.Errorf("verify PQ FINISH: %w", err)
+			}
 		}
 		result = res
 	} else {
@@ -461,12 +465,14 @@ func RunPQHandshakeConn(conn net.Conn, hs *HandshakeConfig, local *LocalIdentity
 		if err != nil {
 			return ids.EmptyNodeID, zeroKey, fmt.Errorf("finish PQ handshake: %w", err)
 		}
-		finish, err := SignFinish(hs, local, init, resp)
-		if err != nil {
-			return ids.EmptyNodeID, zeroKey, err
-		}
-		if err := writePQFrame(conn, finish); err != nil {
-			return ids.EmptyNodeID, zeroKey, fmt.Errorf("write PQ FINISH: %w", err)
+		if res.NegotiatedVersion >= pqProtocolVersionV2 {
+			finish, err := SignFinish(hs, local, init, resp)
+			if err != nil {
+				return ids.EmptyNodeID, zeroKey, err
+			}
+			if err := writePQFrame(conn, finish); err != nil {
+				return ids.EmptyNodeID, zeroKey, fmt.Errorf("write PQ FINISH: %w", err)
+			}
 		}
 		result = res
 	}

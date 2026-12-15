@@ -139,6 +139,15 @@ type Config struct {
 	// NodeIDs while the strict profile is on. Nil binds nothing.
 	Grandfather *binding.Roster `json:"-"`
 
+	// PQChainID pins the 32-byte domain binding carried in the strict-PQ
+	// handshake (e.g. HIP-1484 p2pHandshakeDigest). Zero preserves the legacy
+	// primary-network handshake commitment for live network compatibility.
+	PQChainID [32]byte `json:"-"`
+
+	// PQAllowLegacyV1 permits explicit negotiation with LP-10602 v1 (0x01)
+	// peers during rolling multi-client upgrades. False by default.
+	PQAllowLegacyV1 bool `json:"-"`
+
 	MyIPPort           *utils.Atomic[netip.AddrPort] `json:"myIP"`
 	NetworkID          uint32                        `json:"networkID"`
 	MaxClockDifference time.Duration                 `json:"maxClockDifference"`

@@ -639,8 +639,10 @@ func NewNetwork(
 		}
 		peerConfig.PQHandshakeConfig = &peer.HandshakeConfig{
 			Profile:            peer.ProfileStrictPQ,
+			ChainID:            config.PQChainID,
 			KEMScheme:          kemSessionScheme(config.SecurityProfile),
 			ForbidClassicalKEM: true,
+			AllowLegacyV1:      config.PQAllowLegacyV1,
 			Roster:             config.Grandfather,
 		}
 		peerConfig.PQLocalIdentity = pqIdent
