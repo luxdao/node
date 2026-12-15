@@ -52,7 +52,7 @@ CONSENSUS_CPP  := $(HOME)/work/lux-cpp/consensus
 
 .PHONY: chains-build all luxd gpu gpu-differential conformance conformance-go conformance-rust conformance-cpp \
         chains chains-corpus bench precompiles precompiles-build precompiles-corpus \
-        dex dex-test luxd-go luxd-rust luxd-cpp wire clean help \
+        dex dex-test matrix matrix-test luxd-go luxd-rust luxd-cpp wire clean help \
         closure closure-search closure-control
 
 help:
@@ -524,3 +524,16 @@ dex: ## run the AMM and order-book differential against running nodes
 
 dex-test: ## the parts of that harness checkable without a chain
 	cd $(ROOT)/conformance/dex && GOWORK=off go test -count=1 ./...
+
+# ---- make matrix: unified 27-cell cross-client conformance harness -----------
+#
+# Probes {luxd (Go), hanzod (Rust), zood (C++)} x {lux, hanzo, zoo} x
+# {mainnet, testnet, devnet}, verifies the canonical 9-environment registry,
+# cryptographic/anti-equivocation invariants, and mixed-client qualification
+# protocols, and emits conformance-receipt.{json,md}. See conformance/matrix/README.md.
+
+matrix: ## run the 27-cell cross-client conformance & interop harness
+	cd $(ROOT) && GOWORK=off go run ./conformance/matrix $(MATRIXFLAGS)
+
+matrix-test: ## run all unit & self-tests for the 27-cell conformance harness
+	cd $(ROOT) && GOWORK=off go test -count=1 -v ./conformance/matrix/...
