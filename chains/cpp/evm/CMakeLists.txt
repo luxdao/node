@@ -42,10 +42,10 @@ endfunction()
 
 find_checkout(_cevm "test/state/precompiles.hpp"
   "${CEVM_DIR}"
-  "$ENV{HOME}/work/luxcpp/cevm"
   "$ENV{HOME}/work/lux-cpp/cevm"
-  "${CMAKE_SOURCE_DIR}/../../../../../luxcpp/cevm"
-  "${CMAKE_SOURCE_DIR}/../../../../../lux-cpp/cevm")
+  "$ENV{HOME}/work/luxcpp/cevm"
+  "${CMAKE_SOURCE_DIR}/../../../../../lux-cpp/cevm"
+  "${CMAKE_SOURCE_DIR}/../../../../../luxcpp/cevm")
 if(NOT _cevm)
   message(FATAL_ERROR
     "cevm not found (looked for test/state/precompiles.hpp). "
@@ -68,6 +68,7 @@ endif()
 message(STATUS "evm: aivm headers at ${_aivm}")
 
 find_package(intx CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
 
 # evmc — the VM interface the seam speaks, a submodule of the cevm checkout.
 # EXCLUDE_FROM_ALL because only the header-only evmc_cpp is linked; the loader,
@@ -96,7 +97,7 @@ add_subdirectory(${_cevm}/lib/cevm_precompiles cevm_precompiles)
 # cevm-state is the host and the state, which a precompile call does not touch.
 add_library(cevm_state_precompiles STATIC ${_cevm}/test/state/precompiles.cpp)
 target_include_directories(cevm_state_precompiles PUBLIC ${_cevm} PRIVATE ${_aivm})
-target_link_libraries(cevm_state_precompiles PUBLIC cevm::precompiles evmc::evmc_cpp intx::intx)
+target_link_libraries(cevm_state_precompiles PUBLIC cevm::precompiles evmc::evmc_cpp intx::intx PRIVATE nlohmann_json::nlohmann_json)
 
 # The evaluator. It is not a test: it prints cevm's answer for every vector in
 # conformance/corpus/precompile_vectors.tsv and says nothing about whether that

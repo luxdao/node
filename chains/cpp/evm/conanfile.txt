@@ -6,6 +6,7 @@
 [requires]
 lux-crypto/1.4.5
 intx/0.15.0
+nlohmann_json/3.11.3
 
 [generators]
 CMakeDeps

@@ -39,7 +39,7 @@
 
 use std::ops::Range;
 
-use lux_evm::{Precompiles, Profile};
+use lux_evm::{mlkem, poai, precompile::MODULES, xwing, Precompiles, Profile};
 use revm::context::{ContextTr, JournalTr, LocalContextTr};
 use revm::handler::PrecompileProvider;
 use revm::interpreter::{
@@ -86,11 +86,16 @@ fn main() {
         }
     };
 
-    // One set and one context for the whole corpus. A precompile touches
-    // nothing but its own input, so there is no state for a vector to leave
-    // behind for the next one, and standing the machine up 235 times would
-    // only be 235 chances for the vectors to stop being independent.
-    let mut precompiles = Precompiles::new(SPEC, Profile::default());
+    // One set and one context for the whole corpus. Serve the exact Lux
+    // precompile set enabled in mainnet's upgrade.json that this corpus tests:
+    // the seven BLS12-381 modules, AI Mining (0x0300..0000), ML-KEM (0x012201),
+    // and X-Wing (0x2221).
+    let active: Vec<Address> = MODULES
+        .iter()
+        .map(|m| m.address)
+        .chain([poai::ADDRESS, mlkem::ADDRESS, xwing::ADDRESS])
+        .collect();
+    let mut precompiles = Precompiles::new(SPEC, Profile::default()).serving(&active);
     let mut context = Context::mainnet();
     // Depth one: a call whose `to` is the precompile, which is what every
     // vector in this corpus is. revm keeps a refused call's message only at
@@ -187,7 +192,7 @@ fn run<CTX: ContextTr>(precompiles: &mut Precompiles, context: &mut CTX, v: &Vec
     // splits price from body the way Go's does, so it knows what a call cost
     // even when it refused; revm computes the price inside the work and an
     // error carries none. Asked before the run, because the run borrows.
-    let priced = precompiles.module(&v.address).is_some();
+    let priced = precompiles.module(&v.address).is_some() || precompiles.serves_poai(&v.address);
 
     // Bound, so the borrow the call takes ends here and the refusal path below
     // can ask the same precompiles what the call would have cost.

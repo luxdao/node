@@ -141,7 +141,7 @@ func runModule(v Vector, address common.Address, key string) (r Result) {
 			r = Result{ID: v.ID, Status: STATE, Note: "lux:" + key + ": reads chain state"}
 		}
 	}()
-	output, remaining, err := m.Contract.Run(nil, address, address, v.Input, v.Gas, false)
+	output, remaining, err := m.Contract.Run(nil, common.Address{}, address, v.Input, v.Gas, false)
 	return verdict(v, output, remaining, err, "lux:"+key)
 }
 

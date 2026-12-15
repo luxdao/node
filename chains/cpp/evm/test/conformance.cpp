@@ -45,6 +45,7 @@ namespace {
 // where the chain has an empty account, and price modexp by EIP-7883, which no
 // validator charges.
 constexpr evmc_revision kRevision = EVMC_CANCUN;
+const Rules kRules = Rules::all();
 
 constexpr const char* kNone = "-";
 
@@ -91,19 +92,18 @@ constexpr auto kPrices = std::to_array<Price>({
     {0x0000000000000000000000000000000000000008_address, "ecpairing", ecpairing_analyze},
     {0x0000000000000000000000000000000000000009_address, "blake2bf", blake2bf_analyze},
     {0x000000000000000000000000000000000000000a_address, "point_evaluation", point_evaluation_analyze},
-    // Nothing is priced at 0x0b through 0x11 either. EIP-2537 lands at Prague
-    // and the revision above is Cancun, so cevm dispatches nothing in that
-    // range and a price here would be exactly the disagreement check_table()
-    // exists to catch. cevm does carry the seven analyzers, on the finalised
-    // layout — g1add, g1msm, g2add, g2msm, pairing_check, and the two field
-    // maps at the top — and they become priceable the revision the C-Chain
-    // reaches Prague, not before.
-    // Nothing is priced at 0x…0100 or at 0x0300…0003. cevm holds a p256verify
-    // and an aivm body and the chain reaches neither: p256verify arrives at
-    // Osaka, which is past the Cancun above, and aivm's aiInferenceConfig is
-    // in no upgrade.json, so it is in no dispatch table. check_table() below
-    // is what keeps that agreement — a price here for an address the seam does
-    // not serve fails the run.
+    // Lux C-Chain enabled precompiles (BLS12-381 draft layout at 0x0b..0x11,
+    // AI Mining at 0x0300..0000, ML-KEM at 0x..012201, X-Wing at 0x..2221).
+    {0x000000000000000000000000000000000000000b_address, "bls12_g1add", bls12_g1add_analyze},
+    {0x000000000000000000000000000000000000000c_address, "bls12_g1mul", bls12_g1mul_analyze},
+    {0x000000000000000000000000000000000000000d_address, "bls12_g1msm", bls12_g1msm_analyze},
+    {0x000000000000000000000000000000000000000e_address, "bls12_g2add", bls12_g2add_analyze},
+    {0x000000000000000000000000000000000000000f_address, "bls12_g2mul", bls12_g2mul_analyze},
+    {0x0000000000000000000000000000000000000010_address, "bls12_g2msm", bls12_g2msm_analyze},
+    {0x0000000000000000000000000000000000000011_address, "bls12_pairing_check", bls12_pairing_check_analyze},
+    {0x0300000000000000000000000000000000000000_address, "ai_mining", ai_mining_analyze},
+    {0x0000000000000000000000000000000000012201_address, "mlkem", mlkem_analyze},
+    {0x0000000000000000000000000000000000002221_address, "xwing", xwing_analyze},
 });
 
 // The widest address cevm's availability table can hold, so the scan below
@@ -136,7 +136,7 @@ bool check_table()
 {
     for (std::uint32_t i = 0; i <= kLastIndex; ++i) {
         const auto addr = address_of(i);
-        const bool served = is_precompile(kRevision, addr);
+        const bool served = is_precompile(kRevision, kRules, addr);
         const bool priced = price_of(addr) != nullptr;
         if (served != priced) {
             std::fprintf(stderr,
@@ -149,7 +149,7 @@ bool check_table()
     // reach. A price for an address cevm does not serve is the same silent
     // mistake as the reverse, and the loop's range is the stock one.
     for (const auto& p : kPrices) {
-        if (!is_precompile(kRevision, p.address)) {
+        if (!is_precompile(kRevision, kRules, p.address)) {
             std::fprintf(stderr,
                 "evm_conformance: this evaluator prices %s at an address cevm does not serve\n",
                 p.name);
@@ -226,7 +226,7 @@ Row run(const Vector& v)
     Row r;
     r.id = v.id;
 
-    if (!is_precompile(kRevision, v.address)) {
+    if (!is_precompile(kRevision, kRules, v.address)) {
         r.note = "no precompile at this address";
         return r;
     }
@@ -252,7 +252,7 @@ Row run(const Vector& v)
     msg.input_size = v.input.size();
 
     const auto charge = price->analyze({msg.input_data, msg.input_size}, kRevision).gas_cost;
-    const auto result = call_precompile(kRevision, msg);
+    const auto result = call_precompile(kRevision, kRules, msg);
     r.note = std::string("cevm:") + price->name;
 
     switch (result.status_code) {
