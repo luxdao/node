@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "lp_contract": "LP-10600",
-  "generated_at_utc": "2026-12-15T13:08:13Z",
-  "git_commit": "5a5438f",
+  "generated_at_utc": "2026-12-15T17:54:01Z",
+  "git_commit": "52ebef6",
   "host_os": "darwin",
   "host_arch": "arm64",
   "lp_rules_enforced": {
@@ -20,7 +20,7 @@
         "tests_failed": 0,
         "checks_passed": 494,
         "pop_cases": 14,
-        "command": "$HOME/work/lux-cpp/node/build/consensus-build/conformance_test \u0026\u0026 $HOME/work/lux-cpp/node/build/consensus-build/pop_conformance_test"
+        "command": "conformance_test \u0026\u0026 pop_conformance_test"
       },
       "go": {
         "status": "pass",
@@ -211,10 +211,14 @@
     "go_wire_bridge_status": "pass",
     "go_tests_passed": 9,
     "go_tests_failed": 0,
+    "rust_pq_handshake_v2_status": "pass",
+    "rust_pq_tests_passed": 31,
+    "rust_pq_tests_failed": 0,
     "cpp_pq_handshake_v1_status": "pass",
-    "cpp_pq_handshake_v2_ready": false,
-    "rust_pq_handshake_v2_ready": false,
-    "note": "Go PQHandshake V2 (0x02 + RFC 5705 TLS channel binding + FINISH) \u0026 node/zap/p2p LXQ\\x01 bridge pass; Rust pq.rs and C++ pq_handshake.cpp remain on V1 (0x01) and main daemons still use plugin-RPC framing."
+    "cpp_pq_handshake_v2_status": "pass",
+    "cpp_pq_handshake_v2_ready": true,
+    "rust_pq_handshake_v2_ready": true,
+    "note": "Go, Rust (lux-rs/node), and C++ (lux-cpp/node) all pass live PQHandshake V2 (0x02 + RFC 5705 TLS channel binding + 3rd FINISH frame + devnet StrictPQ + Go-generated vector parity); Go node/zap/p2p LXQ\\x01 bridge passes; awaiting full 3-client live daemon mixed-quorum convergence."
   },
   "summary_27": {
     "total": 27,
@@ -427,11 +431,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native rust node daemon"
       ]
@@ -450,11 +453,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native rust node daemon"
       ]
@@ -473,11 +475,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native rust node daemon"
       ]
@@ -496,11 +497,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native rust node daemon"
       ]
@@ -519,11 +519,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native rust node daemon"
       ]
@@ -542,11 +541,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native rust node daemon"
       ]
@@ -565,11 +563,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native rust node daemon"
       ]
@@ -588,11 +585,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native rust node daemon"
       ]
@@ -611,11 +607,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native rust node daemon"
       ]
@@ -634,11 +629,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native cpp node daemon"
       ]
@@ -657,11 +651,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native cpp node daemon"
       ]
@@ -680,11 +673,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH; lux_join_main.cpp maps network_id 3 to Permissive instead of StrictPQ",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native cpp node daemon"
       ]
@@ -703,11 +695,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native cpp node daemon"
       ]
@@ -726,11 +717,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native cpp node daemon"
       ]
@@ -749,11 +739,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH; lux_join_main.cpp maps network_id 3 to Permissive instead of StrictPQ",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native cpp node daemon"
       ]
@@ -772,11 +761,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native cpp node daemon"
       ]
@@ -795,11 +783,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native cpp node daemon"
       ]
@@ -818,11 +805,10 @@
         "consensus_corpus": "pass",
         "hip1482_ha_isolation": "unimplemented",
         "mixed_quorum_interop": "unimplemented",
-        "pq_handshake_v2_wire": "fail",
+        "pq_handshake_v2_wire": "pass",
         "precompiles_differential": "pass"
       },
       "blocking_gaps": [
-        "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH; lux_join_main.cpp maps network_id 3 to Permissive instead of StrictPQ",
         "mixed_quorum_interop: main daemon uses incompatible plugin-RPC framing instead of mTLS 1.3 + PQHandshake V2 + node/zap/p2p",
         "hip1482_ha_isolation: not yet wired into native cpp node daemon"
       ]

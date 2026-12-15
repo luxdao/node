@@ -169,3 +169,71 @@ func TestLP10600EvaluatorRules(t *testing.T) {
 		t.Fatalf("LP-10600 Case 5 must fail on uncovered fields: %+v", res)
 	}
 }
+
+func TestQualifyCellsPQHandshakeV2Gates(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "targets-27.json"))
+	if err != nil {
+		t.Fatalf("read targets-27.json: %v", err)
+	}
+	var m TargetMatrix
+	if err := json.Unmarshal(raw, &m); err != nil {
+		t.Fatalf("parse targets-27.json: %v", err)
+	}
+
+	cons := ConsensusSuiteResult{
+		Status: "pass",
+		ByImpl: map[string]ConsensusClientResult{
+			"go":   {Status: "pass"},
+			"rust": {Status: "pass"},
+			"cpp":  {Status: "pass"},
+		},
+	}
+	diffOK := DifferentialSuiteResult{
+		Status:           "pass",
+		LP10600Compliant: true,
+		ByImpl: map[string]*ImplDiffStats{
+			"go":   {},
+			"rust": {},
+			"cpp":  {},
+		},
+	}
+
+	// When rust_v2=false and cpp_v2=false, Rust and C++ cells fail pq_handshake_v2_wire.
+	cellsFail, _ := qualifyCells(m, cons, diffOK, diffOK, MixedQuorumSuiteResult{
+		GoWireBridgeStatus:      "pass",
+		RustPQHandshakeV2Status: "fail",
+		CppPQHandshakeV2Status:  "fail",
+		RustPQHandshakeV2Ready:  false,
+		CppPQHandshakeV2Ready:   false,
+	})
+	for _, c := range cellsFail {
+		if c.Client == "go" && c.Gates["pq_handshake_v2_wire"] != "pass" {
+			t.Fatalf("%s: go pq_handshake_v2_wire = %q, want pass", c.ID, c.Gates["pq_handshake_v2_wire"])
+		}
+		if (c.Client == "rust" || c.Client == "cpp") && c.Gates["pq_handshake_v2_wire"] != "fail" {
+			t.Fatalf("%s: %s pq_handshake_v2_wire = %q, want fail", c.ID, c.Client, c.Gates["pq_handshake_v2_wire"])
+		}
+	}
+
+	// When rust_v2=true and cpp_v2=true, all 27 cells pass pq_handshake_v2_wire with zero failed gates.
+	cellsPass, summary := qualifyCells(m, cons, diffOK, diffOK, MixedQuorumSuiteResult{
+		GoWireBridgeStatus:      "pass",
+		RustPQHandshakeV2Status: "pass",
+		CppPQHandshakeV2Status:  "pass",
+		RustPQHandshakeV2Ready:  true,
+		CppPQHandshakeV2Ready:   true,
+	})
+	if summary.Total != 27 || summary.Fail != 0 {
+		t.Fatalf("unexpected summary: %+v", summary)
+	}
+	for _, c := range cellsPass {
+		if c.Gates["pq_handshake_v2_wire"] != "pass" {
+			t.Fatalf("%s: pq_handshake_v2_wire = %q, want pass", c.ID, c.Gates["pq_handshake_v2_wire"])
+		}
+		for g, st := range c.Gates {
+			if st == "fail" {
+				t.Fatalf("%s: unexpected fail gate %s", c.ID, g)
+			}
+		}
+	}
+}

@@ -153,13 +153,17 @@ type DifferentialSuiteResult struct {
 }
 
 type MixedQuorumSuiteResult struct {
-	GoWireBridgeStatus     string `json:"go_wire_bridge_status"`
-	GoTestsPassed          int    `json:"go_tests_passed"`
-	GoTestsFailed          int    `json:"go_tests_failed"`
-	CppPQHandshakeV1Status string `json:"cpp_pq_handshake_v1_status"`
-	CppPQHandshakeV2Ready  bool   `json:"cpp_pq_handshake_v2_ready"`
-	RustPQHandshakeV2Ready bool   `json:"rust_pq_handshake_v2_ready"`
-	Note                   string `json:"note"`
+	GoWireBridgeStatus      string `json:"go_wire_bridge_status"`
+	GoTestsPassed           int    `json:"go_tests_passed"`
+	GoTestsFailed           int    `json:"go_tests_failed"`
+	RustPQHandshakeV2Status string `json:"rust_pq_handshake_v2_status"`
+	RustPQTestsPassed       int    `json:"rust_pq_tests_passed"`
+	RustPQTestsFailed       int    `json:"rust_pq_tests_failed"`
+	CppPQHandshakeV1Status  string `json:"cpp_pq_handshake_v1_status"`
+	CppPQHandshakeV2Status  string `json:"cpp_pq_handshake_v2_status"`
+	CppPQHandshakeV2Ready   bool   `json:"cpp_pq_handshake_v2_ready"`
+	RustPQHandshakeV2Ready  bool   `json:"rust_pq_handshake_v2_ready"`
+	Note                    string `json:"note"`
 }
 
 type MatrixSummary27 struct {
@@ -570,7 +574,7 @@ func runConsensusEvaluators(repoRoot, consensusRustDir, consensusCppBuild, home 
 		confBin := filepath.Join(consensusCppBuild, "conformance_test")
 		popBin := filepath.Join(consensusCppBuild, "pop_conformance_test")
 		res := ConsensusClientResult{
-			Command: sanitizeHome(confBin, home) + " && " + sanitizeHome(popBin, home),
+			Command: filepath.Base(confBin) + " && " + filepath.Base(popBin),
 		}
 		_, err1 := os.Stat(confBin)
 		_, err2 := os.Stat(popBin)
@@ -606,12 +610,13 @@ func runConsensusEvaluators(repoRoot, consensusRustDir, consensusCppBuild, home 
 	return out
 }
 
-func runMixedQuorumSuite(repoRoot, cppNodeBuild string) MixedQuorumSuiteResult {
+func runMixedQuorumSuite(repoRoot, rustNodeDir, cppNodeBuild string) MixedQuorumSuiteResult {
 	res := MixedQuorumSuiteResult{
-		CppPQHandshakeV1Status: "unavailable",
-		CppPQHandshakeV2Ready:  false,
-		RustPQHandshakeV2Ready: false,
-		Note:                   "Go PQHandshake V2 (0x02 + RFC 5705 TLS channel binding + FINISH) & node/zap/p2p LXQ\\x01 bridge pass; Rust pq.rs and C++ pq_handshake.cpp remain on V1 (0x01) and main daemons still use plugin-RPC framing.",
+		RustPQHandshakeV2Status: "unavailable",
+		CppPQHandshakeV1Status:  "unavailable",
+		CppPQHandshakeV2Status:  "unavailable",
+		CppPQHandshakeV2Ready:   false,
+		RustPQHandshakeV2Ready:  false,
 	}
 	cmd := exec.Command("go", "test", "-v", "-count=1", "./conformance/mixed_quorum/...")
 	cmd.Dir = repoRoot
@@ -625,13 +630,73 @@ func runMixedQuorumSuite(repoRoot, cppNodeBuild string) MixedQuorumSuiteResult {
 		res.GoWireBridgeStatus = "fail"
 	}
 
+	// Probe live Rust PQHandshake V2 (0x02 + RFC 5705 TLS channel binding + FINISH + Go vector parity).
+	if rustNodeDir != "" {
+		if _, err := os.Stat(filepath.Join(rustNodeDir, "Cargo.toml")); err == nil {
+			rePassed := regexp.MustCompile(`(\d+)\s+passed;\s+(\d+)\s+failed`)
+			libCmd := exec.Command("cargo", "test", "--offline", "--release", "--lib", "pq::tests")
+			libCmd.Dir = rustNodeDir
+			libOut, libErr := libCmd.CombinedOutput()
+
+			hsCmd := exec.Command("cargo", "test", "--offline", "--release", "--test", "handshake")
+			hsCmd.Dir = rustNodeDir
+			hsOut, hsErr := hsCmd.CombinedOutput()
+
+			text := string(libOut) + "\n" + string(hsOut)
+			for _, m := range rePassed.FindAllStringSubmatch(text, -1) {
+				p, _ := strconv.Atoi(m[1])
+				f, _ := strconv.Atoi(m[2])
+				res.RustPQTestsPassed += p
+				res.RustPQTestsFailed += f
+			}
+			hasV2 := strings.Contains(text, "pq::tests::tls_channel_binding_must_match_on_both_sides ... ok") &&
+				strings.Contains(text, "pq::tests::a_corrupted_finish_frame_is_refused ... ok") &&
+				strings.Contains(text, "every_byte_the_go_node_produced_is_reproduced_here ... ok")
+			if libErr == nil && hsErr == nil && res.RustPQTestsPassed > 0 && res.RustPQTestsFailed == 0 && hasV2 {
+				res.RustPQHandshakeV2Status = "pass"
+				res.RustPQHandshakeV2Ready = true
+			} else if strings.Contains(text, "offline") || strings.Contains(text, "failed to download") {
+				res.RustPQHandshakeV2Status = "unavailable"
+			} else {
+				res.RustPQHandshakeV2Status = "fail"
+			}
+		}
+	}
+
+	// Probe live C++ PQHandshake V2 (pq_handshake_test + pq_vector_test against Go-generated V2 vectors).
 	cppPQBin := filepath.Join(cppNodeBuild, "pq_handshake_test")
+	cppVecBin := filepath.Join(cppNodeBuild, "pq_vector_test")
+	var cppHandOK, cppDevnetStrict, cppVecV2OK bool
 	if _, err := os.Stat(cppPQBin); err == nil {
 		if out, err := exec.Command(cppPQBin).CombinedOutput(); err == nil && bytes.Contains(out, []byte("PASS")) {
 			res.CppPQHandshakeV1Status = "pass"
+			cppHandOK = true
+			cppDevnetStrict = bytes.Contains(out, []byte("devnet (3) is Profile::StrictPQ"))
 		} else {
 			res.CppPQHandshakeV1Status = "fail"
 		}
+	}
+	if _, err := os.Stat(cppVecBin); err == nil {
+		if out, err := exec.Command(cppVecBin).CombinedOutput(); err == nil &&
+			bytes.Contains(out, []byte("V2 FINISH")) &&
+			bytes.Contains(out, []byte("all good")) {
+			cppVecV2OK = true
+		}
+	}
+	if cppHandOK && cppDevnetStrict && cppVecV2OK {
+		res.CppPQHandshakeV2Status = "pass"
+		res.CppPQHandshakeV2Ready = true
+	} else if res.CppPQHandshakeV1Status != "unavailable" {
+		res.CppPQHandshakeV2Status = "fail"
+	}
+
+	switch {
+	case res.GoWireBridgeStatus == "pass" && res.RustPQHandshakeV2Ready && res.CppPQHandshakeV2Ready:
+		res.Note = "Go, Rust (lux-rs/node), and C++ (lux-cpp/node) all pass live PQHandshake V2 (0x02 + RFC 5705 TLS channel binding + 3rd FINISH frame + devnet StrictPQ + Go-generated vector parity); Go node/zap/p2p LXQ\\x01 bridge passes; awaiting full 3-client live daemon mixed-quorum convergence."
+	default:
+		res.Note = fmt.Sprintf("Go wire bridge=%s; Rust PQHandshake V2 ready=%v (%s); C++ PQHandshake V2 ready=%v (%s).",
+			res.GoWireBridgeStatus, res.RustPQHandshakeV2Ready, res.RustPQHandshakeV2Status,
+			res.CppPQHandshakeV2Ready, res.CppPQHandshakeV2Status)
 	}
 	return res
 }
@@ -724,15 +789,19 @@ func qualifyCells(matrix TargetMatrix, cons ConsensusSuiteResult, chains7, prec 
 				gaps = append(gaps, "pq_handshake_v2_wire: Go wire bridge test failed")
 			}
 		case "rust":
-			gates["pq_handshake_v2_wire"] = "fail"
-			gaps = append(gaps, "pq_handshake_v2_wire: lux-rs/node pq.rs speaks V1 (0x01) without TLS EKM/FINISH; luxd.rs omits PQHandshake")
-		case "cpp":
-			gates["pq_handshake_v2_wire"] = "fail"
-			msg := "pq_handshake_v2_wire: lux-cpp/node pq_handshake.cpp speaks V1 (0x01) without TLS EKM/FINISH"
-			if t.Environment == "devnet" {
-				msg += "; lux_join_main.cpp maps network_id 3 to Permissive instead of StrictPQ"
+			if mq.RustPQHandshakeV2Ready {
+				gates["pq_handshake_v2_wire"] = "pass"
+			} else {
+				gates["pq_handshake_v2_wire"] = "fail"
+				gaps = append(gaps, "pq_handshake_v2_wire: lux-rs/node PQHandshake V2 live probe failed or unavailable ("+mq.RustPQHandshakeV2Status+")")
 			}
-			gaps = append(gaps, msg)
+		case "cpp":
+			if mq.CppPQHandshakeV2Ready {
+				gates["pq_handshake_v2_wire"] = "pass"
+			} else {
+				gates["pq_handshake_v2_wire"] = "fail"
+				gaps = append(gaps, "pq_handshake_v2_wire: lux-cpp/node PQHandshake V2 live probe failed or unavailable ("+mq.CppPQHandshakeV2Status+")")
+			}
 		}
 
 		// 5. mixed_quorum_interop
@@ -820,6 +889,7 @@ func main() {
 	chainsCppDir := flag.String("chains-cpp", filepath.Join(home, "work/lux-cpp/chains"), "path to external lux-cpp/chains")
 	consensusRustDir := flag.String("consensus-rust", filepath.Join(home, "work/lux/consensus/pkg/rust"), "path to Rust consensus crate")
 	consensusCppBuild := flag.String("consensus-cpp-build", "", "path to built C++ consensus test dir")
+	rustNodeDir := flag.String("rust-node", filepath.Join(home, "work/lux-rs/node"), "path to lux-rs/node checkout")
 	cppNodeBuild := flag.String("cpp-node-build", filepath.Join(home, "work/lux-cpp/node/build"), "path to built lux-cpp/node/build")
 	outPath := flag.String("out", "", "write qualification receipt JSON to this file")
 	strict := flag.Bool("strict", false, "exit 1 unless all LP-10600 gates and all 27 cells pass")
@@ -924,7 +994,7 @@ func main() {
 	}
 
 	// 4. Live mixed-quorum wire bridge & PQHandshake V2 + HIP-1482
-	mqRes := runMixedQuorumSuite(absRepo, *cppNodeBuild)
+	mqRes := runMixedQuorumSuite(absRepo, *rustNodeDir, *cppNodeBuild)
 
 	cells, summary := qualifyCells(matrix, consRes, chains7Res, precRes, mqRes)
 	var scens []ScenarioQualification
@@ -986,9 +1056,10 @@ func main() {
 	fmt.Printf("  Precompiles : %s | agreed=%d/%d | disagreements=%d | uncovered_fields=%d | skipped=%d\n",
 		precRes.Status, precRes.AgreedVectors, precRes.TotalVectors,
 		precRes.DisagreementsTotal, precRes.UncoveredFields, precRes.SkippedFieldsTotal)
-	fmt.Printf("  Mixed-Quorum: go_bridge=%s (%d tests) | cpp_pq_v1=%s | rust_v2=%v | cpp_v2=%v\n",
-		mqRes.GoWireBridgeStatus, mqRes.GoTestsPassed, mqRes.CppPQHandshakeV1Status,
-		mqRes.RustPQHandshakeV2Ready, mqRes.CppPQHandshakeV2Ready)
+	fmt.Printf("  Mixed-Quorum: go_bridge=%s (%d tests) | rust_v2=%v (%d tests) | cpp_v2=%v (%s)\n",
+		mqRes.GoWireBridgeStatus, mqRes.GoTestsPassed,
+		mqRes.RustPQHandshakeV2Ready, mqRes.RustPQTestsPassed,
+		mqRes.CppPQHandshakeV2Ready, mqRes.CppPQHandshakeV2Status)
 	fmt.Printf("  27 Targets  : pass=%d partial=%d fail=%d unimplemented=%d (total=%d)\n",
 		summary.QualifiedPass, summary.Partial, summary.Fail, summary.Unimplemented, summary.Total)
 
