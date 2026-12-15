@@ -73,4 +73,9 @@ type Config struct {
 	AutominingEnabled bool
 	// AutominingInterval is the interval between automatic block production
 	AutominingInterval time.Duration
+
+	// VoteBinding controls whether post-fork blocks expose ids.Empty (Transport,
+	// default for existing mainnets) or the inner block's post-execution state
+	// root (Executed) in ExecutionStateRoot(), optionally gated by height.
+	VoteBinding VoteBindingPolicy
 }

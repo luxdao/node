@@ -27,6 +27,7 @@ import (
 	"github.com/luxfi/node/staking/binding"
 	"github.com/luxfi/node/trace"
 	"github.com/luxfi/node/upgrade"
+	"github.com/luxfi/node/vms/proposervm"
 	// "github.com/luxfi/log" // Unused
 	"github.com/luxfi/math/set"
 	"github.com/luxfi/node/utils/profiler"
@@ -195,6 +196,11 @@ type Config struct {
 	// blocks (the hard cadence floor). Zero keeps the 1s default; high-throughput
 	// / DEX nets set it low (e.g. 1ms) to approach the consensus-finality floor.
 	ProposerMinBlockDelay time.Duration `json:"proposerMinBlockDelay"`
+
+	// VoteBinding controls whether consensus votes bind ExecutionStateRoot to
+	// ids.Empty (Transport, existing mainnet default) or the VM's post-execution
+	// state root (Executed), optionally upgrade-gated by height.
+	VoteBinding proposervm.VoteBindingPolicy `json:"voteBinding"`
 
 	// Network configuration
 	NetworkConfig mesh.Config `json:"networkConfig"`

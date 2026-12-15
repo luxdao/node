@@ -36,6 +36,8 @@ func TestConsensusKeysAreRegisteredFlags(t *testing.T) {
 		ConsensusMaxProcessingKey,
 		ConsensusMaxTimeProcessingKey,
 		ConsensusConvergenceSettleWindowKey,
+		ConsensusVoteBindingKey,
+		ConsensusExecutedBindingHeightKey,
 	} {
 		if fs.Lookup(key) == nil {
 			t.Errorf("--%s is read by getConsensusConfig but is NOT a registered flag; luxd would exit with %q", key, "unknown flag: --"+key)

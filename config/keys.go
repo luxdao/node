@@ -193,6 +193,8 @@ const (
 	ConsensusAppConcurrencyKey                         = "consensus-app-concurrency"
 	ConsensusShutdownTimeoutKey                        = "consensus-shutdown-timeout"
 	ConsensusFrontierPollFrequencyKey                  = "consensus-frontier-poll-frequency"
+	ConsensusVoteBindingKey                            = "consensus-vote-binding"
+	ConsensusExecutedBindingHeightKey                  = "consensus-executed-binding-height"
 	ProposerVMUseCurrentHeightKey                      = "proposervm-use-current-height"
 	ProposerVMMinBlockDelayKey                         = "proposervm-min-block-delay"
 	ProposerVMWindowDurationKey                        = "proposervm-window-duration"

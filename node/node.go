@@ -1399,6 +1399,7 @@ func (n *Node) initChainManager(utxoAssetID ids.ID) error {
 			Grandfather:            n.Config.StakingConfig.Grandfather,
 			ProposerWindowDuration: n.Config.ProposerWindowDuration,
 			ProposerMinBlockDelay:  n.Config.ProposerMinBlockDelay,
+			VoteBinding:            n.Config.VoteBinding,
 			StakingBLSKey:          n.Config.StakingSigningKey,
 			Log:                    n.Log,
 			LogFactory:             n.LogFactory,

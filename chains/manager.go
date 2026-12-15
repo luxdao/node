@@ -370,7 +370,11 @@ type ManagerConfig struct {
 	// ProposerMinBlockDelay overrides the proposervm minimum block delay (0 ⇒ the
 	// 1s default). High-throughput / DEX nets set it low (e.g. 1ms).
 	ProposerMinBlockDelay time.Duration
-	StakingBLSKey         bls.Signer
+	// VoteBinding configures whether proposervm exposes ids.Empty (Transport,
+	// default for existing mainnets) or the inner block's execution state root
+	// (Executed) to consensus, optionally gated by height.
+	VoteBinding   proposervm.VoteBindingPolicy
+	StakingBLSKey bls.Signer
 	TracingEnabled        bool
 	// Must not be used unless [TracingEnabled] is true as this may be nil.
 	Tracer              trace.Tracer
@@ -1449,6 +1453,7 @@ func (m *manager) buildChain(chainParams ChainParameters, sb network.Net) (*chai
 				Grandfather:            m.Grandfather,
 				ProposerWindowDuration: m.ProposerWindowDuration,
 				Registerer:             proposervmReg,
+				VoteBinding:            m.VoteBinding,
 			})
 			chainLog.Info("wrapping chain VM in proposervm for single-proposer-per-height block production",
 				log.Stringer("chainID", chainParams.ID),

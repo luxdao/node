@@ -435,10 +435,18 @@ func (p *postForkCommonComponents) setInnerBlk(innerBlk chain.Block) {
 // inner parent) also collapses for its children. The execution/payload roots are left
 // Empty (the engine treats Empty as "not exposed"); the inner-id collapse is what the
 // finality path needs, and Empty roots keep the signed message byte-compatible.
-func (p *postForkCommonComponents) CanonicalID() ids.ID        { return p.innerBlk.ID() }
-func (p *postForkCommonComponents) ParentCanonicalID() ids.ID  { return p.innerBlk.Parent() }
-func (p *postForkCommonComponents) ExecutionStateRoot() ids.ID { return ids.Empty }
-func (p *postForkCommonComponents) PayloadRoot() ids.ID        { return ids.Empty }
+func (p *postForkCommonComponents) CanonicalID() ids.ID       { return p.innerBlk.ID() }
+func (p *postForkCommonComponents) ParentCanonicalID() ids.ID { return p.innerBlk.Parent() }
+func (p *postForkCommonComponents) ExecutionStateRoot() ids.ID {
+	if p.vm == nil || p.innerBlk == nil {
+		return ids.Empty
+	}
+	if p.vm.Config.VoteBinding.Effective(p.innerBlk.Height()) != VoteBindingExecuted {
+		return ids.Empty
+	}
+	return innerExecutionStateRoot(p.innerBlk)
+}
+func (p *postForkCommonComponents) PayloadRoot() ids.ID { return ids.Empty }
 
 func verifyIsOracleBlock(ctx context.Context, b chain.Block) error {
 	oracle, ok := b.(OracleBlock)

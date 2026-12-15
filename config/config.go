@@ -1987,6 +1987,15 @@ func GetNodeConfig(v *viper.Viper) (node.Config, error) {
 	if nodeConfig.ProposerMinBlockDelay < 0 {
 		return node.Config{}, fmt.Errorf("%s must not be negative", ProposerVMMinBlockDelayKey)
 	}
+	voteBindingMode, err := proposervm.ParseVoteBinding(v.GetString(ConsensusVoteBindingKey))
+	if err != nil {
+		return node.Config{}, fmt.Errorf("%s: %w", ConsensusVoteBindingKey, err)
+	}
+	nodeConfig.VoteBinding = proposervm.VoteBindingPolicy{Mode: voteBindingMode}
+	if v.IsSet(ConsensusExecutedBindingHeightKey) {
+		h := v.GetUint64(ConsensusExecutedBindingHeightKey)
+		nodeConfig.VoteBinding.ExecutedAtHeight = &h
+	}
 	// Halflife of continuous averager used in health checks
 	healthCheckAveragerHalflife := v.GetDuration(HealthCheckAveragerHalflifeKey)
 	if healthCheckAveragerHalflife <= 0 {
