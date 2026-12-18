@@ -6,8 +6,8 @@ package proposervm
 import (
 	"context"
 
-	"github.com/luxfi/node/vms/proposervm/summary"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/node/vms/proposervm/summary"
+	chain "lux.network/vm/chain"
 )
 
 var _ chain.StateSummary = (*stateSummary)(nil)

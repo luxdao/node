@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/luxfi/crypto/mldsa"
+	"lux.network/crypto/mldsa"
 	"github.com/stretchr/testify/require"
 )
 

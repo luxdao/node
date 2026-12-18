@@ -8,8 +8,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/message"
+	"lux.network/log"
+	"lux.network/node/message"
 )
 
 var (

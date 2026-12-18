@@ -4,8 +4,8 @@
 package execute
 
 import (
-	"github.com/luxfi/node/vms/example/xsvm/block"
-	"github.com/luxfi/node/vms/example/xsvm/tx"
+	"lux.network/node/vms/example/xsvm/block"
+	"lux.network/node/vms/example/xsvm/tx"
 )
 
 var _ tx.Visitor = (*TxExpectsContext)(nil)

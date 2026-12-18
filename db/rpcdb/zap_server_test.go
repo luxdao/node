@@ -11,9 +11,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
+	zapwire "lux.network/api/zap"
+	"lux.network/database"
+	"lux.network/database/memdb"
 )
 
 // startZAPServer spawns a ZAPServer over an in-memory listener bound to

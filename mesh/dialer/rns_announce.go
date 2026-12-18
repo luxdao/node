@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/net/endpoints"
+	"lux.network/log"
+	"lux.network/net/endpoints"
 )
 
 // Wire format constants for RNS announcements.

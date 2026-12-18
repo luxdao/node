@@ -16,8 +16,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/luxfi/node/vms/platformvm/genesis"
-	pchaintxs "github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/genesis"
+	pchaintxs "lux.network/node/vms/platformvm/txs"
 )
 
 func TestZZZ_GateProbe_PerChainDigest(t *testing.T) {

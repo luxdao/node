@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	vmcore "github.com/luxfi/vm"
-	consensuschain "github.com/luxfi/vm/chain"
+	"lux.network/database"
+	"lux.network/ids"
+	vmcore "lux.network/vm"
+	consensuschain "lux.network/vm/chain"
 )
 
 // VM is a test VM that can be used for testing

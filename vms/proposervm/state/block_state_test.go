@@ -10,13 +10,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/staking"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/metric"
+	"lux.network/node/staking"
 
-	"github.com/luxfi/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/block"
 )
 
 func testBlockState(require *require.Assertions, bs BlockState) {

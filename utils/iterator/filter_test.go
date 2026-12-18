@@ -9,10 +9,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/state"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/state"
 
-	. "github.com/luxfi/node/utils/iterator"
+	. "lux.network/node/utils/iterator"
 )
 
 func TestFilter(t *testing.T) {

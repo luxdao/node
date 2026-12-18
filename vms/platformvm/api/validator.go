@@ -4,9 +4,9 @@
 package api
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/utils/json"
-	"github.com/luxfi/vm/types"
+	"lux.network/ids"
+	"lux.network/node/utils/json"
+	"lux.network/vm/types"
 )
 
 // APIL1Validator is the representation of a L1 validator sent over APIs.

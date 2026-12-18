@@ -8,25 +8,25 @@ import (
 	"math/big"
 	"strings"
 
-	gethcommon "github.com/luxfi/geth/common"
-	"github.com/luxfi/geth/ethclient"
+	gethcommon "lux.network/geth/common"
+	"lux.network/geth/ethclient"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	server "github.com/luxfi/node/server/http"
-	_ "github.com/luxfi/node/vms/components/lux" // registers utxo.ParseUTXO ZAP dispatcher
-	"github.com/luxfi/node/vms/platformvm"
-	"github.com/luxfi/node/wallet/chain/p"
-	"github.com/luxfi/node/wallet/chain/x"
-	"github.com/luxfi/rpc"
-	"github.com/luxfi/sdk/info"
-	lux "github.com/luxfi/utxo"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/math/set"
+	server "lux.network/node/server/http"
+	_ "lux.network/node/vms/components/lux" // registers utxo.ParseUTXO ZAP dispatcher
+	"lux.network/node/vms/platformvm"
+	"lux.network/node/wallet/chain/p"
+	"lux.network/node/wallet/chain/x"
+	"lux.network/rpc"
+	"lux.network/sdk/info"
+	lux "lux.network/utxo"
 
-	ethcommon "github.com/luxfi/geth/common"
-	pbuilder "github.com/luxfi/node/wallet/chain/p/builder"
-	xbuilder "github.com/luxfi/node/wallet/chain/x/builder"
-	walletcommon "github.com/luxfi/node/wallet/network/primary/common"
+	ethcommon "lux.network/geth/common"
+	pbuilder "lux.network/node/wallet/chain/p/builder"
+	xbuilder "lux.network/node/wallet/chain/x/builder"
+	walletcommon "lux.network/node/wallet/network/primary/common"
 )
 
 // EthAccount represents an Ethereum account's state

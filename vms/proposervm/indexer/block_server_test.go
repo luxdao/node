@@ -10,8 +10,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/ids"
+	chain "lux.network/vm/chain"
 )
 
 var (

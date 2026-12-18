@@ -11,8 +11,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	luxatomic "github.com/luxfi/atomic"
-	"github.com/luxfi/log"
+	luxatomic "lux.network/atomic"
+	"lux.network/log"
 )
 
 var _ Resolver = (*mockResolver)(nil)

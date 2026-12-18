@@ -9,9 +9,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	compression "github.com/luxfi/compress"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
+	compression "lux.network/compress"
+	"lux.network/ids"
+	"lux.network/metric"
 )
 
 func Test_newOutboundBuilder(t *testing.T) {

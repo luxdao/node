@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/luxfi/math/set"
+	"lux.network/math/set"
 )
 
 // verifiedHeights is read and written from different goroutines.

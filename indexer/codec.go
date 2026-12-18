@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"errors"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // On-disk encoding of an indexed Container. Big-endian wire layout:

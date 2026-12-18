@@ -9,14 +9,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/chains/ownership"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/container/buffer"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/network"
+	"lux.network/chains/ownership"
+	"lux.network/constants"
+	"lux.network/container/buffer"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/node/network"
 )
 
 // committee stands in for the M-Chain: it returns the attestation recorded for a

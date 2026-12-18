@@ -8,12 +8,12 @@ import (
 	"log"
 	"time"
 
-	"github.com/luxfi/address"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/wallet/chain/x"
-	"github.com/luxfi/node/wallet/chain/x/builder"
-	"github.com/luxfi/node/wallet/network/primary"
-	"github.com/luxfi/node/wallet/network/primary/common"
+	"lux.network/address"
+	"lux.network/math/set"
+	"lux.network/node/wallet/chain/x"
+	"lux.network/node/wallet/chain/x/builder"
+	"lux.network/node/wallet/network/primary"
+	"lux.network/node/wallet/network/primary/common"
 )
 
 func main() {

@@ -6,13 +6,13 @@ package lux
 import (
 	"errors"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/linkeddb"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/cache/metercacher"
+	"lux.network/database"
+	"lux.network/database/linkeddb"
+	"lux.network/database/prefixdb"
+	"lux.network/ids"
+	"lux.network/metric"
+	"lux.network/node/cache"
+	"lux.network/node/cache/metercacher"
 )
 
 const (

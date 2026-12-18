@@ -28,19 +28,19 @@ import (
 	"fmt"
 	"slices"
 
-	apiinfo "github.com/luxfi/api/info"
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/zap-proto/zip"
+	apiinfo "lux.network/api/info"
+	apitypes "lux.network/api/types"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
+	"zap-proto.io/zip"
 
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/node/version"
+	"lux.network/node/upgrade"
+	"lux.network/node/version"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc
@@ -59,20 +59,20 @@ func (i *Info) Ops() *zip.App {
 			Version:     i.release(),
 		},
 	})
-	zip.Get(app, "/node/version", i.nodeVersion)
-	zip.Get(app, "/node/id", i.identity)
-	zip.Get(app, "/node/ip", i.address)
-	zip.Get(app, "/network/id", i.networkID)
-	zip.Get(app, "/network/name", i.networkName)
-	zip.Get(app, "/chain/id", i.chainID)
-	zip.Get(app, "/chain/bootstrapped", i.bootstrapped)
-	zip.Get(app, "/chains", i.chains)
-	zip.Get(app, "/peers", i.peers)
-	zip.Get(app, "/lps", i.lps)
-	zip.Get(app, "/vms", i.vms)
-	zip.Get(app, "/upgrades", i.upgrades)
-	zip.Get(app, "/uptime", i.uptime)
-	zip.Get(app, "/fees", i.fees)
+	app.Get("/node/version", i.nodeVersion)
+	app.Get("/node/id", i.identity)
+	app.Get("/node/ip", i.address)
+	app.Get("/network/id", i.networkID)
+	app.Get("/network/name", i.networkName)
+	app.Get("/chain/id", i.chainID)
+	app.Get("/chain/bootstrapped", i.bootstrapped)
+	app.Get("/chains", i.chains)
+	app.Get("/peers", i.peers)
+	app.Get("/lps", i.lps)
+	app.Get("/vms", i.vms)
+	app.Get("/upgrades", i.upgrades)
+	app.Get("/uptime", i.uptime)
+	app.Get("/fees", i.fees)
 	return app
 }
 

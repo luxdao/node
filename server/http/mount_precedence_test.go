@@ -18,7 +18,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 func namedHandler(name string, seen *string) http.Handler {

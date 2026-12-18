@@ -9,9 +9,9 @@ import (
 
 	"github.com/google/btree"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 // StakerIterator is an iterator for Staker objects.

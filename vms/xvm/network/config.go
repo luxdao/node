@@ -6,7 +6,7 @@ package network
 import (
 	"time"
 
-	"github.com/luxfi/constants"
+	"lux.network/constants"
 )
 
 var DefaultConfig = Config{

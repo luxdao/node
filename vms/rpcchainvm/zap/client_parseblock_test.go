@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	zapwire "lux.network/api/zap"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // TestParseBlock_MalformedBlockID_IsTypedAndQuarantined is the guard on the

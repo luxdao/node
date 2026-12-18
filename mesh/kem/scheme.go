@@ -24,7 +24,7 @@
 package kem
 
 import (
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // KeyExchangeID is the wire byte that identifies the key-exchange / KEM

@@ -8,8 +8,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/util"
+	"lux.network/ids"
+	"lux.network/util"
 )
 
 func TestSet(t *testing.T) {

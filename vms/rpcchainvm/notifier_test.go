@@ -12,7 +12,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 )
 
 type notifier func(_ context.Context, msg Message) error

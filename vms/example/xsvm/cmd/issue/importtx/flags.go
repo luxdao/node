@@ -6,9 +6,9 @@ package importtx
 import (
 	"github.com/spf13/pflag"
 
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/wallet/network/primary"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	"lux.network/node/wallet/network/primary"
 )
 
 const (

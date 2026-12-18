@@ -12,7 +12,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/net/endpoints"
+	"lux.network/net/endpoints"
 )
 
 func TestNewRNSIdentity(t *testing.T) {

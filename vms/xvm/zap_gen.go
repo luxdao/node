@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"strings"
 
-	formatting "github.com/luxfi/formatting"
-	ids "github.com/luxfi/ids"
-	json "github.com/luxfi/node/utils/json"
-	utxo "github.com/luxfi/utxo"
-	zap "github.com/zap-proto/go"
+	formatting "lux.network/formatting"
+	ids "lux.network/ids"
+	json "lux.network/node/utils/json"
+	utxo "lux.network/utxo"
+	zap "zap-proto.io/go"
 )
 
 // ---- AssetDefinition ---------------------------------------------------

@@ -18,8 +18,8 @@ package genesis
 import (
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/xvm"
+	"lux.network/ids"
+	"lux.network/node/vms/xvm"
 )
 
 // AssetDescriptor is the JSON-shaped primary-asset descriptor that

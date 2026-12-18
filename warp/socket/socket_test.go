@@ -7,7 +7,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 	"github.com/stretchr/testify/require"
 )
 

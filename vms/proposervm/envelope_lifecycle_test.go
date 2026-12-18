@@ -25,14 +25,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	validatorstest "github.com/luxfi/validators/validatorstest"
-	vmcore "github.com/luxfi/vm"
-	vmchain "github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/ids"
+	validatorstest "lux.network/validators/validatorstest"
+	vmcore "lux.network/vm"
+	vmchain "lux.network/vm/chain"
+	"lux.network/vm/chain/blocktest"
 
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/proposer"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/proposer"
 )
 
 // envSignals is an inner block that answers the application-level questions an

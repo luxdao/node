@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"syscall"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 )
 
 const DefaultFDLimit = 32 * 1024

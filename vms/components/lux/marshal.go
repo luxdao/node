@@ -33,8 +33,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/zap"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/zap"
 )
 
 // ErrOutNotWireSerializable is returned when an in-memory Out/In is not a

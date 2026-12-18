@@ -6,17 +6,17 @@ package executor
 import (
 	"errors"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/txs/mempool"
-	"github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/metrics"
-	"github.com/luxfi/node/vms/xvm/state"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/node/vms/xvm/txs/executor"
-	"github.com/luxfi/timer/mockable"
-	chain "github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/chains/atomic"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/txs/mempool"
+	"lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/metrics"
+	"lux.network/node/vms/xvm/state"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/txs/executor"
+	"lux.network/timer/mockable"
+	chain "lux.network/vm/chain"
+	"lux.network/vm/chains/atomic"
 )
 
 var (

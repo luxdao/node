@@ -7,8 +7,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/ids"
+	"lux.network/vm/chain/blocktest"
 )
 
 func rlpEncodeBytes(b []byte) []byte {

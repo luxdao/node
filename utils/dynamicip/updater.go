@@ -8,8 +8,8 @@ import (
 	"net/netip"
 	"time"
 
-	luxatomic "github.com/luxfi/atomic"
-	luxlog "github.com/luxfi/log"
+	luxatomic "lux.network/atomic"
+	luxlog "lux.network/log"
 )
 
 const ipResolutionTimeout = 10 * time.Second

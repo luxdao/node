@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/util"
+	"lux.network/log"
+	"lux.network/util"
 )
 
 const (

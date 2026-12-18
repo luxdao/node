@@ -42,7 +42,7 @@ package quasar
 import (
 	"fmt"
 
-	qcert "github.com/luxfi/consensus/protocol/quasar"
+	qcert "lux.network/consensus/protocol/quasar"
 )
 
 // ActivationConfig is the forward-dated activation switch.

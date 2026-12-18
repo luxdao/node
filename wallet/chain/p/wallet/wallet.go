@@ -6,16 +6,16 @@ package wallet
 import (
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/wallet/chain/p/builder"
-	"github.com/luxfi/node/wallet/network/primary/common"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/wallet/chain/p/builder"
+	"lux.network/node/wallet/network/primary/common"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 
-	vmsigner "github.com/luxfi/node/vms/platformvm/signer"
-	walletsigner "github.com/luxfi/node/wallet/chain/p/signer"
+	vmsigner "lux.network/node/vms/platformvm/signer"
+	walletsigner "lux.network/node/wallet/chain/p/signer"
 )
 
 var _ Wallet = (*wallet)(nil)

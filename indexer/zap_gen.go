@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"strings"
 
-	formatting "github.com/luxfi/formatting"
-	json "github.com/luxfi/node/utils/json"
-	zap "github.com/zap-proto/go"
+	formatting "lux.network/formatting"
+	json "lux.network/node/utils/json"
+	zap "zap-proto.io/go"
 )
 
 // ---- FormattedContainer ------------------------------------------------

@@ -13,13 +13,13 @@ package txs
 import (
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/signer"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/zap"
 )
 
 const (

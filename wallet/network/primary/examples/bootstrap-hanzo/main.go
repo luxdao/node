@@ -25,18 +25,18 @@ import (
 	"strings"
 	"time"
 
-	luxbip32 "github.com/luxfi/go-bip32"
-	luxbip39 "github.com/luxfi/go-bip39"
+	luxbip32 "lux.network/go-bip32"
+	luxbip39 "lux.network/go-bip39"
 
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/utils/formatting/address"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/wallet/network/primary"
-	"github.com/luxfi/sdk/info"
-	"github.com/luxfi/sdk/platformvm"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/utils/formatting/address"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/wallet/network/primary"
+	"lux.network/sdk/info"
+	"lux.network/sdk/platformvm"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // Default hanzo EVM VM ID (matches mainnet hanzo deployment).

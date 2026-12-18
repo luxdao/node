@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 func TestGenesis(t *testing.T) {

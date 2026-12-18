@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/consensus/config"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 var validParameters = config.Parameters{

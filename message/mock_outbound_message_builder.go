@@ -16,9 +16,9 @@ import (
 	reflect "reflect"
 	time "time"
 
-	ids "github.com/luxfi/ids"
-	"github.com/luxfi/net/endpoints"
-	p2p "github.com/luxfi/node/proto/p2p"
+	ids "lux.network/ids"
+	"lux.network/net/endpoints"
+	p2p "lux.network/node/proto/p2p"
 )
 
 // MockOutboundMsgBuilder is a mock of OutboundMsgBuilder interface.

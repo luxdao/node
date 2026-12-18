@@ -7,8 +7,8 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/luxfi/container/linked"
-	"github.com/luxfi/node/utils/wrappers"
+	"lux.network/container/linked"
+	"lux.network/node/utils/wrappers"
 )
 
 var errEmptyCacheTooLarge = errors.New("cache is empty yet still too large")

@@ -4,7 +4,7 @@
 package summary
 
 import (
-	"github.com/luxfi/crypto/hash"
+	"lux.network/crypto/hash"
 )
 
 func Build(

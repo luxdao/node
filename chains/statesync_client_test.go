@@ -6,14 +6,14 @@ package chains
 import (
 	"bytes"
 	"encoding/binary"
-	"github.com/luxfi/node/message"
-	"github.com/luxfi/node/proto/p2p"
+	"lux.network/node/message"
+	"lux.network/node/proto/p2p"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain/summary"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/vm/chain"
+	"lux.network/consensus/engine/chain/summary"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/vm/chain"
 )
 
 // A reply reaches the round that asked for it. Without this the adoption round

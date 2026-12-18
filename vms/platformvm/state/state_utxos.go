@@ -6,9 +6,9 @@ package state
 import (
 	"fmt"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	lux "github.com/luxfi/utxo"
+	"lux.network/database"
+	"lux.network/ids"
+	lux "lux.network/utxo"
 )
 
 func (s *state) GetUTXO(utxoID ids.ID) (*lux.UTXO, error) {

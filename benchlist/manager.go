@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	metrics "github.com/luxfi/metric"
-	validators "github.com/luxfi/validators"
+	"lux.network/ids"
+	"lux.network/log"
+	metrics "lux.network/metric"
+	validators "lux.network/validators"
 )
 
 // NewManager creates a new benchlist manager

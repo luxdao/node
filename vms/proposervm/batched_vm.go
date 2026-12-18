@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/ids"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/ids"
+	chain "lux.network/vm/chain"
 
-	statelessblock "github.com/luxfi/node/vms/proposervm/block"
+	statelessblock "lux.network/node/vms/proposervm/block"
 )
 
 var _ chain.BatchedChainVM = (*VM)(nil)

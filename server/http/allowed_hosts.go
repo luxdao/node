@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/go-json-experiment/json"
-	"github.com/luxfi/math/set"
+	"lux.network/math/set"
 )
 
 const wildcard = "*"

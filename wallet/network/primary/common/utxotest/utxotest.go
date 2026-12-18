@@ -10,10 +10,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/wallet/network/primary/common"
-	lux "github.com/luxfi/utxo"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/wallet/network/primary/common"
+	lux "lux.network/utxo"
 )
 
 func NewDeterministicChainUTXOs(t *testing.T, utxoSets map[ids.ID][]*lux.UTXO) *DeterministicChainUTXOs {

@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/mock/gomock"
+	"lux.network/mock/gomock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/signer"
+	"lux.network/node/vms/platformvm/txs"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var errCustom = errors.New("custom")

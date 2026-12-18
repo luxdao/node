@@ -4,7 +4,7 @@
 package p
 
 import (
-	pwallet "github.com/luxfi/node/wallet/chain/p/wallet"
+	pwallet "lux.network/node/wallet/chain/p/wallet"
 )
 
 // Re-export wallet types so that importers of wallet/chain/p can access them

@@ -50,11 +50,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // mod is this module, and the only tree wire writes into without being told to.
-const mod = "github.com/luxfi/node"
+const mod = "lux.network/node"
 
 func main() {
 	var (

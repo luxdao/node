@@ -6,7 +6,7 @@ package quasar
 import (
 	"context"
 
-	qcert "github.com/luxfi/consensus/protocol/quasar"
+	qcert "lux.network/consensus/protocol/quasar"
 )
 
 // Subject is the finalized-block position a cert must certify — the producer's

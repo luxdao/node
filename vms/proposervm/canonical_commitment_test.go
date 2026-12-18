@@ -20,8 +20,8 @@ package proposervm
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/ids"
+	"lux.network/vm/chain/blocktest"
 )
 
 // canonicalCommitter mirrors the exact (unexported) structural interface the

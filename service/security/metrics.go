@@ -6,8 +6,8 @@ package security
 import (
 	"strconv"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/metric"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/metric"
 )
 
 // Metrics owns the Prometheus gauges and counters that expose the

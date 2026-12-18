@@ -13,11 +13,11 @@ import (
 	reflect "reflect"
 	time "time"
 
-	database "github.com/luxfi/database"
-	ids "github.com/luxfi/ids"
-	block "github.com/luxfi/node/vms/xvm/block"
-	txs "github.com/luxfi/node/vms/xvm/txs"
-	utxo "github.com/luxfi/utxo"
+	database "lux.network/database"
+	ids "lux.network/ids"
+	block "lux.network/node/vms/xvm/block"
+	txs "lux.network/node/vms/xvm/txs"
+	utxo "lux.network/utxo"
 	gomock "go.uber.org/mock/gomock"
 )
 

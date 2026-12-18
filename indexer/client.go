@@ -7,10 +7,10 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/utils/json"
-	"github.com/luxfi/rpc"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/node/utils/json"
+	"lux.network/rpc"
 )
 
 type Client struct {

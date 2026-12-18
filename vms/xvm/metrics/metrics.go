@@ -6,10 +6,10 @@ package metrics
 import (
 	"errors"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/txs"
 )
 
 var _ Metrics = (*metricsImpl)(nil)

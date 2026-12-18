@@ -15,9 +15,9 @@ package genesis
 import (
 	"fmt"
 
-	"github.com/luxfi/node/vms/platformvm/txs"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/zap"
+	"lux.network/node/vms/platformvm/txs"
+	lux "lux.network/utxo"
+	"lux.network/zap"
 )
 
 // Genesis object layout (size 72):

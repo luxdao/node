@@ -13,12 +13,12 @@ import (
 	"sync"
 	"time"
 
-	apihealth "github.com/luxfi/api/health"
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/util"
+	apihealth "lux.network/api/health"
+	apitypes "lux.network/api/types"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/metric"
+	"lux.network/util"
 )
 
 var (

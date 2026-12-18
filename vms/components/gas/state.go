@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"math"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 var ErrInsufficientCapacity = errors.New("insufficient capacity")

@@ -3,7 +3,7 @@
 
 package buffer
 
-import "github.com/luxfi/node/utils"
+import "lux.network/node/utils"
 
 const defaultInitSize = 32
 

@@ -4,10 +4,10 @@
 package state
 
 import (
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/database/versiondb"
+	"lux.network/database/prefixdb"
+	"lux.network/database/versiondb"
 )
 
 var (

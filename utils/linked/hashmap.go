@@ -3,7 +3,7 @@
 
 package linked
 
-import "github.com/luxfi/node/utils"
+import "lux.network/node/utils"
 
 type keyValue[K, V any] struct {
 	key   K

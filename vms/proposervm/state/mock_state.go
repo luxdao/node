@@ -14,9 +14,9 @@ import (
 
 	reflect "reflect"
 
-	choices "github.com/luxfi/consensus/core/choices"
-	ids "github.com/luxfi/ids"
-	block "github.com/luxfi/node/vms/proposervm/block"
+	choices "lux.network/consensus/core/choices"
+	ids "lux.network/ids"
+	block "lux.network/node/vms/proposervm/block"
 )
 
 // MockState is a mock of State interface.

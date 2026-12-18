@@ -15,9 +15,9 @@ import (
 	context "context"
 	reflect "reflect"
 
-	maybe "github.com/luxfi/container/maybe"
-	database "github.com/luxfi/database"
-	ids "github.com/luxfi/ids"
+	maybe "lux.network/container/maybe"
+	database "lux.network/database"
+	ids "lux.network/ids"
 )
 
 // MockMerkleDB is a mock of MerkleDB interface.

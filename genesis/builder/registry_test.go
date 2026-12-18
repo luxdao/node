@@ -10,17 +10,17 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/utxo/bls12381fx"
-	"github.com/luxfi/utxo/ed25519fx"
-	"github.com/luxfi/utxo/mldsafx"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/schnorrfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/utxo/secp256r1fx"
-	"github.com/luxfi/utxo/slhdsafx"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/utxo/bls12381fx"
+	"lux.network/utxo/ed25519fx"
+	"lux.network/utxo/mldsafx"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/schnorrfx"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/utxo/secp256r1fx"
+	"lux.network/utxo/slhdsafx"
 )
 
 // TestChainAliasesRegistryParity asserts that the registry-derived

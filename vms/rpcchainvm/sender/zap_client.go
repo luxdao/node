@@ -6,10 +6,10 @@ package sender
 import (
 	"context"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/p2p"
+	zapwire "lux.network/api/zap"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/p2p"
 )
 
 var _ p2p.Sender = (*zapClient)(nil)

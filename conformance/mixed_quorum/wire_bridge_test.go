@@ -14,13 +14,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/conformance/mixed_quorum"
-	"github.com/luxfi/node/mesh/kem"
-	"github.com/luxfi/node/mesh/peer"
-	"github.com/luxfi/validators"
+	"lux.network/consensus/engine/chain"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/node/conformance/mixed_quorum"
+	"lux.network/node/mesh/kem"
+	"lux.network/node/mesh/peer"
+	"lux.network/validators"
 )
 
 // Golden canonical vote message hex strings pinned verbatim in

@@ -7,7 +7,7 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/luxfi/math"
+	"lux.network/math"
 )
 
 var _ Calculator = (*calculator)(nil)

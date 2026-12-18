@@ -12,10 +12,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/container/maybe"
-	hash "github.com/luxfi/crypto/hash"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
+	"lux.network/container/maybe"
+	hash "lux.network/crypto/hash"
+	"lux.network/database/memdb"
+	"lux.network/ids"
 )
 
 func getBasicDB() (*merkleDB, error) {

@@ -8,8 +8,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/consensus/core/router"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/core/router"
+	"lux.network/ids"
 )
 
 // TestToConsensusOp_TableAlignedWithRouter guards the whole class, not the one

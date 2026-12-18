@@ -13,9 +13,9 @@ import (
 	context "context"
 	reflect "reflect"
 
-	ids "github.com/luxfi/ids"
-	set "github.com/luxfi/math/set"
-	warp "github.com/luxfi/warp"
+	ids "lux.network/ids"
+	set "lux.network/math/set"
+	warp "lux.network/warp"
 	gomock "go.uber.org/mock/gomock"
 )
 

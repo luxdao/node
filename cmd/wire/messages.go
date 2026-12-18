@@ -3,21 +3,21 @@
 package main
 
 import (
-	admin "github.com/luxfi/api/admin"
-	health "github.com/luxfi/api/health"
-	info "github.com/luxfi/api/info"
-	types "github.com/luxfi/api/types"
-	node "github.com/luxfi/node/config/node"
-	indexer "github.com/luxfi/node/indexer"
-	info2 "github.com/luxfi/node/service/info"
-	security "github.com/luxfi/node/service/security"
-	upgrade "github.com/luxfi/node/upgrade"
-	api "github.com/luxfi/node/vms/example/xsvm/api"
-	platformvm "github.com/luxfi/node/vms/platformvm"
-	api2 "github.com/luxfi/node/vms/platformvm/api"
-	fee "github.com/luxfi/node/vms/platformvm/validators/fee"
-	proposervm "github.com/luxfi/node/vms/proposervm"
-	xvm "github.com/luxfi/node/vms/xvm"
+	admin "lux.network/api/admin"
+	health "lux.network/api/health"
+	info "lux.network/api/info"
+	types "lux.network/api/types"
+	node "lux.network/node/config/node"
+	indexer "lux.network/node/indexer"
+	info2 "lux.network/node/service/info"
+	security "lux.network/node/service/security"
+	upgrade "lux.network/node/upgrade"
+	api "lux.network/node/vms/example/xsvm/api"
+	platformvm "lux.network/node/vms/platformvm"
+	api2 "lux.network/node/vms/platformvm/api"
+	fee "lux.network/node/vms/platformvm/validators/fee"
+	proposervm "lux.network/node/vms/proposervm"
+	xvm "lux.network/node/vms/xvm"
 )
 
 // messages is what this node's registered RPC methods take and return.

@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"runtime/pprof"
 
-	"github.com/luxfi/node/utils/perms"
+	"lux.network/node/utils/perms"
 )
 
 const (

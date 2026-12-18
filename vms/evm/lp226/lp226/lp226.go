@@ -8,9 +8,9 @@ package lp226
 import (
 	"sort"
 
-	"github.com/luxfi/node/vms/components/gas"
+	"lux.network/node/vms/components/gas"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 const (

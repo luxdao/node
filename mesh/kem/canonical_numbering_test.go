@@ -6,8 +6,8 @@ package kem_test
 import (
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/node/mesh/kem"
+	"lux.network/consensus/config"
+	"lux.network/node/mesh/kem"
 )
 
 // TestKEMSchemeIDs_AllUseCanonicalNumbering confirms the node's KEM

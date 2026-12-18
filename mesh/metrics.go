@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/mesh/peer"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/metric"
+	"lux.network/node/mesh/peer"
 )
 
 type metricsImpl struct {

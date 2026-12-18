@@ -7,8 +7,8 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
+	"lux.network/database"
+	"lux.network/ids"
 )
 
 const (

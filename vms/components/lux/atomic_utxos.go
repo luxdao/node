@@ -6,9 +6,9 @@ package lux
 import (
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/vm/chains/atomic"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/vm/chains/atomic"
 )
 
 var _ AtomicUTXOManager = (*atomicUTXOManager)(nil)

@@ -17,9 +17,9 @@ import (
 	reflect "reflect"
 	time "time"
 
-	ids "github.com/luxfi/ids"
-	version "github.com/luxfi/node/version"
-	warp "github.com/luxfi/warp"
+	ids "lux.network/ids"
+	version "lux.network/node/version"
+	warp "lux.network/warp"
 	gomock "go.uber.org/mock/gomock"
 )
 

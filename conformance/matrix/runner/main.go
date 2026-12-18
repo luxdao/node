@@ -511,7 +511,7 @@ func runConsensusEvaluators(repoRoot, consensusRustDir, consensusCppBuild, home 
 
 	// 1. Go consensus conformance
 	{
-		cmd := exec.Command("go", "test", "-v", "-count=1", "-timeout", "60s", "github.com/luxfi/consensus/conformance")
+		cmd := exec.Command("go", "test", "-v", "-count=1", "-timeout", "60s", "lux.network/consensus/conformance")
 		cmd.Dir = repoRoot
 		cmd.Env = append(os.Environ(), "GOWORK=off", "GOPROXY=off")
 		raw, err := cmd.CombinedOutput()

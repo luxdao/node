@@ -3,7 +3,7 @@
 
 package metercacher
 
-import "github.com/luxfi/metric"
+import "lux.network/metric"
 
 const (
 	resultLabel = "result"

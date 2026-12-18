@@ -16,11 +16,11 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/config"
-	"github.com/luxfi/node/node"
-	"github.com/luxfi/node/version"
-	"github.com/luxfi/sys/ulimit"
+	"lux.network/log"
+	"lux.network/node/config"
+	"lux.network/node/node"
+	"lux.network/node/version"
+	"lux.network/sys/ulimit"
 )
 
 const Header = `

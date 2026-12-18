@@ -8,14 +8,14 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/luxfi/consensus/networking/handler"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/message"
-	"github.com/luxfi/node/version"
-	"github.com/luxfi/timer"
-	validators "github.com/luxfi/validators"
+	"lux.network/consensus/networking/handler"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/message"
+	"lux.network/node/version"
+	"lux.network/timer"
+	validators "lux.network/validators"
 )
 
 var _ Router = (*ValidatorManager)(nil)

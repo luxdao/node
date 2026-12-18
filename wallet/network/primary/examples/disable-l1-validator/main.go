@@ -8,11 +8,11 @@ import (
 	"log"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/wallet/network/primary"
-	"github.com/luxfi/node/wallet/network/primary/examples/keyutil"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/wallet/network/primary"
+	"lux.network/node/wallet/network/primary/examples/keyutil"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func main() {

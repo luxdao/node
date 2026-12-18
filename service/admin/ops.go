@@ -39,16 +39,16 @@ import (
 	"slices"
 	"strings"
 
-	apiadmin "github.com/luxfi/api/admin"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/filesystem/perms"
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	nodeconfig "github.com/luxfi/node/config/node"
-	"github.com/luxfi/node/utils"
-	"github.com/zap-proto/zip"
+	apiadmin "lux.network/api/admin"
+	"lux.network/constants"
+	"lux.network/filesystem/perms"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	nodeconfig "lux.network/node/config/node"
+	"lux.network/node/utils"
+	"zap-proto.io/zip"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc
@@ -66,24 +66,24 @@ func (a *Service) Ops() *zip.App {
 			Description: "What the operator of a Lux node may do to it: profile it, alias its chains, move its log levels, change what it tracks, read its database and back it up.",
 		},
 	})
-	zip.Post(app, "/profile/cpu/start", a.startCPU)
-	zip.Post(app, "/profile/cpu/stop", a.stopCPU)
-	zip.Post(app, "/profile/memory", a.memoryProfile)
-	zip.Post(app, "/profile/lock", a.lockProfile)
-	zip.Post(app, "/stacktrace", a.stacktrace)
-	zip.Post(app, "/route/alias", a.aliasRoute)
-	zip.Post(app, "/chain/alias", a.aliasChain)
-	zip.Get(app, "/chain/aliases", a.chainAliases)
-	zip.Post(app, "/log/level", a.setLogLevel)
-	zip.Get(app, "/log/level", a.logLevel)
-	zip.Get(app, "/config", a.config)
-	zip.Get(app, "/plugins", a.listVMs)
-	zip.Post(app, "/plugins/load", a.loadVMs)
-	zip.Post(app, "/db/value", a.dbValue)
-	zip.Get(app, "/chains/tracked", a.trackedChains)
-	zip.Post(app, "/chains/tracked", a.trackChains)
-	zip.Post(app, "/snapshot", a.snapshot)
-	zip.Post(app, "/snapshot/restore", a.restore)
+	app.Post("/profile/cpu/start", a.startCPU)
+	app.Post("/profile/cpu/stop", a.stopCPU)
+	app.Post("/profile/memory", a.memoryProfile)
+	app.Post("/profile/lock", a.lockProfile)
+	app.Post("/stacktrace", a.stacktrace)
+	app.Post("/route/alias", a.aliasRoute)
+	app.Post("/chain/alias", a.aliasChain)
+	app.Get("/chain/aliases", a.chainAliases)
+	app.Post("/log/level", a.setLogLevel)
+	app.Get("/log/level", a.logLevel)
+	app.Get("/config", a.config)
+	app.Get("/plugins", a.listVMs)
+	app.Post("/plugins/load", a.loadVMs)
+	app.Post("/db/value", a.dbValue)
+	app.Get("/chains/tracked", a.trackedChains)
+	app.Post("/chains/tracked", a.trackChains)
+	app.Post("/snapshot", a.snapshot)
+	app.Post("/snapshot/restore", a.restore)
 	return app
 }
 

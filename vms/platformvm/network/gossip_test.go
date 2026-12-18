@@ -7,16 +7,16 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	"lux.network/log"
+	"lux.network/metric"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
 
-	"github.com/luxfi/node/vms/txs/mempool"
+	"lux.network/node/vms/txs/mempool"
 
-	pmempool "github.com/luxfi/node/vms/platformvm/txs/mempool"
+	pmempool "lux.network/node/vms/platformvm/txs/mempool"
 )
 
 var errFoo = errors.New("foo")

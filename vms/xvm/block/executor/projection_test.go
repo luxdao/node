@@ -10,19 +10,19 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/crypto/hash"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/metric"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 
-	"github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/node/vms/xvm/state"
-	"github.com/luxfi/node/vms/xvm/state/xvmroot"
-	"github.com/luxfi/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/fxs"
+	"lux.network/node/vms/xvm/state"
+	"lux.network/node/vms/xvm/state/xvmroot"
+	"lux.network/node/vms/xvm/txs"
 )
 
 // projTestParser is the block parser used to stand up a real xvm state for the

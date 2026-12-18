@@ -14,10 +14,10 @@ import (
 
 	gomock "go.uber.org/mock/gomock"
 
-	ids "github.com/luxfi/ids"
-	verify "github.com/luxfi/node/vms/components/verify"
-	txs "github.com/luxfi/node/vms/platformvm/txs"
-	lux "github.com/luxfi/utxo"
+	ids "lux.network/ids"
+	verify "lux.network/node/vms/components/verify"
+	txs "lux.network/node/vms/platformvm/txs"
+	lux "lux.network/utxo"
 )
 
 // MockVerifier is a mock of Verifier interface.

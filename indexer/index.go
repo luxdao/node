@@ -8,14 +8,14 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	nodeconsensus "github.com/luxfi/node/consensus"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/timer/mockable"
+	"lux.network/database"
+	"lux.network/database/prefixdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	nodeconsensus "lux.network/node/consensus"
+	"lux.network/runtime"
+	"lux.network/timer/mockable"
 )
 
 // Maximum number of containers IDs that can be fetched at a time in a call to

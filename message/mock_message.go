@@ -12,7 +12,7 @@ package message
 import (
 	reflect "reflect"
 
-	gomock "github.com/luxfi/mock/gomock"
+	gomock "lux.network/mock/gomock"
 )
 
 // MockOutboundMessage is a mock of OutboundMessage interface.

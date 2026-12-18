@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/luxfi/address"
-	"github.com/luxfi/crypto/secp256k1"
+	"lux.network/address"
+	"lux.network/crypto/secp256k1"
 )
 
 func main() {

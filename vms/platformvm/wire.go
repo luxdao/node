@@ -9,12 +9,12 @@ import (
 	jsonv2 "github.com/go-json-experiment/json"
 	jsonv1 "github.com/go-json-experiment/json/v1"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 
-	"github.com/luxfi/node/utils/json"
-	"github.com/luxfi/node/vms/components/gas"
-	api "github.com/luxfi/node/vms/platformvm/api"
-	validators "github.com/luxfi/validators"
+	"lux.network/node/utils/json"
+	"lux.network/node/vms/components/gas"
+	api "lux.network/node/vms/platformvm/api"
+	validators "lux.network/validators"
 )
 
 // The shapes the P-Chain's replies carry, written so they can also cross the

@@ -19,8 +19,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/staking"
+	"lux.network/ids"
+	"lux.network/node/staking"
 )
 
 // PublicKeySize is the FIPS 204 ML-DSA-65 public key length.

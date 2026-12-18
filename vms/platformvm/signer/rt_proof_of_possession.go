@@ -7,7 +7,7 @@ import (
 	"errors"
 
 	"github.com/go-json-experiment/json"
-	"github.com/luxfi/formatting"
+	"lux.network/formatting"
 )
 
 // RTKeyLen is the length of Corona public keys (ML-DSA-65 public key)

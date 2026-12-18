@@ -7,9 +7,9 @@ import (
 	"context"
 	"time"
 
-	apihealth "github.com/luxfi/api/health"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	apihealth "lux.network/api/health"
+	"lux.network/log"
+	"lux.network/metric"
 )
 
 const (

@@ -31,9 +31,9 @@ import (
 
 	"github.com/go-json-experiment/json"
 
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/node/genesis/builder"
-	"github.com/luxfi/node/staking/binding"
+	"lux.network/crypto/mldsa"
+	"lux.network/node/genesis/builder"
+	"lux.network/node/staking/binding"
 )
 
 func main() {

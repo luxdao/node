@@ -4,8 +4,8 @@
 package math
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/utils/heap"
+	"lux.network/ids"
+	"lux.network/node/utils/heap"
 )
 
 var _ AveragerHeap = (*averagerHeap)(nil)

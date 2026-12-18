@@ -9,9 +9,9 @@ import (
 	"github.com/go-json-experiment/json/jsontext"
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
+	"lux.network/constants"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
 )
 
 // GenesisConfig represents genesis configuration

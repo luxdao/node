@@ -8,10 +8,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	nodevalidators "github.com/luxfi/validators"
-	validators "github.com/luxfi/validators"
+	"lux.network/ids"
+	"lux.network/math/set"
+	nodevalidators "lux.network/validators"
+	validators "lux.network/validators"
 )
 
 var _ nodevalidators.Manager = (*overriddenManager)(nil)

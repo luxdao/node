@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/units"
+	"lux.network/units"
 )
 
 func TestNewErrors(t *testing.T) {

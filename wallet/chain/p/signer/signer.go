@@ -6,11 +6,11 @@ package signer
 import (
 	"context"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/keychain"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	lux "github.com/luxfi/utxo"
+	"lux.network/ids"
+	"lux.network/keychain"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/txs"
+	lux "lux.network/utxo"
 )
 
 var _ Signer = (*txSigner)(nil)

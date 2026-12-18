@@ -8,12 +8,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/txs/auth"
-	txmempool "github.com/luxfi/node/vms/txs/mempool"
+	"lux.network/consensus/config"
+	"lux.network/ids"
+	"lux.network/metric"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/txs/auth"
+	txmempool "lux.network/node/vms/txs/mempool"
 )
 
 // ErrCantIssueRewardValidatorTx refuses the one tx the chain emits about

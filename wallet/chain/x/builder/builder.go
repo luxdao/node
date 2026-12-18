@@ -8,17 +8,17 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/node/wallet/network/primary/common"
-	"github.com/luxfi/util"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/ids"
+	"lux.network/math"
+	"lux.network/math/set"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/node/wallet/network/primary/common"
+	"lux.network/util"
+	lux "lux.network/utxo"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var (

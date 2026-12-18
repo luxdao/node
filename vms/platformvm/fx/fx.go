@@ -4,8 +4,8 @@
 package fx
 
 import (
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/node/vms/components/verify"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var (

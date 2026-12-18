@@ -12,7 +12,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/hash"
+	"lux.network/crypto/hash"
 )
 
 func TestMakeKeys(t *testing.T) {

@@ -11,16 +11,16 @@ import (
 	"log"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/platformvm/warp"
-	"github.com/luxfi/node/vms/platformvm/warp/message"
-	"github.com/luxfi/node/vms/platformvm/warp/payload"
-	"github.com/luxfi/node/wallet/network/primary"
-	"github.com/luxfi/node/wallet/network/primary/examples/keyutil"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/platformvm/warp"
+	"lux.network/node/vms/platformvm/warp/message"
+	"lux.network/node/vms/platformvm/warp/payload"
+	"lux.network/node/wallet/network/primary"
+	"lux.network/node/wallet/network/primary/examples/keyutil"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func main() {

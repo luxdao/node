@@ -10,9 +10,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/node/vms/platformvm/genesis"
-	pchaintxs "github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/constants"
+	"lux.network/node/vms/platformvm/genesis"
+	pchaintxs "lux.network/node/vms/platformvm/txs"
 )
 
 // parsePolicy reads the operator form "3-of-5" into (K, N).

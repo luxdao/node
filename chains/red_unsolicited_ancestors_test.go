@@ -29,8 +29,8 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 // frameAncestors wraps block payloads the way the Ancestors responder does, so the

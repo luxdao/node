@@ -10,8 +10,8 @@ import (
 	"context"
 	"reflect"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/mock/gomock"
+	"lux.network/ids"
+	"lux.network/mock/gomock"
 )
 
 // VMRegistry is a mock of VMRegistry interface.

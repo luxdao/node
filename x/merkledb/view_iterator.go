@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"slices"
 
-	"github.com/luxfi/database"
+	"lux.network/database"
 )
 
 func (v *view) NewIterator() database.Iterator {

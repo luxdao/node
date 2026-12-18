@@ -4,11 +4,11 @@
 package xvm
 
 import (
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms"
-	"github.com/luxfi/node/vms/txs/auth"
-	"github.com/luxfi/node/vms/xvm/config"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/log"
+	"lux.network/node/vms"
+	"lux.network/node/vms/txs/auth"
+	"lux.network/node/vms/xvm/config"
 )
 
 var _ vms.Factory = (*Factory)(nil)

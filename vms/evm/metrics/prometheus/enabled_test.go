@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 )
 
 // This test verifies that the metric system is functional

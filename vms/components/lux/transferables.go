@@ -8,11 +8,11 @@ import (
 	"errors"
 	"sort"
 
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/util"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/runtime"
+	"lux.network/util"
 )
 
 var (

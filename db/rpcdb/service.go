@@ -26,8 +26,8 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/luxfi/database"
-	rpcdb "github.com/luxfi/proto/rpcdb"
+	"lux.network/database"
+	rpcdb "lux.network/proto/rpcdb"
 )
 
 // errUnknownIterator is the sentinel returned by IteratorNext / Error

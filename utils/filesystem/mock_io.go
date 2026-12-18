@@ -13,7 +13,7 @@ import (
 	fs "io/fs"
 	reflect "reflect"
 
-	gomock "github.com/luxfi/mock/gomock"
+	gomock "lux.network/mock/gomock"
 )
 
 // MockReader is a mock of Reader interface.

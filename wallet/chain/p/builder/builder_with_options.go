@@ -6,12 +6,12 @@ package builder
 import (
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/wallet/network/primary/common"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/signer"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/wallet/network/primary/common"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var _ Builder = (*builderWithOptions)(nil)

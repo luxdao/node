@@ -15,10 +15,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/consensus/engine/chain/statesync"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/vm/chain"
+	"lux.network/consensus/engine/chain/statesync"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/vm/chain"
 )
 
 // servingVM holds one summary at one height, which is all the serving path reads.

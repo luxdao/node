@@ -7,17 +7,17 @@ import (
 	"context"
 	"crypto"
 	"crypto/rand"
-	"github.com/luxfi/node/staking/binding/bindingtest"
+	"lux.network/node/staking/binding/bindingtest"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/staking/binding"
-	statelessblock "github.com/luxfi/node/vms/proposervm/block"
+	"lux.network/crypto/mldsa"
+	"lux.network/ids"
+	"lux.network/node/staking"
+	"lux.network/node/staking/binding"
+	statelessblock "lux.network/node/vms/proposervm/block"
 )
 
 // A block signed with a grandfathered staker's ML-DSA key proposes as the

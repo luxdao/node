@@ -7,7 +7,7 @@ import (
 	"errors"
 	"math"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 var (

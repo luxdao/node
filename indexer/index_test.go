@@ -8,13 +8,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/timer/mockable"
-	"github.com/luxfi/util"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/runtime"
+	"lux.network/timer/mockable"
+	"lux.network/util"
 )
 
 // testRuntime creates a minimal runtime.Runtime for testing

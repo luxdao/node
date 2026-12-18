@@ -8,17 +8,17 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/concurrent/lock"
-	"github.com/luxfi/container/linked"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/example/xsvm/chain"
-	"github.com/luxfi/node/vms/example/xsvm/execute"
-	"github.com/luxfi/node/vms/example/xsvm/tx"
-	"github.com/luxfi/runtime"
-	vmcore "github.com/luxfi/vm"
+	"lux.network/concurrent/lock"
+	"lux.network/container/linked"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/node/vms/example/xsvm/chain"
+	"lux.network/node/vms/example/xsvm/execute"
+	"lux.network/node/vms/example/xsvm/tx"
+	"lux.network/runtime"
+	vmcore "lux.network/vm"
 
-	xsblock "github.com/luxfi/node/vms/example/xsvm/block"
+	xsblock "lux.network/node/vms/example/xsvm/block"
 )
 
 const MaxTxsPerBlock = 10

@@ -18,8 +18,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/luxfi/ids"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/ids"
+	chain "lux.network/vm/chain"
 )
 
 // ErrUnknownVoteBinding is returned when parsing an unknown VoteBinding string.

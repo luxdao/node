@@ -29,7 +29,7 @@ import (
 	"time"
 
 	"github.com/valyala/fasthttp"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Ops is the endpoint an app of typed operations is mounted at, beneath the base

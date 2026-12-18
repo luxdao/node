@@ -7,13 +7,13 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 
-	"github.com/luxfi/node/vms/platformvm/block"
-	"github.com/luxfi/node/vms/platformvm/metrics"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/validators"
-	"github.com/luxfi/vm/chains/atomic"
+	"lux.network/node/vms/platformvm/block"
+	"lux.network/node/vms/platformvm/metrics"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/validators"
+	"lux.network/vm/chains/atomic"
 )
 
 var (

@@ -6,8 +6,8 @@ package message
 import (
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 // L1ValidatorRegistration reports if a validator is registered on the P-chain.

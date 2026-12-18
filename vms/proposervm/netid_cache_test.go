@@ -9,9 +9,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/cache/lru"
-	validators "github.com/luxfi/validators"
+	"lux.network/ids"
+	"lux.network/node/cache/lru"
+	validators "lux.network/validators"
 )
 
 // mockValidatorState implements validators.State for testing

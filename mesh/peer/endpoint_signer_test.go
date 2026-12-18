@@ -11,11 +11,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/util"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/net/endpoints"
+	"lux.network/node/staking"
+	"lux.network/util"
 )
 
 // endpointSigners returns a staker cert with its TLS signer plus a BLS signer,

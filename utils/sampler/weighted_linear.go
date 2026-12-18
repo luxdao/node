@@ -6,8 +6,8 @@ package sampler
 import (
 	"cmp"
 
-	"github.com/luxfi/math"
-	"github.com/luxfi/node/utils"
+	"lux.network/math"
+	"lux.network/node/utils"
 )
 
 var (

@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/utils/packages"
+	"lux.network/node/utils/packages"
 )
 
 func TestMustNotImport(t *testing.T) {
@@ -20,12 +20,12 @@ func TestMustNotImport(t *testing.T) {
 		// This must not be done to support both geth (go-ethereum) and evm.
 		// Note: Transitive dependencies through geth/common are acceptable.
 		"tests/...": {
-			"github.com/luxfi/geth/params",
-			"github.com/luxfi/geth/plugin/evm/customtypes",
+			"lux.network/geth/params",
+			"lux.network/geth/plugin/evm/customtypes",
 		},
 	}
 	for packageName, forbiddenImports := range mustNotImport {
-		packagePath := path.Join("github.com/luxfi/node", packageName)
+		packagePath := path.Join("lux.network/node", packageName)
 		// Use GetDirectImports instead of GetDependencies to only check direct imports,
 		// not transitive dependencies. Transitive deps on geth/params are unavoidable
 		// when using geth/common for Address and Hash types.

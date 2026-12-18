@@ -3,7 +3,7 @@
 
 package merkledb
 
-import "github.com/luxfi/node/trace"
+import "lux.network/node/trace"
 
 const (
 	DebugTrace TraceLevel = iota - 1

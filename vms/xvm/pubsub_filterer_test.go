@@ -9,11 +9,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/pubsub"
-	"github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/ids"
+	"lux.network/node/pubsub"
+	"lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 type mockFilter struct {

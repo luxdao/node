@@ -7,9 +7,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/util"
-	"github.com/luxfi/warp"
+	"lux.network/ids"
+	"lux.network/util"
+	"lux.network/warp"
 )
 
 var _ Atomic = (*atomic)(nil)

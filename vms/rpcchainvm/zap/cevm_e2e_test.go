@@ -17,9 +17,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/database/memdb"
-	rpcdbzap "github.com/luxfi/node/db/rpcdb"
+	zapwire "lux.network/api/zap"
+	"lux.network/database/memdb"
+	rpcdbzap "lux.network/node/db/rpcdb"
 )
 
 // TestCEvm_DialsZAPdbServer is a true cross-process end-to-end test:

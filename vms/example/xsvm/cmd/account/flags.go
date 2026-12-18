@@ -6,8 +6,8 @@ package account
 import (
 	"github.com/spf13/pflag"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/wallet/network/primary"
+	"lux.network/ids"
+	"lux.network/node/wallet/network/primary"
 )
 
 const (

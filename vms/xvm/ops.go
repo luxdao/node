@@ -4,10 +4,10 @@
 package xvm
 
 import (
-	"github.com/luxfi/log"
-	"github.com/zap-proto/zip"
+	"lux.network/log"
+	"zap-proto.io/zip"
 
-	server "github.com/luxfi/node/server/http"
+	server "lux.network/node/server/http"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc
@@ -34,17 +34,17 @@ func (s *Service) ops(logger log.Logger) *zip.App {
 		DisableStartupMessage: true,
 	})
 
-	zip.Get(app, "/height", s.getHeight)
-	zip.Get(app, "/block", s.getBlock)
-	zip.Get(app, "/block/:height", s.getBlockByHeight)
-	zip.Get(app, "/tx", s.getTx)
-	zip.Get(app, "/txs", s.getAddressTxs)
-	zip.Get(app, "/utxos", s.getUTXOs)
-	zip.Get(app, "/asset", s.getAsset)
-	zip.Get(app, "/balance", s.getBalance)
-	zip.Get(app, "/balances", s.getBalances)
+	app.Get("/height", s.getHeight)
+	app.Get("/block", s.getBlock)
+	app.Get("/block/:height", s.getBlockByHeight)
+	app.Get("/tx", s.getTx)
+	app.Get("/txs", s.getAddressTxs)
+	app.Get("/utxos", s.getUTXOs)
+	app.Get("/asset", s.getAsset)
+	app.Get("/balance", s.getBalance)
+	app.Get("/balances", s.getBalances)
 
-	zip.Post(app, server.Relay, s.issueTx)
+	app.Post(server.Relay, s.issueTx)
 
 	return app
 }

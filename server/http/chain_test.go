@@ -20,12 +20,12 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/metric"
 )
 
 // gone is the segment chains used to answer on, written once so this file never
@@ -68,7 +68,7 @@ func TestChainAnswersUnderOneSegment(t *testing.T) {
 	app := zip.New(zip.Config{AppName: "platform"})
 
 	// Height of the last accepted block.
-	zip.Get(app, "/height", func(context.Context, *struct{}) (*height, error) {
+	app.Get("/height", func(context.Context, *struct{}) (*height, error) {
 		return &height{Height: 7}, nil
 	})
 

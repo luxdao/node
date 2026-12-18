@@ -8,9 +8,9 @@ import (
 	"math"
 	"time"
 
-	"github.com/luxfi/timer/mockable"
+	"lux.network/timer/mockable"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 var (

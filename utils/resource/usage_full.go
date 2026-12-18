@@ -11,12 +11,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"github.com/shirou/gopsutil/cpu"
 	"github.com/shirou/gopsutil/process"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/utils/storage"
+	"lux.network/log"
+	"lux.network/node/utils/storage"
 )
 
 var (

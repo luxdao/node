@@ -7,9 +7,9 @@ import (
 	"context"
 	"testing"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/warp"
+	zapwire "lux.network/api/zap"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/warp"
 )
 
 // benchmarkSigner implements warp.Signer for benchmarking

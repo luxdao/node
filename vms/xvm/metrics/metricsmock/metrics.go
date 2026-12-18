@@ -12,8 +12,8 @@ package metricsmock
 import (
 	reflect "reflect"
 
-	block "github.com/luxfi/node/vms/xvm/block"
-	txs "github.com/luxfi/node/vms/xvm/txs"
+	block "lux.network/node/vms/xvm/block"
+	txs "lux.network/node/vms/xvm/txs"
 	gomock "go.uber.org/mock/gomock"
 )
 

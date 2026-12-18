@@ -16,8 +16,8 @@ import (
 	"context"
 	"reflect"
 
-	verify "github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/runtime"
+	verify "lux.network/node/vms/components/verify"
+	"lux.network/runtime"
 	gomock "go.uber.org/mock/gomock"
 )
 

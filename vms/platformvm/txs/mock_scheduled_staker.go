@@ -13,8 +13,8 @@ import (
 	reflect "reflect"
 	time "time"
 
-	bls "github.com/luxfi/crypto/bls"
-	ids "github.com/luxfi/ids"
+	bls "lux.network/crypto/bls"
+	ids "lux.network/ids"
 	gomock "go.uber.org/mock/gomock"
 )
 

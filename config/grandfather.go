@@ -15,10 +15,10 @@ import (
 	"github.com/go-json-experiment/json"
 	"github.com/spf13/viper"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/config/node"
-	"github.com/luxfi/node/staking/binding"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/config/node"
+	"lux.network/node/staking/binding"
 )
 
 // Named refusals of strict-profile grandfathering; callers match with errors.Is.

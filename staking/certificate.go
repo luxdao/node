@@ -3,7 +3,7 @@
 
 package staking
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 // Certificate is an alias to ids.Certificate
 type Certificate = ids.Certificate

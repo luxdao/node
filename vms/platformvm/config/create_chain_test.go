@@ -5,13 +5,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/chains"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/chains"
+	"lux.network/node/vms/platformvm/txs"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // queue records what CreateChain hands the chain manager. Nothing else on the

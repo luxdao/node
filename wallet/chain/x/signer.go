@@ -6,10 +6,10 @@ package x
 import (
 	stdcontext "context"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/keychain"
-	"github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
+	"lux.network/ids"
+	"lux.network/keychain"
+	"lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
 )
 
 var _ Signer = (*txSigner)(nil)

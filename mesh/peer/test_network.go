@@ -4,10 +4,10 @@
 package peer
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/utils/bloom"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/net/endpoints"
+	"lux.network/node/utils/bloom"
 )
 
 var TestNetwork Network = testNetwork{}

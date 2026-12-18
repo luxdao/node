@@ -3,7 +3,7 @@
 
 package signer
 
-import "github.com/luxfi/crypto/bls"
+import "lux.network/crypto/bls"
 
 var _ Signer = (*Empty)(nil)
 

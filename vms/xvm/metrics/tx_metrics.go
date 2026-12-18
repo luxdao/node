@@ -4,9 +4,9 @@
 package metrics
 
 import (
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/txs"
 )
 
 const txLabel = "tx"

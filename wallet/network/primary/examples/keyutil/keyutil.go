@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/go-bip32"
-	"github.com/luxfi/go-bip39"
-	"github.com/luxfi/kms/pkg/mnemonic"
+	"lux.network/crypto/secp256k1"
+	"lux.network/go-bip32"
+	"lux.network/go-bip39"
+	"lux.network/kms/pkg/mnemonic"
 )
 
 const (

@@ -12,7 +12,7 @@ package messagemock
 import (
 	reflect "reflect"
 
-	message "github.com/luxfi/node/message"
+	message "lux.network/node/message"
 	gomock "go.uber.org/mock/gomock"
 )
 

@@ -25,7 +25,7 @@
 package mldsafx
 
 import (
-	utxomldsafx "github.com/luxfi/utxo/mldsafx"
+	utxomldsafx "lux.network/utxo/mldsafx"
 )
 
 // ID is the wire identifier for the mldsafx feature extension.

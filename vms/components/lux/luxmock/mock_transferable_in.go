@@ -15,7 +15,7 @@ package luxmock
 import (
 	"context"
 
-	"github.com/luxfi/runtime"
+	"lux.network/runtime"
 	reflect "reflect"
 
 	gomock "go.uber.org/mock/gomock"

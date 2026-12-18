@@ -6,9 +6,9 @@ package issue
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/luxfi/node/vms/example/xsvm/cmd/issue/export"
-	"github.com/luxfi/node/vms/example/xsvm/cmd/issue/importtx"
-	"github.com/luxfi/node/vms/example/xsvm/cmd/issue/transfer"
+	"lux.network/node/vms/example/xsvm/cmd/issue/export"
+	"lux.network/node/vms/example/xsvm/cmd/issue/importtx"
+	"lux.network/node/vms/example/xsvm/cmd/issue/transfer"
 )
 
 func Command() *cobra.Command {

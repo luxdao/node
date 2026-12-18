@@ -27,11 +27,11 @@ import (
 	"fmt"
 	"time"
 
-	hash "github.com/luxfi/crypto/hash"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/zap"
+	hash "lux.network/crypto/hash"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/runtime"
+	"lux.network/zap"
 )
 
 // blockKind is the 1-byte discriminator at object offset 0 of every P-chain

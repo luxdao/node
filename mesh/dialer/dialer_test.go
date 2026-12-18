@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 )
 
 // Test that canceling a context passed into Dial results

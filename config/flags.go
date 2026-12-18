@@ -13,17 +13,17 @@ import (
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
 
-	compression "github.com/luxfi/compress"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/genesis/pkg/genesis"
-	"github.com/luxfi/net/dynamicip"
-	"github.com/luxfi/node/genesis/builder"
-	"github.com/luxfi/node/trace"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/proposervm"
-	"github.com/luxfi/sys/ulimit"
+	compression "lux.network/compress"
+	"lux.network/constants"
+	"lux.network/genesis/pkg/genesis"
+	"lux.network/net/dynamicip"
+	"lux.network/node/genesis/builder"
+	"lux.network/node/trace"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/proposervm"
+	"lux.network/sys/ulimit"
 
-	consensusconfig "github.com/luxfi/consensus/config"
+	consensusconfig "lux.network/consensus/config"
 )
 
 const (

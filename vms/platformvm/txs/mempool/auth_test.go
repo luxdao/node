@@ -7,11 +7,11 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/txs/auth"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/consensus/config"
+	"lux.network/metric"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/txs/auth"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // TestMempoolAdd_StrictPQ_RefusesClassicalCredentials verifies that the

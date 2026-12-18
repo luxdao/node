@@ -9,11 +9,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/utils/json"
-	"github.com/luxfi/rpc"
-	"github.com/luxfi/util"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/node/utils/json"
+	"lux.network/rpc"
+	"lux.network/util"
 )
 
 type mockClient struct {

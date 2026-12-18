@@ -9,14 +9,14 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/container/iterator"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/linkeddb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/constants"
+	"lux.network/container/iterator"
+	"lux.network/crypto/bls"
+	"lux.network/database"
+	"lux.network/database/linkeddb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 func (s *state) GetCurrentValidators(ctx context.Context, chainID ids.ID) ([]*Staker, []L1Validator, uint64, error) {

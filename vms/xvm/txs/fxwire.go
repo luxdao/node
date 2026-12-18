@@ -14,16 +14,16 @@ package txs
 import (
 	"fmt"
 
-	"github.com/luxfi/ids"
-	componentslux "github.com/luxfi/node/vms/components/lux"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/utxo/wire"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	componentslux "lux.network/node/vms/components/lux"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/xvm/fxs"
+	lux "lux.network/utxo"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/utxo/wire"
+	"lux.network/zap"
 )
 
 // itemLenStride is the per-element width of the u32 length list that prefixes

@@ -10,9 +10,9 @@ import (
 	"net"
 	"sync"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/database"
-	rpcdb "github.com/luxfi/proto/rpcdb"
+	zapwire "lux.network/api/zap"
+	"lux.network/database"
+	rpcdb "lux.network/proto/rpcdb"
 )
 
 // ZAP db channel MsgType IDs. These are the wire-level Layer-A

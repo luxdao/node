@@ -6,12 +6,12 @@ package executor
 import (
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/constants"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/math"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 type addValidatorRules struct {

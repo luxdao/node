@@ -7,12 +7,12 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 var (

@@ -6,9 +6,9 @@ package warp
 import (
 	"fmt"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/crypto/hash"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 // UnsignedMessage defines the standard format for an unsigned Warp message.

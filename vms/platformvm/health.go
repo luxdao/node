@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/database"
-	"github.com/luxfi/vm/chain"
+	"lux.network/constants"
+	"lux.network/database"
+	"lux.network/vm/chain"
 )
 
 func (vm *VM) HealthCheck(context.Context) (chain.HealthResult, error) {

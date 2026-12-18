@@ -13,14 +13,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/mesh/throttling"
-	"github.com/luxfi/node/message"
-	"github.com/luxfi/node/proto/p2p"
-	"github.com/luxfi/node/utils/bloom"
-	"github.com/luxfi/node/version"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/mesh/throttling"
+	"lux.network/node/message"
+	"lux.network/node/proto/p2p"
+	"lux.network/node/utils/bloom"
+	"lux.network/node/version"
 )
 
 // A peer's first duty is to survive whoever dialled it. Everything below

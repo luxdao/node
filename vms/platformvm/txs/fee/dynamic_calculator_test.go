@@ -8,8 +8,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
 )
 
 // TestDynamicCalculator exercises the dynamic (complexity → gas → cost) fee

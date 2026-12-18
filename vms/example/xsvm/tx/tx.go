@@ -4,10 +4,10 @@
 package tx
 
 import (
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/crypto/hash"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 // Tx object layout: unsigned bytes ptr @0, signature 65B @8. size 73.

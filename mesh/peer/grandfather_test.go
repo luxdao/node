@@ -6,7 +6,7 @@ package peer
 import (
 	"context"
 	"crypto"
-	"github.com/luxfi/node/staking/binding/bindingtest"
+	"lux.network/node/staking/binding/bindingtest"
 	"net"
 	"sync/atomic"
 	"testing"
@@ -14,10 +14,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh/kem"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/staking/binding"
+	"lux.network/ids"
+	"lux.network/node/mesh/kem"
+	"lux.network/node/staking"
+	"lux.network/node/staking/binding"
 )
 
 const gfNetwork = uint32(1)

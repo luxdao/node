@@ -7,16 +7,16 @@ import (
 	"crypto/rand"
 	"sync"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/container/sampler"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/utils/bloom"
-	validators "github.com/luxfi/validators"
+	"lux.network/constants"
+	"lux.network/container/sampler"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/metric"
+	"lux.network/net/endpoints"
+	"lux.network/node/utils/bloom"
+	validators "lux.network/validators"
 )
 
 const (

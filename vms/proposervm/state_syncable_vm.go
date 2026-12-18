@@ -7,11 +7,11 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/node/vms/proposervm/summary"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/database"
+	"lux.network/node/vms/proposervm/summary"
+	chain "lux.network/vm/chain"
 )
 
 func (vm *VM) StateSyncEnabled(ctx context.Context) (bool, error) {

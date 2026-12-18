@@ -10,13 +10,13 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/luxfi/filesystem/perms"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/node"
-	"github.com/luxfi/node/utils"
-	"github.com/luxfi/sys/ulimit"
+	"lux.network/filesystem/perms"
+	"lux.network/log"
+	"lux.network/node/node"
+	"lux.network/node/utils"
+	"lux.network/sys/ulimit"
 
-	nodeconfig "github.com/luxfi/node/config/node"
+	nodeconfig "lux.network/node/config/node"
 )
 
 const Header = `

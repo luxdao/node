@@ -10,8 +10,8 @@ package chains
 import (
 	"testing"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
+	"lux.network/constants"
+	"lux.network/ids"
 )
 
 func TestShouldWrapInProposerVM(t *testing.T) {

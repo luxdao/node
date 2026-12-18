@@ -8,8 +8,8 @@ import (
 	"os/exec"
 	"sync"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/rpcchainvm/runtime"
+	"lux.network/log"
+	"lux.network/node/vms/rpcchainvm/runtime"
 )
 
 func NewStopper(logger log.Logger, cmd *exec.Cmd) runtime.Stopper {

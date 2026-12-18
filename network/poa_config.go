@@ -6,7 +6,7 @@ package network
 import (
 	"time"
 
-	"github.com/luxfi/consensus/config"
+	"lux.network/consensus/config"
 )
 
 // POAConfig provides Proof of Authority configuration for chains

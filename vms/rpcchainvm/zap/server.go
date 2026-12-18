@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"net"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/vm"
+	zapwire "lux.network/api/zap"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/vm"
 )
 
 // Server wraps a VM and serves it over ZAP transport

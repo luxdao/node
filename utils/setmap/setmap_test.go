@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/math/set"
+	"lux.network/math/set"
 )
 
 func TestSetMapPut(t *testing.T) {

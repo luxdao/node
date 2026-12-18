@@ -13,8 +13,8 @@ import (
 	"testing"
 
 	"github.com/go-json-experiment/json"
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/log"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/log"
 )
 
 // TestRPC_securityProfile_StrictPQ proves the securityProfile

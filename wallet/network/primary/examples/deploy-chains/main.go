@@ -24,16 +24,16 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/wallet/network/primary"
-	"github.com/luxfi/node/wallet/network/primary/examples/keyutil"
-	"github.com/luxfi/sdk/info"
-	"github.com/luxfi/sdk/platformvm"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/wallet/network/primary"
+	"lux.network/node/wallet/network/primary/examples/keyutil"
+	"lux.network/sdk/info"
+	"lux.network/sdk/platformvm"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var evmVMID = ids.FromStringOrPanic("ag3GReYPNuSR17rUP8acMdZipQBikdXNRKDyFszAysmy3vDXE")

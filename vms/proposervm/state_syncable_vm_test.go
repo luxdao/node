@@ -22,9 +22,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	vmchain "github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/ids"
+	vmchain "lux.network/vm/chain"
+	"lux.network/vm/chain/blocktest"
 )
 
 // syncable is an inner VM presented with both halves of its contract at once —

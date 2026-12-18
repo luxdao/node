@@ -4,7 +4,7 @@
 package health
 
 import (
-	apihealth "github.com/luxfi/api/health"
+	apihealth "lux.network/api/health"
 )
 
 // notYetRunResult is the result that is returned when a HealthCheck hasn't been

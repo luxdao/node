@@ -9,14 +9,14 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/zap-proto/zip"
+	"lux.network/database"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/log"
+	"zap-proto.io/zip"
 
-	server "github.com/luxfi/node/server/http"
-	"github.com/luxfi/node/utils/json"
+	server "lux.network/node/server/http"
+	"lux.network/node/utils/json"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc
@@ -39,12 +39,12 @@ func (s *service) ops(logger log.Logger, name string) *zip.App {
 		DisableStartupMessage: true,
 	})
 
-	zip.Get(app, "/container", s.getContainer)
-	zip.Get(app, "/container/:index", s.getContainerByIndex)
-	zip.Get(app, "/container/latest", s.getContainerLatest)
-	zip.Get(app, "/containers", s.getContainers)
-	zip.Get(app, "/index", s.getIndex)
-	zip.Get(app, "/accepted", s.getAccepted)
+	app.Get("/container", s.getContainer)
+	app.Get("/container/:index", s.getContainerByIndex)
+	app.Get("/container/latest", s.getContainerLatest)
+	app.Get("/containers", s.getContainers)
+	app.Get("/index", s.getIndex)
+	app.Get("/accepted", s.getAccepted)
 
 	return app
 }

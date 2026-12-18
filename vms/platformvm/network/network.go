@@ -8,20 +8,20 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	"lux.network/log"
+	"lux.network/metric"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/vms/platformvm/config"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/platformvm/warp"
-	"github.com/luxfi/node/vms/txs/mempool"
-	"github.com/luxfi/p2p"
-	"github.com/luxfi/p2p/gossip"
-	validators "github.com/luxfi/validators"
-	extwarp "github.com/luxfi/warp"
+	"lux.network/ids"
+	"lux.network/node/cache"
+	"lux.network/node/vms/platformvm/config"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/warp"
+	"lux.network/node/vms/txs/mempool"
+	"lux.network/p2p"
+	"lux.network/p2p/gossip"
+	validators "lux.network/validators"
+	extwarp "lux.network/warp"
 )
 
 type Network struct {

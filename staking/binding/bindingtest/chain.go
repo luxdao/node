@@ -8,8 +8,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/staking/binding"
+	"lux.network/ids"
+	"lux.network/node/staking/binding"
 )
 
 // Genesis is the genesis hash every test binding commits to.

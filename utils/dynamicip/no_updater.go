@@ -3,7 +3,7 @@
 
 package dynamicip
 
-import "github.com/luxfi/log"
+import "lux.network/log"
 
 var _ Updater = noUpdater{}
 

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	zap "github.com/zap-proto/go"
+	zap "zap-proto.io/go"
 )
 
 // ---- Config ------------------------------------------------------------

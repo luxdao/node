@@ -4,11 +4,11 @@
 package txs
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/runtime"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/runtime"
+	lux "lux.network/utxo"
+	"lux.network/zap"
 )
 
 var _ UnsignedTx = (*DisableL1ValidatorTx)(nil)

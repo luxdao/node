@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/mesh/kem"
+	"lux.network/node/mesh/kem"
 )
 
 func finishFixture(t *testing.T, channel []byte) (*HandshakeConfig, *LocalIdentity, *HandshakeInit, *HandshakeResp, *HandshakeResult, *LocalIdentity) {

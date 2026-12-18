@@ -29,8 +29,8 @@ package xvmroot
 import (
 	"encoding/binary"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/merkle"
+	"lux.network/crypto/hash"
+	"lux.network/crypto/merkle"
 )
 
 // Size is the byte length of every root and element digest (a keccak256 output).

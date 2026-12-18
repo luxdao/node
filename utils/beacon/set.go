@@ -8,7 +8,7 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 var (

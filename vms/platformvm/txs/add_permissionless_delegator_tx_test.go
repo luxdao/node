@@ -9,13 +9,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	safemath "github.com/luxfi/math"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/ids"
+	safemath "lux.network/math"
+	"lux.network/utxo/secp256k1fx"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	lux "github.com/luxfi/utxo"
+	consensustest "lux.network/consensus/test/helpers"
+	lux "lux.network/utxo"
 )
 
 // TestAddPermissionlessDelegatorTx_RoundTrip exercises the struct-is-wire path

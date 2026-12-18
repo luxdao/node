@@ -13,19 +13,19 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/txs/auth"
-	xvmfx "github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/vm"
-	"github.com/luxfi/vm/chains/atomic"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/constants"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/node/vms/txs/auth"
+	xvmfx "lux.network/node/vms/xvm/fxs"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/runtime"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/vm"
+	"lux.network/vm/chains/atomic"
 )
 
 // TestXVMInitialize_WiresSecurityProfileIntoMempool proves the F102

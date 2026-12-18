@@ -13,8 +13,8 @@ import (
 	context "context"
 	reflect "reflect"
 
-	ids "github.com/luxfi/ids"
-	manager "github.com/luxfi/vm/manager"
+	ids "lux.network/ids"
+	manager "lux.network/vm/manager"
 	gomock "go.uber.org/mock/gomock"
 )
 

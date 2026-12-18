@@ -3,7 +3,7 @@
 
 package iterator
 
-import "github.com/luxfi/math/set"
+import "lux.network/math/set"
 
 var _ Iterator[any] = (*filtered[any])(nil)
 

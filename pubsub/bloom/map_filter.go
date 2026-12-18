@@ -6,7 +6,7 @@ package bloom
 import (
 	"sync"
 
-	"github.com/luxfi/math/set"
+	"lux.network/math/set"
 )
 
 type mapFilter struct {

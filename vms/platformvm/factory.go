@@ -4,9 +4,9 @@
 package platformvm
 
 import (
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms"
-	"github.com/luxfi/node/vms/platformvm/config"
+	"lux.network/log"
+	"lux.network/node/vms"
+	"lux.network/node/vms/platformvm/config"
 )
 
 var _ vms.Factory = (*Factory)(nil)

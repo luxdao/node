@@ -12,13 +12,13 @@ package executor
 import (
 	reflect "reflect"
 
-	ids "github.com/luxfi/ids"
-	set "github.com/luxfi/math/set"
-	gomock "github.com/luxfi/mock/gomock"
-	block "github.com/luxfi/node/vms/xvm/block"
-	state "github.com/luxfi/node/vms/xvm/state"
-	txs "github.com/luxfi/node/vms/xvm/txs"
-	chain "github.com/luxfi/vm/chain"
+	ids "lux.network/ids"
+	set "lux.network/math/set"
+	gomock "lux.network/mock/gomock"
+	block "lux.network/node/vms/xvm/block"
+	state "lux.network/node/vms/xvm/state"
+	txs "lux.network/node/vms/xvm/txs"
+	chain "lux.network/vm/chain"
 )
 
 // MockManager is a mock of Manager interface.

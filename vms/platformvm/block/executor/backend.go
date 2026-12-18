@@ -8,13 +8,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/platformvm/block"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/txs/mempool"
-	"github.com/luxfi/runtime"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/platformvm/block"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/txs/mempool"
+	"lux.network/runtime"
 )
 
 var errConflictingParentTxs = errors.New("block contains a transaction that conflicts with a transaction in a parent block")

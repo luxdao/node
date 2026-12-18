@@ -4,19 +4,19 @@
 package network
 
 import (
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
 	"context"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/txs/mempool"
-	"github.com/luxfi/node/vms/xvm/txs"
-	"github.com/luxfi/p2p"
-	"github.com/luxfi/p2p/gossip"
-	consensusvalidator "github.com/luxfi/validators"
-	"github.com/luxfi/warp"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/vms/txs/mempool"
+	"lux.network/node/vms/xvm/txs"
+	"lux.network/p2p"
+	"lux.network/p2p/gossip"
+	consensusvalidator "lux.network/validators"
+	"lux.network/warp"
 )
 
 var (

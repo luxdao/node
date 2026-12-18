@@ -9,11 +9,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/address"
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/pubsub/bloom"
+	"lux.network/address"
+	apitypes "lux.network/api/types"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/pubsub/bloom"
 )
 
 func TestAddAddressesParseAddresses(t *testing.T) {

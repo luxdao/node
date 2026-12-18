@@ -7,8 +7,8 @@ import (
 	"errors"
 
 	"github.com/go-json-experiment/json"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/formatting"
+	"lux.network/crypto/bls"
+	"lux.network/formatting"
 )
 
 var (

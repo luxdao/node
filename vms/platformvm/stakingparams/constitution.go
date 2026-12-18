@@ -6,9 +6,9 @@ package stakingparams
 import (
 	"time"
 
-	"github.com/luxfi/genesis/pkg/genesis"
-	"github.com/luxfi/node/utils/units"
-	"github.com/luxfi/node/vms/platformvm/reward"
+	"lux.network/genesis/pkg/genesis"
+	"lux.network/node/utils/units"
+	"lux.network/node/vms/platformvm/reward"
 )
 
 // One unit for the whole node. Every threshold in this file is denominated in

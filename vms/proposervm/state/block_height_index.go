@@ -4,12 +4,12 @@
 package state
 
 import (
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/cache/lru"
+	"lux.network/database"
+	"lux.network/database/prefixdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/node/cache"
+	"lux.network/node/cache/lru"
 )
 
 const cacheSize = 8192 // max cache entries

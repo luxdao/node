@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/vms/xvm/state/xvmroot"
+	"lux.network/node/vms/xvm/state/xvmroot"
 )
 
 // randUTXOLeaves builds n UTXO leaves with random fields and a random occupancy

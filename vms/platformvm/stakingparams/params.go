@@ -49,7 +49,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/reward"
 )
 
 // Params is the node-level staking policy in force.

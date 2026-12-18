@@ -10,9 +10,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/luxfi/node/vms/example/xsvm/api"
-	"github.com/luxfi/node/vms/example/xsvm/cmd/issue/status"
-	"github.com/luxfi/node/vms/example/xsvm/tx"
+	"lux.network/node/vms/example/xsvm/api"
+	"lux.network/node/vms/example/xsvm/cmd/issue/status"
+	"lux.network/node/vms/example/xsvm/tx"
 )
 
 func Command() *cobra.Command {

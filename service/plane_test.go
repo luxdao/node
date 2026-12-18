@@ -24,20 +24,20 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 
-	apiadmin "github.com/luxfi/api/admin"
-	apihealth "github.com/luxfi/api/health"
-	apiinfo "github.com/luxfi/api/info"
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/service/security"
+	apiadmin "lux.network/api/admin"
+	apihealth "lux.network/api/health"
+	apiinfo "lux.network/api/info"
+	apitypes "lux.network/api/types"
+	"lux.network/ids"
+	"lux.network/node/service/security"
 )
 
 // echo answers with what it was given, so the only thing between the two ends is
 // the codec.
 func echo[T any](app *zip.App, name string) {
-	zip.Post(app, "/v1/echo/"+name, func(_ context.Context, in *T) (*T, error) {
+	app.Post("/v1/echo/"+name, func(_ context.Context, in *T) (*T, error) {
 		return in, nil
 	}, zip.WithOperationID(name))
 }

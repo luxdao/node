@@ -7,7 +7,7 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"github.com/luxfi/crypto/merkle"
+	"lux.network/crypto/merkle"
 )
 
 // Canonical KAT fixtures — byte-for-byte ports of the deterministic inputs built

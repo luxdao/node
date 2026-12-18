@@ -11,7 +11,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/luxfi/node/staking"
+	"lux.network/node/staking"
 )
 
 var (

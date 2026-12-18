@@ -6,9 +6,9 @@ package node
 import (
 	"time"
 
-	consensustracker "github.com/luxfi/consensus/networking/tracker"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh/tracker"
+	consensustracker "lux.network/consensus/networking/tracker"
+	"lux.network/ids"
+	"lux.network/node/mesh/tracker"
 )
 
 // resourceTrackerAdapter adapts node tracker to consensus tracker interface

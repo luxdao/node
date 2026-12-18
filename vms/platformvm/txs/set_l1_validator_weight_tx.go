@@ -4,9 +4,9 @@
 package txs
 
 import (
-	"github.com/luxfi/runtime"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/zap"
+	"lux.network/runtime"
+	lux "lux.network/utxo"
+	"lux.network/zap"
 )
 
 var _ UnsignedTx = (*SetL1ValidatorWeightTx)(nil)

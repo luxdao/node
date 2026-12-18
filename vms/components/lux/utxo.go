@@ -6,7 +6,7 @@ package lux
 import (
 	"errors"
 
-	"github.com/luxfi/node/vms/components/verify"
+	"lux.network/node/vms/components/verify"
 )
 
 var (

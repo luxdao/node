@@ -6,7 +6,7 @@ package state
 import (
 	"fmt"
 
-	"github.com/luxfi/container/iterator"
+	"lux.network/container/iterator"
 )
 
 func (s *state) GetExpiryIterator() (iterator.Iterator[ExpiryEntry], error) {

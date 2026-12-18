@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/zap"
+	"lux.network/zap"
 )
 
 func TestParse(t *testing.T) {

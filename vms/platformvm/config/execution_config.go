@@ -8,7 +8,7 @@ import (
 	jsonv1 "github.com/go-json-experiment/json/v1"
 	"time"
 
-	"github.com/luxfi/constants"
+	"lux.network/constants"
 )
 
 var DefaultExecutionConfig = ExecutionConfig{

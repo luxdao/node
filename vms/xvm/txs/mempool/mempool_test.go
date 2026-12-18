@@ -8,14 +8,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
+	"lux.network/ids"
+	"lux.network/metric"
 
-	"github.com/luxfi/util"
+	"lux.network/util"
 
-	"github.com/luxfi/node/vms/xvm/txs"
+	"lux.network/node/vms/xvm/txs"
 
-	lux "github.com/luxfi/utxo"
+	lux "lux.network/utxo"
 )
 
 func newMempool() (*Mempool, error) {

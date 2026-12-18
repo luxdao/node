@@ -7,11 +7,11 @@ import (
 	"errors"
 	"fmt"
 
-	luxcomp "github.com/luxfi/node/vms/components/lux"
-	"github.com/luxfi/runtime"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/wire"
-	"github.com/luxfi/vm/components/verify"
+	luxcomp "lux.network/node/vms/components/lux"
+	"lux.network/runtime"
+	lux "lux.network/utxo"
+	"lux.network/utxo/wire"
+	"lux.network/vm/components/verify"
 )
 
 var (

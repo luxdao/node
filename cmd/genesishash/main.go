@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/ids"
+	"lux.network/crypto/hash"
+	"lux.network/ids"
 )
 
 func main() {

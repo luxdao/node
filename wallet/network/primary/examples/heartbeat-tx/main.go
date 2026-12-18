@@ -34,14 +34,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/luxfi/crypto"
-	"github.com/luxfi/geth/common"
-	"github.com/luxfi/geth/core/types"
-	"github.com/luxfi/geth/ethclient"
-	server "github.com/luxfi/node/server/http"
+	"lux.network/geth/crypto"
+	"lux.network/geth/common"
+	"lux.network/geth/core/types"
+	"lux.network/geth/ethclient"
+	server "lux.network/node/server/http"
 
-	luxbip32 "github.com/luxfi/go-bip32"
-	luxbip39 "github.com/luxfi/go-bip39"
+	luxbip32 "lux.network/go-bip32"
+	luxbip39 "lux.network/go-bip39"
 )
 
 // deriveEVMKey returns the ECDSA key for the BIP44 path m/44'/60'/0'/0/idx

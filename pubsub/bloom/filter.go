@@ -6,7 +6,7 @@ package bloom
 import (
 	"errors"
 
-	"github.com/luxfi/node/utils/bloom"
+	"lux.network/node/utils/bloom"
 )
 
 const bytesPerHash = 8

@@ -9,7 +9,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 )
 
 var (

@@ -14,7 +14,7 @@ import (
 	reflect "reflect"
 	time "time"
 
-	ids "github.com/luxfi/ids"
+	ids "lux.network/ids"
 	gomock "go.uber.org/mock/gomock"
 )
 

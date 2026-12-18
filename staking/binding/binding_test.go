@@ -18,10 +18,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/staking"
+	"lux.network/crypto/mldsa"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/staking"
 )
 
 const testNet = uint32(1)

@@ -10,19 +10,19 @@ import (
 
 	stdcontext "context"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/platformvm/security"
-	"github.com/luxfi/node/vms/platformvm/signer"
-	"github.com/luxfi/node/vms/platformvm/stakeable"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/wallet/chain/p/builder"
-	"github.com/luxfi/node/wallet/network/primary/common"
-	"github.com/luxfi/util"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/math"
+	"lux.network/math/set"
+	"lux.network/node/vms/platformvm/security"
+	"lux.network/node/vms/platformvm/signer"
+	"lux.network/node/vms/platformvm/stakeable"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/wallet/chain/p/builder"
+	"lux.network/node/wallet/network/primary/common"
+	"lux.network/util"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var (

@@ -3,7 +3,7 @@
 
 package state
 
-import "github.com/luxfi/container/heap"
+import "lux.network/container/heap"
 
 var _ StakerIterator = (*mergedIterator)(nil)
 

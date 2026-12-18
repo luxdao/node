@@ -9,7 +9,7 @@ import (
 	"net"
 	"strconv"
 
-	"github.com/luxfi/node/utils/wrappers"
+	"lux.network/node/utils/wrappers"
 )
 
 const nullStr = "null"

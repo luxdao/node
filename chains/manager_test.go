@@ -12,15 +12,15 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/consensus/networking/handler"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/network"
-	"github.com/luxfi/node/service/health"
-	"github.com/luxfi/node/vms"
-	"github.com/luxfi/vm"
+	"lux.network/consensus/networking/handler"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/metric"
+	"lux.network/node/network"
+	"lux.network/node/service/health"
+	"lux.network/node/vms"
+	"lux.network/vm"
 )
 
 // TestNew tests creating a new manager

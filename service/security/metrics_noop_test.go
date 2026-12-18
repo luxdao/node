@@ -6,8 +6,8 @@ package security
 import (
 	"testing"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/metric"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/metric"
 )
 
 // TestMetrics_NilReceiver_Noop proves the metrics struct degrades to

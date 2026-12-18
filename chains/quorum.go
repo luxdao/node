@@ -28,13 +28,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	consensuschain "github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	validators "github.com/luxfi/validators"
+	consensusconfig "lux.network/consensus/config"
+	consensuschain "lux.network/consensus/engine/chain"
+	"lux.network/constants"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	"lux.network/log"
+	validators "lux.network/validators"
 )
 
 // ConsensusOverrides carries the consensus parameters an operator set EXPLICITLY

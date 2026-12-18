@@ -8,10 +8,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/util"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/zap"
+	"lux.network/runtime"
+	"lux.network/util"
+	lux "lux.network/utxo"
+	"lux.network/zap"
 )
 
 var (

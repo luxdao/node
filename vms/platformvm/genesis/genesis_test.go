@@ -8,11 +8,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/address"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/address"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func createTestGenesis(t *testing.T) *Genesis {

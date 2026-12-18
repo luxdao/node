@@ -32,11 +32,11 @@ import (
 	"context"
 	"time"
 
-	consensuschain "github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/vm/chain"
+	consensuschain "lux.network/consensus/engine/chain"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/vm/chain"
 )
 
 // NovaPollResponse is a peer's UNSIGNED answer to a poll — the normalized

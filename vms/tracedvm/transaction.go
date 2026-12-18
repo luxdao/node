@@ -6,9 +6,9 @@ package tracedvm
 import (
 	"context"
 
-	"github.com/luxfi/consensus/engine/dag"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/trace"
+	"lux.network/consensus/engine/dag"
+	"lux.network/ids"
+	"lux.network/node/trace"
 )
 
 var _ dag.Transaction = (*tracedTransaction)(nil)

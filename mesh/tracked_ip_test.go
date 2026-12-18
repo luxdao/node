@@ -10,8 +10,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/staking"
+	"lux.network/net/endpoints"
+	"lux.network/node/staking"
 )
 
 var (

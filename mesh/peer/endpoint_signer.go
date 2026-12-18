@@ -12,12 +12,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/utils/wrappers"
-	"github.com/luxfi/util"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/hash"
+	"lux.network/net/endpoints"
+	"lux.network/node/staking"
+	"lux.network/node/utils/wrappers"
+	"lux.network/util"
 )
 
 var (

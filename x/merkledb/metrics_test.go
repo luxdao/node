@@ -11,8 +11,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
+	"lux.network/database"
+	"lux.network/database/memdb"
 )
 
 func Test_Metrics_Basic_Usage(t *testing.T) {

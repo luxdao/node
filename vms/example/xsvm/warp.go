@@ -6,7 +6,7 @@ package xsvm
 import (
 	"context"
 
-	luxWarp "github.com/luxfi/warp"
+	luxWarp "lux.network/warp"
 )
 
 var _ luxWarp.Verifier = (*xsvmVerifier)(nil)

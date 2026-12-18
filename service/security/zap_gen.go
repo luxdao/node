@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	json "github.com/luxfi/node/utils/json"
-	zap "github.com/zap-proto/go"
+	json "lux.network/node/utils/json"
+	zap "zap-proto.io/go"
 )
 
 // ---- BlockSecurityArgs -------------------------------------------------

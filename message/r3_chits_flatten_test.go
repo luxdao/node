@@ -8,8 +8,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/proto/p2p"
+	"lux.network/ids"
+	"lux.network/node/proto/p2p"
 )
 
 // TestChitsRouterFlattenLosesAcceptedFrontier pins what the router actually

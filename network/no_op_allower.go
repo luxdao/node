@@ -3,7 +3,7 @@
 
 package network
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 // NoOpAllower is an Allower that always returns true
 var NoOpAllower Allower = noOpAllower{}

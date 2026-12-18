@@ -8,10 +8,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	lux "github.com/luxfi/utxo"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	lux "lux.network/utxo"
 )
 
 // TestRegisterL1ValidatorTxRoundTrip builds the tx through its constructor,

@@ -6,10 +6,10 @@ package state
 import (
 	"errors"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
-	"github.com/luxfi/node/vms/platformvm/warp"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/math"
+	"lux.network/node/vms/platformvm/warp"
 )
 
 var (

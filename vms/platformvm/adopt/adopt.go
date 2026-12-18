@@ -25,7 +25,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Anchor is the basis for believing a message attributed to an adopted

@@ -21,9 +21,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 
-	"github.com/luxfi/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/block"
 )
 
 // TestGetAncestorsHonoursTheCountItWasGiven, FAILING.

@@ -14,14 +14,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/container/maybe"
-	hash "github.com/luxfi/crypto/hash"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/container/maybe"
+	hash "lux.network/crypto/hash"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/math/set"
 
-	pb "github.com/luxfi/node/proto/sync"
+	pb "lux.network/node/proto/sync"
 )
 
 func Test_Proof_Empty(t *testing.T) {

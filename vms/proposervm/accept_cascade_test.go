@@ -25,16 +25,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/metric"
+	"lux.network/vm/chain/blocktest"
 
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/state"
-	"github.com/luxfi/node/vms/proposervm/tree"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/state"
+	"lux.network/node/vms/proposervm/tree"
 )
 
 // innerVMHead models the inner execution VM's accepted head (the luxfi/evm lastAccepted).

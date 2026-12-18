@@ -13,14 +13,14 @@ import (
 	"testing"
 	"time"
 
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	apitypes "lux.network/api/types"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/log"
 	"github.com/stretchr/testify/require"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 
-	server "github.com/luxfi/node/server/http"
+	server "lux.network/node/server/http"
 )
 
 // The X-Chain's surface, pinned. Every projection below is a reading of this
@@ -191,7 +191,7 @@ func TestAnOpAnswersOverThePlane(t *testing.T) {
 
 	id := ids.ID{0: 0xf0, 15: 0x5a, 31: 0x0d}
 	app := zip.New(zip.Config{AppName: "xvm", DisableStartupMessage: true})
-	zip.Get(app, "/tx", func(_ context.Context, in *apitypes.GetTxArgs) (*apitypes.GetTxReply, error) {
+	app.Get("/tx", func(_ context.Context, in *apitypes.GetTxArgs) (*apitypes.GetTxReply, error) {
 		return &apitypes.GetTxReply{Tx: json.RawMessage(`"0xdead"`), Encoding: in.Encoding}, nil
 	}, zip.WithOperationID("get_tx"))
 

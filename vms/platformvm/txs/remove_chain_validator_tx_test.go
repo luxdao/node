@@ -8,11 +8,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensustest "github.com/luxfi/consensus/test/helpers"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	consensustest "lux.network/consensus/test/helpers"
+	"lux.network/constants"
+	"lux.network/ids"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // TestRemoveChainValidatorTxRoundTrip builds the tx through its constructor,

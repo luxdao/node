@@ -10,8 +10,8 @@ import (
 	"net"
 	"net/netip"
 
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/mesh/dialer"
+	"lux.network/net/endpoints"
+	"lux.network/node/mesh/dialer"
 )
 
 var (

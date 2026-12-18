@@ -4,8 +4,8 @@
 package message
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 var _ Handler = NoopHandler{}

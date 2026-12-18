@@ -9,8 +9,8 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/luxfi/metric"
-	"github.com/luxfi/util"
+	"lux.network/metric"
+	"lux.network/util"
 )
 
 // MultiGatherer extends the Gatherer interface by allowing additional gatherers

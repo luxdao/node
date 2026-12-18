@@ -52,7 +52,7 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Relay is the address at which a chain accepts a write from anyone: already

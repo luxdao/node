@@ -19,12 +19,12 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/status"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/status"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/zap"
 )
 
 const (

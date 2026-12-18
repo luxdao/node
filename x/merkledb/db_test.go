@@ -19,14 +19,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/container/maybe"
-	hash "github.com/luxfi/crypto/hash"
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/dbtest"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/constants"
+	"lux.network/container/maybe"
+	hash "lux.network/crypto/hash"
+	"lux.network/database"
+	"lux.network/database/dbtest"
+	"lux.network/database/memdb"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 // newDB returns a new merkle database with the underlying type so that tests can access unexported fields

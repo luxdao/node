@@ -11,8 +11,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/crypto/mlkem"
+	"lux.network/crypto/mldsa"
+	"lux.network/crypto/mlkem"
 )
 
 func writePEM(path, typ string, der []byte) error {

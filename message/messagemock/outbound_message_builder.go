@@ -14,10 +14,10 @@ import (
 	reflect "reflect"
 	time "time"
 
-	ids "github.com/luxfi/ids"
-	endpoints "github.com/luxfi/net/endpoints"
-	message "github.com/luxfi/node/message"
-	p2p "github.com/luxfi/node/proto/p2p"
+	ids "lux.network/ids"
+	endpoints "lux.network/net/endpoints"
+	message "lux.network/node/message"
+	p2p "lux.network/node/proto/p2p"
 	gomock "go.uber.org/mock/gomock"
 )
 

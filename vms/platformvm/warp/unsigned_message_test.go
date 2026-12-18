@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 func TestUnsignedMessage(t *testing.T) {

@@ -6,8 +6,8 @@ package cache
 import (
 	"sync"
 
-	"github.com/luxfi/container/linked"
-	"github.com/luxfi/util"
+	"lux.network/container/linked"
+	"lux.network/util"
 )
 
 var _ Cacher[struct{}, any] = (*sizedLRU[struct{}, any])(nil)

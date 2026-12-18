@@ -11,7 +11,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	nodeerrors "github.com/luxfi/node/errors"
+	nodeerrors "lux.network/node/errors"
 )
 
 // tempErr is a test helper that implements the optional Temporary() interface

@@ -8,7 +8,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/node/utils/wrappers"
+	"lux.network/node/utils/wrappers"
 )
 
 var (

@@ -12,8 +12,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/filesystem/perms"
+	"lux.network/crypto/mldsa"
+	"lux.network/filesystem/perms"
 )
 
 var (

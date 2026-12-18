@@ -3,7 +3,7 @@
 
 package utxo
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 // UTXOAssetID is the LUX asset ID. It is set during node initialization
 // from the genesis configuration via the VM context.

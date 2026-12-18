@@ -20,12 +20,12 @@ import (
 	"errors"
 	"time"
 
-	cblock "github.com/luxfi/consensus/engine/chain/block"
-	chainbootstrap "github.com/luxfi/consensus/engine/chain/bootstrap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/proto/p2p"
+	cblock "lux.network/consensus/engine/chain/block"
+	chainbootstrap "lux.network/consensus/engine/chain/bootstrap"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/node/proto/p2p"
 )
 
 // The blockHandler IS the bootstrap loop's fetch transport AND execute sink. If it

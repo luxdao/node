@@ -8,7 +8,7 @@ import (
 	"errors"
 	"testing"
 
-	qcert "github.com/luxfi/consensus/protocol/quasar"
+	qcert "lux.network/consensus/protocol/quasar"
 )
 
 // vsRoot is a fixed committed-validator-set root used across the tests.

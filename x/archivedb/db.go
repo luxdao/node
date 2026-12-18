@@ -8,8 +8,8 @@ import (
 	"errors"
 	"io"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/node/service/health"
+	"lux.network/database"
+	"lux.network/node/service/health"
 )
 
 var (

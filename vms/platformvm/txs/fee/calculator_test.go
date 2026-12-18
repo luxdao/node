@@ -4,8 +4,8 @@
 package fee
 
 import (
-	"github.com/luxfi/constants"
-	"github.com/luxfi/node/vms/components/gas"
+	"lux.network/constants"
+	"lux.network/node/vms/components/gas"
 )
 
 const testDynamicPrice = gas.Price(constants.NanoLux)

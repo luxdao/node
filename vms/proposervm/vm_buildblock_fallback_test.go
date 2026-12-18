@@ -10,13 +10,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	vmchain "github.com/luxfi/vm/chain"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	vmchain "lux.network/vm/chain"
 
-	"github.com/luxfi/node/vms/proposervm/state"
+	"lux.network/node/vms/proposervm/state"
 )
 
 // spyInnerVM embeds the ChainVM interface (nil) and overrides ONLY the two methods the

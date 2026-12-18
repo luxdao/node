@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"strings"
 
-	formatting "github.com/luxfi/formatting"
-	ids "github.com/luxfi/ids"
-	json "github.com/luxfi/node/utils/json"
-	signer "github.com/luxfi/node/vms/platformvm/signer"
-	types "github.com/luxfi/vm/types"
-	zap "github.com/zap-proto/go"
+	formatting "lux.network/formatting"
+	ids "lux.network/ids"
+	json "lux.network/node/utils/json"
+	signer "lux.network/node/vms/platformvm/signer"
+	types "lux.network/vm/types"
+	zap "zap-proto.io/go"
 )
 
 // ---- APIL1Validator ----------------------------------------------------

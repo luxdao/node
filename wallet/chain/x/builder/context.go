@@ -4,8 +4,8 @@
 package builder
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/runtime"
+	"lux.network/ids"
+	"lux.network/runtime"
 )
 
 const Alias = "X"

@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/luxfi/metric"
-	. "github.com/luxfi/node/vms/evm/metrics"
+	"lux.network/metric"
+	. "lux.network/node/vms/evm/metrics"
 )
 
 var (

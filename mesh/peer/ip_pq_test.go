@@ -12,9 +12,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/node/staking"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/crypto/mldsa"
+	"lux.network/node/staking"
 )
 
 // TestSignedIP_RoundTripsPQ verifies that a SignedIP minted with the

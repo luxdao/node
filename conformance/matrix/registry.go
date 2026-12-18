@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/luxfi/genesis/configs"
+	"lux.network/genesis/configs"
 	"golang.org/x/crypto/sha3"
 )
 

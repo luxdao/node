@@ -14,8 +14,8 @@ import (
 	"sync/atomic"
 	"syscall"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/utils/wrappers"
+	"lux.network/log"
+	"lux.network/node/utils/wrappers"
 )
 
 var (

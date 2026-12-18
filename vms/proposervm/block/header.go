@@ -3,7 +3,7 @@
 
 package block
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 type Header interface {
 	ChainID() ids.ID

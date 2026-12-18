@@ -4,10 +4,10 @@
 package xvm
 
 import (
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/node/pubsub"
-	"github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
+	apitypes "lux.network/api/types"
+	"lux.network/node/pubsub"
+	"lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
 )
 
 var _ pubsub.Filterer = (*connector)(nil)

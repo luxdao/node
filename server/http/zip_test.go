@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 type said struct {
@@ -26,7 +26,7 @@ func TestMount(t *testing.T) {
 	require := require.New(t)
 
 	app := zip.New(zip.Config{AppName: "mounted"})
-	zip.Get(app, "/say", func(context.Context, *struct{}) (*said, error) {
+	app.Get("/say", func(context.Context, *struct{}) (*said, error) {
 		return &said{Word: "hello"}, nil
 	})
 

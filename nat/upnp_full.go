@@ -16,7 +16,7 @@ import (
 	"github.com/huin/goupnp/dcps/internetgateway1"
 	"github.com/huin/goupnp/dcps/internetgateway2"
 
-	"github.com/luxfi/net/endpoints"
+	"lux.network/net/endpoints"
 )
 
 const (

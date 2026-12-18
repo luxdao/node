@@ -11,12 +11,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/proto/p2p"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/version"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/proto/p2p"
+	"lux.network/node/staking"
+	"lux.network/node/version"
 )
 
 // newHandlerPeer builds a peer with exactly the fields Start assigns, minus the

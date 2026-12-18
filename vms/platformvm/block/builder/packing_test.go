@@ -17,14 +17,14 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/utils/iterator"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/txs/mempool"
-	"github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/ids"
+	"lux.network/node/utils/iterator"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/txs/mempool"
+	"lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 // priceableTx returns a transaction the fee model does price, and asserts it —

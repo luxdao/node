@@ -28,17 +28,17 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	validatorstest "github.com/luxfi/validators/validatorstest"
-	vmchain "github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	validatorstest "lux.network/validators/validatorstest"
+	vmchain "lux.network/vm/chain"
+	"lux.network/vm/chain/blocktest"
 
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/proposer"
-	"github.com/luxfi/node/vms/proposervm/state"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/proposer"
+	"lux.network/node/vms/proposervm/state"
 )
 
 // evmLikeInner models the inner execution VM's HEAD, which is the only part of the inner

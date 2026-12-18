@@ -10,13 +10,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/consensus/networking/handler"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/version"
-	luxversion "github.com/luxfi/version"
+	"lux.network/consensus/networking/handler"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/node/version"
+	luxversion "lux.network/version"
 )
 
 // fakeVersionedHandler implements handler.Handler AND the versionedConnector

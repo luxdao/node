@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/cache/cachetest"
+	"lux.network/ids"
+	"lux.network/node/cache"
+	"lux.network/node/cache/cachetest"
 )
 
 func TestLRU(t *testing.T) {

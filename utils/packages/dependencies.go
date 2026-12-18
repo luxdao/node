@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/tools/go/packages"
 
-	"github.com/luxfi/math/set"
+	"lux.network/math/set"
 )
 
 // GetDependencies takes a fully qualified package name and returns a map of all

@@ -5,17 +5,17 @@ package message
 
 import (
 	"bytes"
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"net"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 
-	compression "github.com/luxfi/compress"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/proto/p2p"
-	"github.com/luxfi/node/staking"
+	compression "lux.network/compress"
+	"lux.network/ids"
+	"lux.network/node/proto/p2p"
+	"lux.network/node/staking"
 )
 
 func TestMessage(t *testing.T) {

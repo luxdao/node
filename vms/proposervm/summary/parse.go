@@ -6,7 +6,7 @@ package summary
 import (
 	"fmt"
 
-	"github.com/luxfi/crypto/hash"
+	"lux.network/crypto/hash"
 )
 
 func Parse(bytes []byte) (StateSummary, error) {

@@ -10,8 +10,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/message"
+	"lux.network/log"
+	"lux.network/node/message"
 )
 
 // sizedMsg is an OutboundMessage of a chosen byte width. The bounded queue

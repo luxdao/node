@@ -6,10 +6,10 @@ package predicate
 import (
 	"testing"
 
-	"github.com/luxfi/geth/common"
+	"lux.network/geth/common"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/math/set"
+	"lux.network/math/set"
 )
 
 // Valid result parsing/round-tripping is tested by [TestBlockResultsBytes]

@@ -22,10 +22,10 @@ package security
 import (
 	"context"
 
-	"github.com/luxfi/log"
-	"github.com/zap-proto/zip"
+	"lux.network/log"
+	"zap-proto.io/zip"
 
-	"github.com/luxfi/node/utils/json"
+	"lux.network/node/utils/json"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc
@@ -43,8 +43,8 @@ func (s *Service) Ops() *zip.App {
 			Description: "The chain-wide security profile a Lux node runs under: which signature, KEM and proof schemes it accepts, and which it forbids.",
 		},
 	})
-	zip.Get(app, "/profile", s.securityProfile)
-	zip.Get(app, "/block/profile", s.blockSecurity)
+	app.Get("/profile", s.securityProfile)
+	app.Get("/block/profile", s.blockSecurity)
 	return app
 }
 

@@ -3,7 +3,7 @@
 
 package merkledb
 
-import "github.com/luxfi/database"
+import "lux.network/database"
 
 var _ database.Batch = (*batch)(nil)
 

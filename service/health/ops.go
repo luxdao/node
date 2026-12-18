@@ -19,9 +19,9 @@ import (
 	"slices"
 	"strings"
 
-	apihealth "github.com/luxfi/api/health"
-	"github.com/luxfi/log"
-	"github.com/zap-proto/zip"
+	apihealth "lux.network/api/health"
+	"lux.network/log"
+	"zap-proto.io/zip"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc
@@ -42,9 +42,9 @@ func (s *Service) Ops() *zip.App {
 			Description: "Whether a Lux node has finished starting, is answering, and is well enough to keep.",
 		},
 	})
-	zip.Get(app, "/readiness", s.readiness, probe)
-	zip.Get(app, "/health", s.health, probe)
-	zip.Get(app, "/liveness", s.liveness, probe)
+	app.Get("/readiness", s.readiness, probe)
+	app.Get("/health", s.health, probe)
+	app.Get("/liveness", s.liveness, probe)
 	return app
 }
 

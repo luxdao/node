@@ -7,8 +7,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/luxfi/ids"
-	validators "github.com/luxfi/validators"
+	"lux.network/ids"
+	validators "lux.network/validators"
 )
 
 // NewLockedState creates a new locked validator state

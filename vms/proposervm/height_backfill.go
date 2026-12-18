@@ -61,11 +61,11 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 
-	statelessblock "github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/state"
+	statelessblock "lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/state"
 )
 
 var errPreForkAfterFork = errors.New("proposervm: refusing a pre-fork block at or above the fork height")

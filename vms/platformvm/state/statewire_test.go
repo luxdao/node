@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/ids"
+	"lux.network/node/vms/components/gas"
+	"lux.network/utxo/secp256k1fx"
 )
 
 func TestStatewire_OutputOwnersRoundTrip(t *testing.T) {

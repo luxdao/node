@@ -4,8 +4,8 @@
 package message
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 var _ Message = (*Tx)(nil)

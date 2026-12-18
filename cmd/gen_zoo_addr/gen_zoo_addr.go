@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/luxfi/address"
+	"lux.network/address"
 )
 
 func main() {

@@ -10,9 +10,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	vmcore "github.com/luxfi/vm"
+	"lux.network/ids"
+	"lux.network/math/set"
+	vmcore "lux.network/vm"
 )
 
 var _ Tx = (*dummyTx)(nil)

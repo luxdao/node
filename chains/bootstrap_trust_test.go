@@ -21,9 +21,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	chainbootstrap "github.com/luxfi/consensus/engine/chain/bootstrap"
-	"github.com/luxfi/ids"
+	consensusconfig "lux.network/consensus/config"
+	chainbootstrap "lux.network/consensus/engine/chain/bootstrap"
+	"lux.network/ids"
 )
 
 // ----- policy test helpers --------------------------------------------------

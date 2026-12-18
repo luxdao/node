@@ -5,16 +5,16 @@ package throttling
 
 import (
 	"context"
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	validators "github.com/luxfi/validators"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	validators "lux.network/validators"
 )
 
 func TestInboundMsgByteThrottlerCancelContextDeadlock(t *testing.T) {

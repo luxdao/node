@@ -17,11 +17,11 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/consensus/protocol/quasar"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/ids"
+	"lux.network/consensus/config"
+	"lux.network/consensus/engine/chain"
+	"lux.network/consensus/protocol/quasar"
+	"lux.network/crypto/mldsa"
+	"lux.network/ids"
 	"golang.org/x/crypto/sha3"
 )
 

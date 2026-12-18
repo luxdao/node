@@ -13,8 +13,8 @@ import (
 	http "net/http"
 	reflect "reflect"
 
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/vm"
+	"lux.network/runtime"
+	"lux.network/vm"
 	gomock "go.uber.org/mock/gomock"
 )
 

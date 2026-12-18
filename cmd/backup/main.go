@@ -26,11 +26,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/luxfi/database"
-	databasefactory "github.com/luxfi/database/factory"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/service/backup"
+	"lux.network/database"
+	databasefactory "lux.network/database/factory"
+	"lux.network/log"
+	"lux.network/metric"
+	"lux.network/node/service/backup"
 )
 
 var (

@@ -6,18 +6,18 @@ package txs
 import (
 	"fmt"
 
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/xvm/fxs"
-	"github.com/luxfi/p2p/gossip"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/nftfx"
-	"github.com/luxfi/utxo/propertyfx"
-	"github.com/luxfi/utxo/secp256k1fx"
-	"github.com/luxfi/utxo/wire"
+	"lux.network/crypto/hash"
+	"lux.network/crypto/secp256k1"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/xvm/fxs"
+	"lux.network/p2p/gossip"
+	lux "lux.network/utxo"
+	"lux.network/utxo/nftfx"
+	"lux.network/utxo/propertyfx"
+	"lux.network/utxo/secp256k1fx"
+	"lux.network/utxo/wire"
 )
 
 var _ gossip.Gossipable = (*Tx)(nil)

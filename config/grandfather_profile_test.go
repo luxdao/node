@@ -19,15 +19,15 @@ import (
 	"github.com/go-json-experiment/json"
 	"github.com/stretchr/testify/require"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/crypto/mldsa"
-	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/config/node"
-	"github.com/luxfi/node/genesis/builder"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/staking/binding"
-	"github.com/luxfi/node/vms/proposervm/block"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/crypto/mldsa"
+	genesiscfg "lux.network/genesis/pkg/genesis"
+	"lux.network/ids"
+	"lux.network/node/config/node"
+	"lux.network/node/genesis/builder"
+	"lux.network/node/staking"
+	"lux.network/node/staking/binding"
+	"lux.network/node/vms/proposervm/block"
 )
 
 // A network's profile alone decides what a staker-bindings field means. These

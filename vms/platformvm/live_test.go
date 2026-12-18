@@ -14,10 +14,10 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 
-	"github.com/luxfi/ids"
-	server "github.com/luxfi/node/server/http"
+	"lux.network/ids"
+	server "lux.network/node/server/http"
 )
 
 // The projections are only worth what a real request gets back, so this serves
@@ -140,7 +140,7 @@ func TestTheURLIsTheWholeInput(t *testing.T) {
 	var got *GetCurrentValidatorsArgs
 
 	app := zip.New(zip.Config{AppName: "platform", DisableStartupMessage: true})
-	zip.Get(app, "/validators", func(_ context.Context, in *GetCurrentValidatorsArgs) (*GetCurrentValidatorsReply, error) {
+	app.Get("/validators", func(_ context.Context, in *GetCurrentValidatorsArgs) (*GetCurrentValidatorsReply, error) {
 		got = in
 		return &GetCurrentValidatorsReply{}, nil
 	})

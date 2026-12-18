@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/vms/platformvm/stakingparams"
+	"lux.network/node/vms/platformvm/stakingparams"
 )
 
 // mainnetInternal is the compiled-in policy a mainnet node runs today.

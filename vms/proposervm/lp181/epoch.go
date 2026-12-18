@@ -8,8 +8,8 @@ package lp181
 import (
 	"time"
 
-	"github.com/luxfi/node/upgrade"
-	"github.com/luxfi/node/vms/proposervm/block"
+	"lux.network/node/upgrade"
+	"lux.network/node/vms/proposervm/block"
 )
 
 // NewEpoch returns a child block's epoch based on its parent.

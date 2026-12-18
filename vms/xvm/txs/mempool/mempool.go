@@ -6,13 +6,13 @@ package mempool
 import (
 	"sync"
 
-	"github.com/luxfi/consensus/config"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/txs/auth"
-	txmempool "github.com/luxfi/node/vms/txs/mempool"
-	"github.com/luxfi/node/vms/xvm/txs"
+	"lux.network/consensus/config"
+	"lux.network/ids"
+	"lux.network/metric"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/txs/auth"
+	txmempool "lux.network/node/vms/txs/mempool"
+	"lux.network/node/vms/xvm/txs"
 )
 
 type Mempool struct {

@@ -4,13 +4,13 @@
 package chain
 
 import (
-	enginechain "github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/example/xsvm/state"
-	"github.com/luxfi/runtime"
+	enginechain "lux.network/consensus/engine/chain"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/node/vms/example/xsvm/state"
+	"lux.network/runtime"
 
-	xsblock "github.com/luxfi/node/vms/example/xsvm/block"
+	xsblock "lux.network/node/vms/example/xsvm/block"
 )
 
 var _ Chain = (*chain)(nil)

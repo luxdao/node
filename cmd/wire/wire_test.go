@@ -14,20 +14,20 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
+	"lux.network/formatting"
+	"lux.network/ids"
 
-	apitypes "github.com/luxfi/api/types"
-	utxo "github.com/luxfi/utxo"
-	validators "github.com/luxfi/validators"
+	apitypes "lux.network/api/types"
+	utxo "lux.network/utxo"
+	validators "lux.network/validators"
 
-	"github.com/luxfi/node/indexer"
-	"github.com/luxfi/node/upgrade"
-	xsvm "github.com/luxfi/node/vms/example/xsvm/api"
-	"github.com/luxfi/node/vms/platformvm"
-	"github.com/luxfi/node/vms/xvm"
+	"lux.network/node/indexer"
+	"lux.network/node/upgrade"
+	xsvm "lux.network/node/vms/example/xsvm/api"
+	"lux.network/node/vms/platformvm"
+	"lux.network/node/vms/xvm"
 )
 
 // wired is [zip.Wire]. A type implementing it answers for its own bytes at the
@@ -175,7 +175,7 @@ func TestAnIDCrossesThePlane(t *testing.T) {
 // echo declares one op that answers with what it was given, so the only thing
 // between the two ends is the codec.
 func echo[T any](app *zip.App, name string, fn func(*T) *T) {
-	zip.Post(app, "/v1/echo/"+name, func(_ context.Context, in *T) (*T, error) {
+	app.Post("/v1/echo/"+name, func(_ context.Context, in *T) (*T, error) {
 		return fn(in), nil
 	}, zip.WithOperationID(name))
 }

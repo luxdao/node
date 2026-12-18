@@ -6,7 +6,7 @@ package throttling
 import (
 	"context"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 var _ InboundMsgThrottler = (*noInboundMsgThrottler)(nil)

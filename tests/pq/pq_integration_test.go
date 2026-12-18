@@ -28,7 +28,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/mesh/peer"
+	"lux.network/node/mesh/peer"
 )
 
 // ----------------------------------------------------------------------------

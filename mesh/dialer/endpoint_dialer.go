@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/mesh/throttling"
+	"lux.network/log"
+	"lux.network/net/endpoints"
+	"lux.network/node/mesh/throttling"
 )
 
 var (

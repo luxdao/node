@@ -10,13 +10,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh/tracker"
-	"github.com/luxfi/timer/mockable"
+	"lux.network/ids"
+	"lux.network/node/mesh/tracker"
+	"lux.network/timer/mockable"
 
-	timerpkg "github.com/luxfi/timer"
+	timerpkg "lux.network/timer"
 )
 
 const epsilon = time.Millisecond

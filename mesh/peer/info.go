@@ -7,9 +7,9 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/utils/json"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/utils/json"
 )
 
 type Info struct {

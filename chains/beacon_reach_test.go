@@ -14,11 +14,11 @@ package chains
 import (
 	"testing"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/mesh"
-	"github.com/luxfi/node/mesh/peer"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/node/mesh"
+	"lux.network/node/mesh/peer"
 )
 
 // reachNet reports every peer as connected, and lets each one decide whether it

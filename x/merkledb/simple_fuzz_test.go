@@ -8,7 +8,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/luxfi/database/memdb"
+	"lux.network/database/memdb"
 )
 
 // FuzzDatabaseOperations tests database operations with random data

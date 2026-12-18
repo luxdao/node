@@ -5,14 +5,14 @@ package throttling
 
 import (
 	"context"
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	"lux.network/ids"
+	"lux.network/log"
 )
 
 func TestBandwidthThrottler(t *testing.T) {

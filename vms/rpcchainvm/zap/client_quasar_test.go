@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	luxruntime "github.com/luxfi/runtime"
-	"github.com/luxfi/version"
-	rpc "github.com/luxfi/vm/rpc"
+	zapwire "lux.network/api/zap"
+	"lux.network/consensus/engine/chain/block"
+	"lux.network/ids"
+	"lux.network/log"
+	luxruntime "lux.network/runtime"
+	"lux.network/version"
+	rpc "lux.network/vm/rpc"
 )
 
 // These tests exercise the REAL cross-process export path that the live deploy

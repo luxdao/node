@@ -4,8 +4,8 @@
 package keychain
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 // Keychain interface that wallet signers can use

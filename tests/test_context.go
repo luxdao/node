@@ -9,8 +9,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/wallet/network/primary/common"
+	"lux.network/log"
+	"lux.network/node/wallet/network/primary/common"
 )
 
 type TestContext interface {

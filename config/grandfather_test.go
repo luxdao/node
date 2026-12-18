@@ -19,11 +19,11 @@ import (
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/config/node"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/staking/binding"
+	"lux.network/crypto/mldsa"
+	"lux.network/ids"
+	"lux.network/node/config/node"
+	"lux.network/node/staking"
+	"lux.network/node/staking/binding"
 )
 
 func fixed(k *staking.KMSStakingKeys) kmsKeys {

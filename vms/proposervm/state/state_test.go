@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/metric"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/metric"
 )
 
 func TestState(t *testing.T) {

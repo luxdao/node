@@ -5,7 +5,7 @@
 
 package ulimit
 
-import "github.com/luxfi/log"
+import "lux.network/log"
 
 const DefaultFDLimit = 16384
 

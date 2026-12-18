@@ -6,7 +6,7 @@ package chains
 import (
 	"testing"
 
-	"github.com/luxfi/crypto/bls"
+	"lux.network/crypto/bls"
 )
 
 // A validator's registered BLS key must verify in EITHER G1 encoding.

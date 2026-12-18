@@ -34,7 +34,7 @@ package fee
 import (
 	"errors"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // MinTxFeeFloor is the minimum tx fee, in µLUX (also called µLUX — 1e-6

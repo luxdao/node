@@ -14,8 +14,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh/kem"
+	"lux.network/ids"
+	"lux.network/node/mesh/kem"
 )
 
 // scriptConn is a net.Conn whose reads come from a fixed script of bytes and

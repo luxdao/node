@@ -8,7 +8,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/luxfi/node/utils/json"
+	"lux.network/node/utils/json"
 )
 
 // Height is a block height, or the request to use whatever height the next

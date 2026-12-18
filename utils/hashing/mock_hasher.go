@@ -12,7 +12,7 @@ package hashing
 import (
 	reflect "reflect"
 
-	gomock "github.com/luxfi/mock/gomock"
+	gomock "lux.network/mock/gomock"
 )
 
 // MockHasher is a mock of Hasher interface.

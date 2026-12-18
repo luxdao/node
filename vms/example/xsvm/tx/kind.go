@@ -19,7 +19,7 @@ package tx
 import (
 	"fmt"
 
-	"github.com/luxfi/zap"
+	"lux.network/zap"
 )
 
 // kind is the 1-byte tx discriminator at object offset 0 of every Unsigned tx

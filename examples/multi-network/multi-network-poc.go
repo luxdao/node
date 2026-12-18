@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/constants"
+	"lux.network/constants"
 )
 
 // NetworkValidator represents a validator for a specific network

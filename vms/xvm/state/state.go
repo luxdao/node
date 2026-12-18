@@ -8,23 +8,23 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/cache/lru"
-	"github.com/luxfi/node/cache/metercacher"
-	"github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
+	"lux.network/database"
+	"lux.network/database/prefixdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/node/cache"
+	"lux.network/node/cache/lru"
+	"lux.network/node/cache/metercacher"
+	"lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
 
 	// utxo.ParseUTXO factory registration — see
 	// vms/components/lux/utxo_parser.go init(). Required for
 	// utxoState.GetUTXO to decode wire bytes off disk.
-	_ "github.com/luxfi/node/vms/components/lux"
+	_ "lux.network/node/vms/components/lux"
 )
 
 const (

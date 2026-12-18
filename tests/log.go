@@ -3,7 +3,7 @@
 
 package tests
 
-import "github.com/luxfi/log"
+import "lux.network/log"
 
 func NewDefaultLogger(prefix string) log.Logger {
 	return log.New()

@@ -12,7 +12,7 @@ package state
 import (
 	reflect "reflect"
 
-	gomock "github.com/luxfi/mock/gomock"
+	gomock "lux.network/mock/gomock"
 )
 
 // MockStakerIterator is a mock of StakerIterator interface.

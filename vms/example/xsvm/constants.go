@@ -3,7 +3,7 @@
 
 package xsvm
 
-import "github.com/luxfi/node/version"
+import "lux.network/node/version"
 
 var Version = &version.Semantic{
 	Major: 1,

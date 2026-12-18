@@ -4,9 +4,9 @@
 package mesh
 
 import (
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/ids"
-	validators "github.com/luxfi/validators"
+	"lux.network/crypto/bls"
+	"lux.network/ids"
+	validators "lux.network/validators"
 )
 
 // validatorsWrapper wraps validators.Manager to match the expected interface

@@ -8,11 +8,11 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/utxo/secp256k1fx"
 
-	ethcommon "github.com/luxfi/geth/common"
+	ethcommon "lux.network/geth/common"
 )
 
 const defaultPollFrequency = 100 * time.Millisecond

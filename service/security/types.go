@@ -18,7 +18,7 @@
 package security
 
 import (
-	consensusconfig "github.com/luxfi/consensus/config"
+	consensusconfig "lux.network/consensus/config"
 )
 
 // ProfileReply is the JSON body returned by the securityProfile RPC

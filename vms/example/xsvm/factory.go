@@ -4,8 +4,8 @@
 package xsvm
 
 import (
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms"
+	"lux.network/log"
+	"lux.network/node/vms"
 )
 
 var _ vms.Factory = (*Factory)(nil)

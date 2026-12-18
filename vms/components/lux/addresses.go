@@ -7,12 +7,12 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/runtime"
+	"lux.network/runtime"
 
-	"github.com/luxfi/address"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/address"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 var (

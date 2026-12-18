@@ -6,12 +6,12 @@ package node
 import (
 	"context"
 
-	"github.com/luxfi/consensus/networking/handler"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/message"
-	"github.com/luxfi/node/version"
-	"github.com/luxfi/timer"
+	"lux.network/consensus/networking/handler"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/message"
+	"lux.network/node/version"
+	"lux.network/timer"
 )
 
 // Router handles message routing between chains

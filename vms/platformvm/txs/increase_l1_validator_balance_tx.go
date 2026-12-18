@@ -6,10 +6,10 @@ package txs
 import (
 	"errors"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/runtime"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/runtime"
+	lux "lux.network/utxo"
+	"lux.network/zap"
 )
 
 var (

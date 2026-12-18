@@ -16,9 +16,9 @@ import (
 	"context"
 	"testing"
 
-	chainbootstrap "github.com/luxfi/consensus/engine/chain/bootstrap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
+	chainbootstrap "lux.network/consensus/engine/chain/bootstrap"
+	"lux.network/ids"
+	"lux.network/log"
 	"github.com/stretchr/testify/require"
 )
 

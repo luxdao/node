@@ -5,13 +5,13 @@ package throttling
 
 import (
 	"context"
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Test inboundMsgBufferThrottler

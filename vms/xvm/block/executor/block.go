@@ -9,17 +9,17 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/log"
+	"lux.network/log"
 
-	"github.com/luxfi/consensus/core/choices"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/xvm/block"
-	"github.com/luxfi/node/vms/xvm/state"
-	"github.com/luxfi/node/vms/xvm/txs/executor"
-	chain "github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/chains/atomic"
+	"lux.network/consensus/core/choices"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/vms/xvm/block"
+	"lux.network/node/vms/xvm/state"
+	"lux.network/node/vms/xvm/txs/executor"
+	chain "lux.network/vm/chain"
+	"lux.network/vm/chains/atomic"
 )
 
 const SyncBound = 10 * time.Second

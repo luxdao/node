@@ -20,9 +20,9 @@ import (
 	"github.com/go-json-experiment/json"
 	"github.com/stretchr/testify/require"
 
-	apihealth "github.com/luxfi/api/health"
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/log"
+	apihealth "lux.network/api/health"
+	apitypes "lux.network/api/types"
+	"lux.network/log"
 )
 
 // stub answers with a fixed set of checks, so the only thing under test is what

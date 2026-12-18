@@ -20,9 +20,9 @@ import (
 	"os"
 
 	"github.com/valyala/fasthttp/fasthttpadaptor"
-	zaphttp "github.com/zap-proto/http"
+	zaphttp "zap-proto.io/http"
 
-	log "github.com/luxfi/log"
+	log "lux.network/log"
 )
 
 // envZapRPCListen is the env var that sets the ZAP-RPC bind address.

@@ -7,10 +7,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/luxfi/ids"
-	platformblock "github.com/luxfi/node/vms/platformvm/block"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/vm/chain"
+	"lux.network/ids"
+	platformblock "lux.network/node/vms/platformvm/block"
+	"lux.network/runtime"
+	"lux.network/vm/chain"
 )
 
 var (

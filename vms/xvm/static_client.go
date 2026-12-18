@@ -6,7 +6,7 @@ package xvm
 import (
 	"context"
 
-	"github.com/luxfi/rpc"
+	"lux.network/rpc"
 )
 
 var _ StaticClient = (*staticClient)(nil)

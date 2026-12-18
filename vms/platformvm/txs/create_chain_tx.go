@@ -8,13 +8,13 @@ import (
 	"errors"
 	"unicode"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/runtime"
-	"github.com/luxfi/util"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/zap"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/vms/components/verify"
+	"lux.network/runtime"
+	"lux.network/util"
+	lux "lux.network/utxo"
+	"lux.network/zap"
 )
 
 const (

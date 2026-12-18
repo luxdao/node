@@ -7,10 +7,10 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/luxfi/log"
-	"github.com/zap-proto/zip"
+	"lux.network/log"
+	"zap-proto.io/zip"
 
-	server "github.com/luxfi/node/server/http"
+	server "lux.network/node/server/http"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc
@@ -62,7 +62,7 @@ func (s *Service) ops(logger log.Logger) *zip.App {
 		DisableStartupMessage: true,
 	})
 
-	zip.Get(app, "/proposed/height", s.getProposedHeight)
+	app.Get("/proposed/height", s.getProposedHeight)
 
 	return app
 }

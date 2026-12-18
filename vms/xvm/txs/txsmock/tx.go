@@ -12,10 +12,10 @@ package txsmock
 import (
 	reflect "reflect"
 
-	ids "github.com/luxfi/ids"
-	set "github.com/luxfi/math/set"
-	txs "github.com/luxfi/node/vms/xvm/txs"
-	utxo "github.com/luxfi/utxo"
+	ids "lux.network/ids"
+	set "lux.network/math/set"
+	txs "lux.network/node/vms/xvm/txs"
+	utxo "lux.network/utxo"
 	gomock "go.uber.org/mock/gomock"
 )
 

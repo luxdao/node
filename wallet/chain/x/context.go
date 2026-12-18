@@ -6,9 +6,9 @@ package x
 import (
 	"context"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/wallet/chain/x/builder"
-	"github.com/luxfi/sdk/info"
+	"lux.network/ids"
+	"lux.network/node/wallet/chain/x/builder"
+	"lux.network/sdk/info"
 )
 
 func NewContextFromURI(ctx context.Context, uri string, utxoAssetID ids.ID, baseTxFee uint64, createAssetTxFee uint64) (*builder.Context, error) {

@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	luxatomic "github.com/luxfi/atomic"
+	luxatomic "lux.network/atomic"
 )
 
 func TestAtomic(t *testing.T) {

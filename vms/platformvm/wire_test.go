@@ -12,15 +12,15 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	lux "github.com/luxfi/utxo"
-	validators "github.com/luxfi/validators"
-	"github.com/luxfi/vm/types"
+	"lux.network/formatting"
+	"lux.network/ids"
+	lux "lux.network/utxo"
+	validators "lux.network/validators"
+	"lux.network/vm/types"
 
-	"github.com/luxfi/node/utils/json"
-	"github.com/luxfi/node/vms/components/gas"
-	api "github.com/luxfi/node/vms/platformvm/api"
+	"lux.network/node/utils/json"
+	"lux.network/node/vms/components/gas"
+	api "lux.network/node/vms/platformvm/api"
 )
 
 // The replies that used to hold a map or an `any` now hold a list or a sum, so

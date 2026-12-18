@@ -9,14 +9,14 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/luxfi/concurrent/lock"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/container/linked"
-	"github.com/luxfi/container/setmap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/cache/lru"
-	"github.com/luxfi/vm"
+	"lux.network/concurrent/lock"
+	"lux.network/constants"
+	"lux.network/container/linked"
+	"lux.network/container/setmap"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/node/cache/lru"
+	"lux.network/vm"
 )
 
 const (

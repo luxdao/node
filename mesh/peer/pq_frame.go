@@ -10,7 +10,7 @@ import (
 	"io"
 	"net"
 
-	"github.com/luxfi/node/mesh/kem"
+	"lux.network/node/mesh/kem"
 )
 
 // pqFrameMaxSize is the upper bound on a single PQ-handshake frame (INIT

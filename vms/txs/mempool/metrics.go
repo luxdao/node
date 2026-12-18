@@ -4,7 +4,7 @@
 package mempool
 
 import (
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 )
 
 type mempoolMetrics struct {

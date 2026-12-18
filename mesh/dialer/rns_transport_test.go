@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/net/endpoints"
+	"lux.network/log"
+	"lux.network/net/endpoints"
 	"github.com/stretchr/testify/require"
 )
 

@@ -8,14 +8,14 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/node/vms/platformvm/validators/fee"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/math"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/node/vms/platformvm/validators/fee"
 )
 
 var (

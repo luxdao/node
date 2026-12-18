@@ -4,7 +4,7 @@
 package peer
 
 import (
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 )
 
 type gossipTrackerMetrics struct {

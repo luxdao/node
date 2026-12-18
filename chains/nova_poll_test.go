@@ -18,13 +18,13 @@ import (
 	"testing"
 	"time"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	consensuschain "github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/mesh"
-	"github.com/luxfi/node/message"
+	consensusconfig "lux.network/consensus/config"
+	consensuschain "lux.network/consensus/engine/chain"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/node/mesh"
+	"lux.network/node/message"
 )
 
 // --- (1) the type-level proof ------------------------------------------------

@@ -6,9 +6,9 @@ package pubsub
 import (
 	"math"
 
-	"github.com/luxfi/address"
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/node/utils/json"
+	"lux.network/address"
+	apitypes "lux.network/api/types"
+	"lux.network/node/utils/json"
 )
 
 // NewBloom command for a new bloom filter

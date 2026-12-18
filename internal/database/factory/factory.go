@@ -4,10 +4,10 @@
 package factory
 
 import (
-	"github.com/luxfi/database"
-	dbfactory "github.com/luxfi/database/factory"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/service/metrics"
+	"lux.network/database"
+	dbfactory "lux.network/database/factory"
+	"lux.network/log"
+	"lux.network/node/service/metrics"
 )
 
 // New creates a new database instance based on the provided configuration.

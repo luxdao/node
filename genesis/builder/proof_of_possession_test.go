@@ -10,14 +10,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/formatting"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/formatting"
 
-	genesisconfigs "github.com/luxfi/genesis/configs"
-	genesiscfg "github.com/luxfi/genesis/pkg/genesis"
+	genesisconfigs "lux.network/genesis/configs"
+	genesiscfg "lux.network/genesis/pkg/genesis"
 
-	"github.com/luxfi/node/vms/platformvm/signer"
+	"lux.network/node/vms/platformvm/signer"
 )
 
 // hexOf is [b] as a config writes it: 0x-prefixed hex, no checksum.

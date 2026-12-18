@@ -10,17 +10,17 @@ import (
 	"math"
 
 	jsonv2 "github.com/go-json-experiment/json"
-	apitypes "github.com/luxfi/api/types"
-	"github.com/luxfi/formatting"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/xvm/txs"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	apitypes "lux.network/api/types"
+	"lux.network/formatting"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/node/vms/xvm/txs"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 
-	safemath "github.com/luxfi/math"
-	"github.com/luxfi/node/utils/json"
+	safemath "lux.network/math"
+	"lux.network/node/utils/json"
 )
 
 const (

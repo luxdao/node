@@ -19,11 +19,11 @@ import (
 	"github.com/klauspost/compress/zstd"
 	"go.uber.org/zap"
 
-	compression "github.com/luxfi/compress"
-	luxlog "github.com/luxfi/log"
-	"github.com/luxfi/node/cache/lru"
+	compression "lux.network/compress"
+	luxlog "lux.network/log"
+	"lux.network/node/cache/lru"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 const (

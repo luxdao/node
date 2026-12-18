@@ -7,14 +7,14 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/luxfi/accel"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/vms/platformvm/block"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	txexecutor "github.com/luxfi/node/vms/platformvm/txs/executor"
-	"github.com/luxfi/node/vms/platformvm/warp"
-	validators "github.com/luxfi/validators"
+	"lux.network/accel"
+	"lux.network/crypto/bls"
+	"lux.network/math/set"
+	"lux.network/node/vms/platformvm/block"
+	"lux.network/node/vms/platformvm/txs"
+	txexecutor "lux.network/node/vms/platformvm/txs/executor"
+	"lux.network/node/vms/platformvm/warp"
+	validators "lux.network/validators"
 )
 
 // VerifyWarpMessages verifies every warp message the block carries. If any of

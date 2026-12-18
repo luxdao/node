@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/timer/mockable"
-	"github.com/luxfi/util"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	"lux.network/timer/mockable"
+	"lux.network/util"
 )
 
 const (

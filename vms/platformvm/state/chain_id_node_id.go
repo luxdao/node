@@ -6,7 +6,7 @@ package state
 import (
 	"fmt"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // chainIDNodeID = [chainID] + [nodeID]

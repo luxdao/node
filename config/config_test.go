@@ -17,14 +17,14 @@ import (
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/require"
 
-	consensusconfig "github.com/luxfi/consensus/config"
-	"github.com/luxfi/constants"
-	genesisconfigs "github.com/luxfi/genesis/configs"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/chains"
-	"github.com/luxfi/node/genesis/builder"
-	"github.com/luxfi/node/network"
-	pchaingenesis "github.com/luxfi/node/vms/platformvm/genesis"
+	consensusconfig "lux.network/consensus/config"
+	"lux.network/constants"
+	genesisconfigs "lux.network/genesis/configs"
+	"lux.network/ids"
+	"lux.network/node/chains"
+	"lux.network/node/genesis/builder"
+	"lux.network/node/network"
+	pchaingenesis "lux.network/node/vms/platformvm/genesis"
 )
 
 const chainConfigFilenameExtension = ".ex"

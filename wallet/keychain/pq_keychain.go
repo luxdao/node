@@ -10,14 +10,14 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/crypto/mlkem"
-	"github.com/luxfi/crypto/ring"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/crypto/slhdsa"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/mldsa"
+	"lux.network/crypto/mlkem"
+	"lux.network/crypto/ring"
+	"lux.network/crypto/secp256k1"
+	"lux.network/crypto/slhdsa"
+	"lux.network/ids"
+	"lux.network/math/set"
 )
 
 var (

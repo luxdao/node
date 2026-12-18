@@ -11,14 +11,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/luxfi/container/iterator"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/fx"
-	"github.com/luxfi/node/vms/platformvm/status"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	lux "github.com/luxfi/utxo"
+	"lux.network/container/iterator"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/fx"
+	"lux.network/node/vms/platformvm/status"
+	"lux.network/node/vms/platformvm/txs"
+	lux "lux.network/utxo"
 )
 
 var (

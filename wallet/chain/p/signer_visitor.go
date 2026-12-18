@@ -9,17 +9,17 @@ import (
 
 	stdcontext "context"
 
-	"github.com/luxfi/constants"
-	hash "github.com/luxfi/crypto/hash"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/keychain"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/platformvm/stakeable"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	lux "github.com/luxfi/utxo"
-	"github.com/luxfi/utxo/secp256k1fx"
+	"lux.network/constants"
+	hash "lux.network/crypto/hash"
+	"lux.network/crypto/secp256k1"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/keychain"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/platformvm/stakeable"
+	"lux.network/node/vms/platformvm/txs"
+	lux "lux.network/utxo"
+	"lux.network/utxo/secp256k1fx"
 )
 
 var (

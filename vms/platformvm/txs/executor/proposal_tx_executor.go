@@ -8,14 +8,14 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
-	"github.com/luxfi/node/vms/components/verify"
-	"github.com/luxfi/node/vms/platformvm/reward"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	lux "github.com/luxfi/utxo"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/math"
+	"lux.network/node/vms/components/verify"
+	"lux.network/node/vms/platformvm/reward"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/txs"
+	lux "lux.network/utxo"
 )
 
 const (

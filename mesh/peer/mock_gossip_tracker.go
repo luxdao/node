@@ -10,7 +10,7 @@ package peer
 import (
 	reflect "reflect"
 
-	ids "github.com/luxfi/ids"
+	ids "lux.network/ids"
 	gomock "go.uber.org/mock/gomock"
 )
 

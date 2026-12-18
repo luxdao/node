@@ -9,9 +9,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	lux "github.com/luxfi/utxo"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
+	lux "lux.network/utxo"
 )
 
 // makeTx builds a real signed-shaped tx (an in-process BaseTx with no creds)

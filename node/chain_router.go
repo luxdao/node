@@ -11,15 +11,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/consensus/networking/handler"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/node/message"
-	"github.com/luxfi/node/trace"
-	"github.com/luxfi/node/version"
-	"github.com/luxfi/timer"
-	luxversion "github.com/luxfi/version"
+	"lux.network/consensus/networking/handler"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/node/message"
+	"lux.network/node/trace"
+	"lux.network/node/version"
+	"lux.network/timer"
+	luxversion "lux.network/version"
 )
 
 // router implements Router interface for routing messages to chain handlers

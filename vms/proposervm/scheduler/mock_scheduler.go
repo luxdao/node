@@ -13,7 +13,7 @@ import (
 	reflect "reflect"
 	time "time"
 
-	gomock "github.com/luxfi/mock/gomock"
+	gomock "lux.network/mock/gomock"
 )
 
 // MockScheduler is a mock of Scheduler interface.

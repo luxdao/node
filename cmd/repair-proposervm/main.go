@@ -46,16 +46,16 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/luxfi/database"
-	databasefactory "github.com/luxfi/database/factory"
-	"github.com/luxfi/database/prefixdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	"lux.network/database"
+	databasefactory "lux.network/database/factory"
+	"lux.network/database/prefixdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/metric"
 
-	"github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/state"
+	"lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/state"
 )
 
 // The proposervm nests its state under these fixed prefixes inside the chain DB.

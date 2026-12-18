@@ -9,14 +9,14 @@ import (
 	"testing"
 
 	"github.com/go-json-experiment/json"
-	"github.com/luxfi/mock/gomock"
+	"lux.network/mock/gomock"
 	"github.com/stretchr/testify/require"
 
-	apiinfo "github.com/luxfi/api/info"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/version"
-	"github.com/luxfi/node/vms/vmsmock"
+	apiinfo "lux.network/api/info"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/version"
+	"lux.network/node/vms/vmsmock"
 )
 
 var errTest = errors.New("non-nil error")

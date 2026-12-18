@@ -7,9 +7,9 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/network"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/network"
 )
 
 var ErrNoPrimaryNetworkConfig = errors.New("no net config for primary network found")

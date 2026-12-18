@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // A security control is worth exactly what its absence costs, so this file
@@ -55,18 +55,18 @@ func node(t *testing.T) (http.Handler, *zip.App, *bool) {
 
 	// A change to the node. Operator tier by the rule, and by nothing else: it
 	// is not named anywhere, it is simply not a read and not the relay.
-	zip.Post(app, "/level", func(context.Context, *level) (*struct{}, error) {
+	app.Post("/level", func(context.Context, *level) (*struct{}, error) {
 		*ran = true
 		return &struct{}{}, nil
 	}, zip.WithOperationID("admin.setLoggerLevel"))
 
 	// A read.
-	zip.Get(app, "/height", func(context.Context, *struct{}) (*height, error) {
+	app.Get("/height", func(context.Context, *struct{}) (*height, error) {
 		return &height{Height: 7}, nil
 	}, zip.WithOperationID("platform.getHeight"))
 
 	// Already-signed bytes, handed to consensus.
-	zip.Post(app, Relay, func(context.Context, *signed) (*struct{}, error) {
+	app.Post(Relay, func(context.Context, *signed) (*struct{}, error) {
 		return &struct{}{}, nil
 	}, zip.WithOperationID("platform.issueTx"))
 
@@ -215,7 +215,7 @@ func TestAComposedOpIsAuthorizedToo(t *testing.T) {
 
 	ran := false
 	part := zip.New(zip.Config{AppName: "part", DisableStartupMessage: true})
-	zip.Post(part, "/level", func(context.Context, *level) (*struct{}, error) {
+	part.Post("/level", func(context.Context, *level) (*struct{}, error) {
 		ran = true
 		return &struct{}{}, nil
 	}, zip.WithOperationID("part.setLoggerLevel"))

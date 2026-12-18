@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/go-json-experiment/json"
-	"github.com/luxfi/node/chains"
+	"lux.network/node/chains"
 )
 
 // Every ancient key getAncientConfig reads must also be a registered flag. A key

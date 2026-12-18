@@ -6,8 +6,8 @@ package merkledb
 import (
 	"slices"
 
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/ids"
+	"lux.network/container/maybe"
+	"lux.network/ids"
 )
 
 // Representation of a node stored in the database.

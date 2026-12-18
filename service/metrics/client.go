@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 )
 
 // cleanlyCloseBody drains and closes an HTTP response body to prevent

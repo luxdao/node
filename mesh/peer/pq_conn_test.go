@@ -10,8 +10,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh/kem"
+	"lux.network/ids"
+	"lux.network/node/mesh/kem"
 )
 
 // boundIdentity returns an ML-DSA-65 identity whose NodeID is the canonical

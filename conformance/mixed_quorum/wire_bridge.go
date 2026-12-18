@@ -27,7 +27,7 @@ import (
 	"net"
 	"time"
 
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // Canonical node/zap/p2p frame tags (luxfi/proto node/zap/p2p codec.go,

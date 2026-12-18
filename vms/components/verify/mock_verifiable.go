@@ -12,7 +12,7 @@ package verify
 import (
 	reflect "reflect"
 
-	gomock "github.com/luxfi/mock/gomock"
+	gomock "lux.network/mock/gomock"
 )
 
 // MockVerifiable is a mock of Verifiable interface.

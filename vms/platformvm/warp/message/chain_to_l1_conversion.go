@@ -7,11 +7,11 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/hash"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/vm/types"
-	"github.com/luxfi/zap"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/hash"
+	"lux.network/ids"
+	"lux.network/vm/types"
+	"lux.network/zap"
 )
 
 type ChainToL1ConversionValidatorData struct {

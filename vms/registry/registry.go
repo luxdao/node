@@ -10,13 +10,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/utils/filesystem"
-	"github.com/luxfi/node/vms"
-	"github.com/luxfi/node/vms/rpcchainvm"
-	"github.com/luxfi/node/vms/rpcchainvm/runtime"
-	"github.com/luxfi/resource"
+	"lux.network/ids"
+	"lux.network/metric"
+	"lux.network/node/utils/filesystem"
+	"lux.network/node/vms"
+	"lux.network/node/vms/rpcchainvm"
+	"lux.network/node/vms/rpcchainvm/runtime"
+	"lux.network/resource"
 )
 
 var (

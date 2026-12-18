@@ -11,7 +11,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/container/maybe"
+	"lux.network/container/maybe"
 )
 
 func Test_Node_Marshal(t *testing.T) {

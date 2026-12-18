@@ -3,7 +3,7 @@
 
 package sampler
 
-import "github.com/luxfi/math"
+import "lux.network/math"
 
 type weightedWithoutReplacementGeneric struct {
 	u Uniform

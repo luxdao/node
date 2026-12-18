@@ -6,15 +6,15 @@ package mesh
 import (
 	"testing"
 
-	"github.com/luxfi/metric"
+	"lux.network/metric"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/net/endpoints"
-	"github.com/luxfi/node/utils/bloom"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/math/set"
+	"lux.network/net/endpoints"
+	"lux.network/node/utils/bloom"
 )
 
 func newTestIPTracker(t *testing.T) *ipTracker {

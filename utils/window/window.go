@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/node/utils"
-	"github.com/luxfi/node/utils/buffer"
-	"github.com/luxfi/timer/mockable"
+	"lux.network/node/utils"
+	"lux.network/node/utils/buffer"
+	"lux.network/timer/mockable"
 )
 
 var _ Window[struct{}] = (*window[struct{}])(nil)

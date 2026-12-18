@@ -6,8 +6,8 @@ package lux
 import (
 	"errors"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
+	"lux.network/ids"
+	"lux.network/math"
 )
 
 var ErrInsufficientFunds = errors.New("insufficient funds")

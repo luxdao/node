@@ -11,9 +11,9 @@ import (
 	"github.com/go-json-experiment/json"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/staking"
-	"github.com/luxfi/node/staking/binding"
+	"lux.network/ids"
+	"lux.network/node/staking"
+	"lux.network/node/staking/binding"
 )
 
 func stakingSecret(t *testing.T) (string, ids.NodeID) {

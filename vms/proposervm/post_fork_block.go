@@ -7,9 +7,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/proposervm/block"
-	chain "github.com/luxfi/vm/chain"
+	"lux.network/ids"
+	"lux.network/node/vms/proposervm/block"
+	chain "lux.network/vm/chain"
 )
 
 var _ PostForkBlock = (*postForkBlock)(nil)

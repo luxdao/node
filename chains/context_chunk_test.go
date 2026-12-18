@@ -18,12 +18,12 @@ import (
 	"testing"
 	"time"
 
-	consensuschain "github.com/luxfi/consensus/engine/chain"
-	consensusblock "github.com/luxfi/consensus/engine/chain/block"
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/message"
+	consensuschain "lux.network/consensus/engine/chain"
+	consensusblock "lux.network/consensus/engine/chain/block"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/node/message"
 )
 
 // heavyBlock is a consensuschain.Block of a controlled byte size; only the methods GetContext

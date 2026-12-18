@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/golang/mock/gomock"
-	"github.com/luxfi/ids"
+	"lux.network/ids"
 )
 
 // MockTracker is a mock implementation of Tracker

@@ -4,10 +4,10 @@
 package api
 
 import (
-	"github.com/luxfi/log"
-	"github.com/zap-proto/zip"
+	"lux.network/log"
+	"zap-proto.io/zip"
 
-	server "github.com/luxfi/node/server/http"
+	server "lux.network/node/server/http"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc
@@ -31,21 +31,21 @@ func (s *Server) Ops(logger log.Logger) *zip.App {
 	})
 
 	// The chain itself.
-	zip.Get(app, "/network", s.getNetwork)
-	zip.Get(app, "/genesis", s.getGenesis)
+	app.Get("/network", s.getNetwork)
+	app.Get("/genesis", s.getGenesis)
 
 	// What an address holds, and what it has spent.
-	zip.Get(app, "/nonce", s.getNonce)
-	zip.Get(app, "/balance", s.getBalance)
-	zip.Get(app, "/loan", s.getLoan)
+	app.Get("/nonce", s.getNonce)
+	app.Get("/balance", s.getBalance)
+	app.Get("/loan", s.getLoan)
 
 	// Blocks.
-	zip.Get(app, "/block", s.getBlock)
-	zip.Get(app, "/block/last", s.getLastAccepted)
+	app.Get("/block", s.getBlock)
+	app.Get("/block/last", s.getLastAccepted)
 
 	// Transactions, and what an export produced.
-	zip.Post(app, server.Relay, s.issueTx)
-	zip.Get(app, "/message", s.getMessage)
+	app.Post(server.Relay, s.issueTx)
+	app.Get("/message", s.getMessage)
 
 	return app
 }

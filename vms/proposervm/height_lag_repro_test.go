@@ -29,20 +29,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/database/memdb"
-	"github.com/luxfi/database/versiondb"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/runtime"
-	vmchain "github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/chain/blocktest"
+	"lux.network/database"
+	"lux.network/database/memdb"
+	"lux.network/database/versiondb"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/metric"
+	"lux.network/runtime"
+	vmchain "lux.network/vm/chain"
+	"lux.network/vm/chain/blocktest"
 
-	"github.com/luxfi/node/cache/lru"
-	statelessblock "github.com/luxfi/node/vms/proposervm/block"
-	"github.com/luxfi/node/vms/proposervm/state"
-	"github.com/luxfi/node/vms/proposervm/tree"
+	"lux.network/node/cache/lru"
+	statelessblock "lux.network/node/vms/proposervm/block"
+	"lux.network/node/vms/proposervm/state"
+	"lux.network/node/vms/proposervm/tree"
 )
 
 // innerChain is a stand-in for the inner execution VM (the C-Chain EVM): a

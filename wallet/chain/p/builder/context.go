@@ -4,11 +4,11 @@
 package builder
 
 import (
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/components/gas"
-	"github.com/luxfi/node/vms/platformvm/txs/fee"
-	"github.com/luxfi/runtime"
+	"lux.network/constants"
+	"lux.network/ids"
+	"lux.network/node/vms/components/gas"
+	"lux.network/node/vms/platformvm/txs/fee"
+	"lux.network/runtime"
 )
 
 const Alias = "P"

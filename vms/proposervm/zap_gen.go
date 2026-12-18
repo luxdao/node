@@ -5,7 +5,7 @@ package proposervm
 import (
 	"fmt"
 
-	zap "github.com/zap-proto/go"
+	zap "zap-proto.io/go"
 )
 
 // ---- GetProposedHeightArgs ---------------------------------------------

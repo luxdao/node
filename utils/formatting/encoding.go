@@ -11,7 +11,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/luxfi/crypto/hash"
+	"lux.network/crypto/hash"
 )
 
 const (

@@ -9,11 +9,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	hash "github.com/luxfi/crypto/hash"
-	"github.com/luxfi/ids"
+	"lux.network/constants"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/bls/signer/localsigner"
+	hash "lux.network/crypto/hash"
+	"lux.network/ids"
 )
 
 func newBLSPublicKey(t *testing.T) [bls.PublicKeyLen]byte {

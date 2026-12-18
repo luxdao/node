@@ -10,11 +10,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/cache/cachetest"
-	"github.com/luxfi/node/cache/lru"
+	"lux.network/ids"
+	"lux.network/metric"
+	"lux.network/node/cache"
+	"lux.network/node/cache/cachetest"
+	"lux.network/node/cache/lru"
 )
 
 func TestInterface(t *testing.T) {

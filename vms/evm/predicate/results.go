@@ -22,10 +22,10 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/luxfi/geth/common"
+	"lux.network/geth/common"
 
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/zap"
+	"lux.network/math/set"
+	"lux.network/zap"
 )
 
 const (

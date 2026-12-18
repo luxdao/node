@@ -4,11 +4,11 @@
 package platformvm
 
 import (
-	"github.com/luxfi/log"
-	"github.com/zap-proto/zip"
+	"lux.network/log"
+	"zap-proto.io/zip"
 
-	server "github.com/luxfi/node/server/http"
-	"github.com/luxfi/node/version"
+	server "lux.network/node/server/http"
+	"lux.network/node/version"
 )
 
 //go:generate go run github.com/zap-proto/zip/cmd/zipdoc
@@ -46,51 +46,51 @@ func (s *Service) ops(logger log.Logger) *zip.App {
 	})
 
 	// The chain itself.
-	zip.Get(app, "/height", s.getHeight)
-	zip.Get(app, "/height/proposed", s.getProposedHeight)
-	zip.Get(app, "/timestamp", s.getTimestamp)
-	zip.Get(app, "/supply", s.getCurrentSupply)
+	app.Get("/height", s.getHeight)
+	app.Get("/height/proposed", s.getProposedHeight)
+	app.Get("/timestamp", s.getTimestamp)
+	app.Get("/supply", s.getCurrentSupply)
 
 	// What an address holds.
-	zip.Get(app, "/balance", s.getBalance)
-	zip.Get(app, "/utxos", s.getUTXOs)
+	app.Get("/balance", s.getBalance)
+	app.Get("/utxos", s.getUTXOs)
 
 	// Stake.
-	zip.Get(app, "/stake", s.getStake)
-	zip.Get(app, "/stake/min", s.getMinStake)
-	zip.Get(app, "/stake/total", s.getTotalStake)
-	zip.Get(app, "/stake/asset", s.getStakingAssetID)
+	app.Get("/stake", s.getStake)
+	app.Get("/stake/min", s.getMinStake)
+	app.Get("/stake/total", s.getTotalStake)
+	app.Get("/stake/asset", s.getStakingAssetID)
 
 	// The nets, and the chains they validate.
-	zip.Get(app, "/net", s.getNet)
-	zip.Get(app, "/nets", s.getNets)
-	zip.Get(app, "/net/blockchains", s.validates)
-	zip.Get(app, "/chains", s.getChains)
-	zip.Get(app, "/blockchains", s.getBlockchains)
-	zip.Get(app, "/blockchain/status", s.getBlockchainStatus)
-	zip.Get(app, "/blockchain/net", s.validatedBy)
+	app.Get("/net", s.getNet)
+	app.Get("/nets", s.getNets)
+	app.Get("/net/blockchains", s.validates)
+	app.Get("/chains", s.getChains)
+	app.Get("/blockchains", s.getBlockchains)
+	app.Get("/blockchain/status", s.getBlockchainStatus)
+	app.Get("/blockchain/net", s.validatedBy)
 
 	// Validators.
-	zip.Get(app, "/validators", s.getCurrentValidators)
-	zip.Get(app, "/validators/at", s.getValidatorsAt)
-	zip.Get(app, "/validators/all", s.getAllValidatorsAt)
-	zip.Get(app, "/validator", s.getL1Validator)
+	app.Get("/validators", s.getCurrentValidators)
+	app.Get("/validators/at", s.getValidatorsAt)
+	app.Get("/validators/all", s.getAllValidatorsAt)
+	app.Get("/validator", s.getL1Validator)
 
 	// Transactions.
-	zip.Get(app, "/tx", s.getTx)
-	zip.Get(app, "/tx/status", s.getTxStatus)
-	zip.Get(app, "/tx/rewards", s.getRewardUTXOs)
-	zip.Post(app, server.Relay, s.issueTx)
+	app.Get("/tx", s.getTx)
+	app.Get("/tx/status", s.getTxStatus)
+	app.Get("/tx/rewards", s.getRewardUTXOs)
+	app.Post(server.Relay, s.issueTx)
 
 	// Blocks.
-	zip.Get(app, "/block", s.getBlock)
-	zip.Get(app, "/block/:height", s.getBlockByHeight)
+	app.Get("/block", s.getBlock)
+	app.Get("/block/:height", s.getBlockByHeight)
 
 	// Fees.
-	zip.Get(app, "/fee", s.getFeeState)
-	zip.Get(app, "/fee/config", s.getFeeConfig)
-	zip.Get(app, "/fee/validator", s.getValidatorFeeState)
-	zip.Get(app, "/fee/validator/config", s.getValidatorFeeConfig)
+	app.Get("/fee", s.getFeeState)
+	app.Get("/fee/config", s.getFeeConfig)
+	app.Get("/fee/validator", s.getValidatorFeeState)
+	app.Get("/fee/validator/config", s.getValidatorFeeConfig)
 
 	return app
 }

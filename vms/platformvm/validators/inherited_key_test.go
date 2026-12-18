@@ -10,19 +10,19 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/crypto/bls/signer/localsigner"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math/set"
-	"github.com/luxfi/metric"
-	"github.com/luxfi/node/cache"
-	"github.com/luxfi/node/vms/platformvm/block"
-	"github.com/luxfi/node/vms/platformvm/metrics"
-	"github.com/luxfi/node/vms/platformvm/state"
-	"github.com/luxfi/node/vms/platformvm/status"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/timer/mockable"
-	validatorsp "github.com/luxfi/validators"
+	"lux.network/crypto/bls"
+	"lux.network/crypto/bls/signer/localsigner"
+	"lux.network/ids"
+	"lux.network/math/set"
+	"lux.network/metric"
+	"lux.network/node/cache"
+	"lux.network/node/vms/platformvm/block"
+	"lux.network/node/vms/platformvm/metrics"
+	"lux.network/node/vms/platformvm/state"
+	"lux.network/node/vms/platformvm/status"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/timer/mockable"
+	validatorsp "lux.network/validators"
 )
 
 // keyedStakerState is the State the manager reads through. GetCurrentValidators

@@ -12,11 +12,11 @@ import (
 
 	"gonum.org/v1/gonum/mathext/prng"
 
-	"github.com/luxfi/container/sampler"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/math"
-	"github.com/luxfi/util"
-	validators "github.com/luxfi/validators"
+	"lux.network/container/sampler"
+	"lux.network/ids"
+	"lux.network/math"
+	"lux.network/util"
+	validators "lux.network/validators"
 )
 
 // Proposer list slot-COUNT constants (fixed; independent of the wall-clock

@@ -12,8 +12,8 @@ package mempoolmock
 import (
 	reflect "reflect"
 
-	ids "github.com/luxfi/ids"
-	txs "github.com/luxfi/node/vms/xvm/txs"
+	ids "lux.network/ids"
+	txs "lux.network/node/vms/xvm/txs"
 	gomock "go.uber.org/mock/gomock"
 )
 

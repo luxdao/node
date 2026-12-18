@@ -6,11 +6,11 @@ package builder
 import (
 	"testing"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/ids"
+	"lux.network/constants"
+	"lux.network/ids"
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/node/vms/platformvm/genesis"
+	"lux.network/node/vms/platformvm/genesis"
 )
 
 // TestUTXOAssetIDFromGenesisBytes_Sovereign asserts the canonical

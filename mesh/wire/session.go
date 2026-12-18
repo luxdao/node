@@ -9,8 +9,8 @@ import (
 	"net"
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh/peer"
+	"lux.network/ids"
+	"lux.network/node/mesh/peer"
 )
 
 // SessionConfig configures an authenticated wire_v2 validator link.

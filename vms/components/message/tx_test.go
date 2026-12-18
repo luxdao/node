@@ -8,8 +8,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto"
+	"lux.network/constants"
+	"lux.network/crypto"
 )
 
 func TestTx(t *testing.T) {

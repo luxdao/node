@@ -3,7 +3,7 @@
 
 package indexer
 
-import "github.com/luxfi/ids"
+import "lux.network/ids"
 
 // Container is something that gets accepted
 // (a block, transaction or vertex)

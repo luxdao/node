@@ -11,14 +11,14 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/luxfi/constants"
-	"github.com/luxfi/crypto/bls"
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	validators "github.com/luxfi/validators"
+	"lux.network/constants"
+	"lux.network/crypto/bls"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/log"
+	validators "lux.network/validators"
 
-	safemath "github.com/luxfi/math"
+	safemath "lux.network/math"
 )
 
 func (s *state) ApplyValidatorWeightDiffs(

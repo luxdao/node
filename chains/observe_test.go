@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	consensuschain "github.com/luxfi/consensus/engine/chain"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/log"
-	"github.com/luxfi/metric"
+	consensuschain "lux.network/consensus/engine/chain"
+	"lux.network/ids"
+	"lux.network/log"
+	"lux.network/metric"
 )
 
 // sample runs the projection until the named metric appears, or gives up. It polls

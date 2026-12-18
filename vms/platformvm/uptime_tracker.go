@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luxfi/database"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/validators/uptime"
+	"lux.network/database"
+	"lux.network/ids"
+	"lux.network/validators/uptime"
 )
 
 var (

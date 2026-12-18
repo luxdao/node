@@ -19,8 +19,8 @@ import (
 	"github.com/go-json-experiment/json"
 	"github.com/go-json-experiment/json/jsontext"
 	"github.com/klauspost/compress/zstd"
-	"github.com/luxfi/database"
-	"github.com/luxfi/log"
+	"lux.network/database"
+	"lux.network/log"
 )
 
 const (

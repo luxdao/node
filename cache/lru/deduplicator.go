@@ -6,7 +6,7 @@ package lru
 import (
 	"sync"
 
-	"github.com/luxfi/container/linked"
+	"lux.network/container/linked"
 )
 
 // Evictable allows the object to be notified when it is evicted

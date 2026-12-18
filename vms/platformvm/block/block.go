@@ -6,9 +6,9 @@ package block
 import (
 	"time"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/txs"
-	"github.com/luxfi/runtime"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/txs"
+	"lux.network/runtime"
 )
 
 // RuntimeInitializable binds a runtime into a block's embedded txs.

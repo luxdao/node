@@ -4,8 +4,8 @@
 package tx
 
 import (
-	"github.com/luxfi/ids"
-	"github.com/luxfi/zap"
+	"lux.network/ids"
+	"lux.network/zap"
 )
 
 // Payload object layout: Sender 20B @0, Nonce u64 @20, IsReturn bool @28,

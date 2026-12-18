@@ -19,7 +19,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/luxfi/filesystem/perms"
+	"lux.network/filesystem/perms"
 	"golang.org/x/crypto/hkdf"
 )
 

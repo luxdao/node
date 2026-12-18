@@ -10,10 +10,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/crypto/mldsa"
-	"github.com/luxfi/crypto/secp256k1"
-	"github.com/luxfi/crypto/slhdsa"
-	"github.com/luxfi/ids"
+	"lux.network/crypto/mldsa"
+	"lux.network/crypto/secp256k1"
+	"lux.network/crypto/slhdsa"
+	"lux.network/ids"
 )
 
 func SkipTestPQKeychain_Secp256k1(t *testing.T) {

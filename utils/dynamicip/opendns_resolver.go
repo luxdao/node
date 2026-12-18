@@ -9,7 +9,7 @@ import (
 	"net"
 	"net/netip"
 
-	"github.com/luxfi/node/utils/ips"
+	"lux.network/node/utils/ips"
 )
 
 const openDNSUrl = "resolver1.opendns.com:53"

@@ -12,8 +12,8 @@ import (
 	"math/bits"
 	"slices"
 
-	"github.com/luxfi/container/maybe"
-	"github.com/luxfi/ids"
+	"lux.network/container/maybe"
+	"lux.network/ids"
 )
 
 const (

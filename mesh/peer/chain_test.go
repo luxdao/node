@@ -10,9 +10,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/message"
-	zappb "github.com/luxfi/proto/node/zap/p2p"
+	"lux.network/ids"
+	"lux.network/node/message"
+	zappb "lux.network/proto/node/zap/p2p"
 )
 
 // chain_test.go proves the two things that make this check safe rather than

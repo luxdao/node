@@ -7,9 +7,9 @@ import (
 	"context"
 	"fmt"
 
-	zapwire "github.com/luxfi/api/zap"
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/vms/platformvm/warp"
+	zapwire "lux.network/api/zap"
+	"lux.network/ids"
+	"lux.network/node/vms/platformvm/warp"
 )
 
 // Server implements the ZAP server for warp signing

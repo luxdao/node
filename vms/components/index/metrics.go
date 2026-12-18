@@ -3,7 +3,7 @@
 
 package index
 
-import "github.com/luxfi/metric"
+import "lux.network/metric"
 
 type indexMetrics struct {
 	numObjects    metric.Gauge

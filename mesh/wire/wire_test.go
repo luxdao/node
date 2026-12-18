@@ -16,9 +16,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/sha3"
 
-	"github.com/luxfi/ids"
-	"github.com/luxfi/node/mesh/kem"
-	"github.com/luxfi/node/mesh/peer"
+	"lux.network/ids"
+	"lux.network/node/mesh/kem"
+	"lux.network/node/mesh/peer"
 )
 
 type wireV2VectorFile struct {
