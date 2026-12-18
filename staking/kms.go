@@ -22,9 +22,9 @@ import (
 
 	// json/v2 is intentional: the KMS and IAM HTTP contracts are JSON.
 	"github.com/go-json-experiment/json"
-	"github.com/hanzoai/kms/sdk/go/kmsclient"
+	"hanzo.ai/kms/sdk/go/kmsclient"
 
-	kms "github.com/hanzoai/kms/sdk/go"
+	kms "hanzo.ai/kms/sdk/go"
 )
 
 const kmsTimeout = 30 * time.Second

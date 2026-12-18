@@ -1,4 +1,4 @@
-// github.com/luxfi/node — the node, in three languages.
+// lux.network/node — the node, in three languages.
 //
 // This module is the Go one, and it is the node itself rather than a host that
 // fetches one: a repo that reaches outside itself for the thing it claims to be
@@ -28,7 +28,6 @@ require (
 	github.com/google/btree v1.1.3
 	github.com/google/renameio/v2 v2.0.2
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
-	github.com/hanzoai/kms/sdk/go v1.1.7
 	github.com/holiman/uint256 v1.3.2
 	github.com/huin/goupnp v1.3.0
 	github.com/jackpal/gateway v1.1.1
@@ -56,6 +55,7 @@ require (
 	golang.org/x/time v0.15.0
 	golang.org/x/tools v0.47.0
 	gonum.org/v1/gonum v0.17.0
+	hanzo.ai/kms/sdk/go v1.1.10
 	lux.network/accel v1.3.4
 	lux.network/address v1.1.3
 	lux.network/api v1.1.17
@@ -86,13 +86,13 @@ require (
 	lux.network/metric v1.11.5
 	lux.network/mock v0.2.1
 	lux.network/net v0.1.4
-	lux.network/p2p v1.22.5
+	lux.network/p2p v1.22.6
 	lux.network/precompile v0.19.38
 	lux.network/proto v1.4.13
 	lux.network/resource v0.1.3
 	lux.network/rpc v1.1.3
 	lux.network/runtime v1.3.4
-	lux.network/sdk v1.18.12
+	lux.network/sdk v1.18.13
 	lux.network/sys v0.2.2
 	lux.network/threshold v1.12.19
 	lux.network/timer v1.1.3
@@ -207,27 +207,6 @@ require (
 	github.com/klauspost/crc32 v1.3.0 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	github.com/luxfi/accel v1.2.4 // indirect
-	github.com/luxfi/address v1.1.1 // indirect
-	github.com/luxfi/age v1.6.0 // indirect
-	github.com/luxfi/cache v1.3.1 // indirect
-	github.com/luxfi/constants v1.6.2 // indirect
-	github.com/luxfi/container v0.2.2 // indirect
-	github.com/luxfi/crypto v1.20.5 // indirect
-	github.com/luxfi/geth v1.20.2 // indirect
-	github.com/luxfi/go-bip32 v1.1.0 // indirect
-	github.com/luxfi/go-bip39 v1.2.0 // indirect
-	github.com/luxfi/ids v1.3.2 // indirect
-	github.com/luxfi/keys v1.4.2 // indirect
-	github.com/luxfi/kms v1.12.26 // indirect
-	github.com/luxfi/math v1.5.1 // indirect
-	github.com/luxfi/math/big v0.1.0 // indirect
-	github.com/luxfi/mdns v0.1.1 // indirect
-	github.com/luxfi/metric v1.10.0 // indirect
-	github.com/luxfi/mock v0.1.1 // indirect
-	github.com/luxfi/sampler v1.1.0 // indirect
-	github.com/luxfi/tls v1.1.1 // indirect
-	github.com/luxfi/zap v1.2.7 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
 	github.com/mattn/go-isatty v0.0.22 // indirect
 	github.com/miekg/dns v1.1.72 // indirect
